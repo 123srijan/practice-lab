@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coding Studio · Practice Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261029-accounts4') }}">
+</head>
+<body class="studio-body">
+  <header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">{ }</span> Practice Lab</a><nav class="topnav"><a href="{{ url_for('index') }}#languages">Practice tracks</a><span class="local-badge"><i></i> LOCAL WORKSPACE</span><span class="user-chip">{{ current_username }}</span><form method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">Log out</button></form></nav></header>
+  <main class="studio-page">
+    <div class="studio-heading"><div><p class="eyebrow">CODE · RUN · LEARN</p><h1>Local coding studio</h1><p>Write a program, choose a language, and see its output.</p></div><a class="back-link" href="{{ url_for('index') }}">← Dashboard</a></div>
+    <div class="runtime-notice"><span class="notice-icon">!</span><div><strong>Only run code you trust.</strong><span>Programs run on this computer with the same file access as your account. This local learning tool is not a security sandbox. Don’t expose it to a network or use it for untrusted code.</span></div></div>
+    <section class="workbench">
+      <div class="workbench-toolbar"><div class="mode-tabs" role="tablist" aria-label="Studio mode"><button id="code-mode-button" class="mode-tab active" type="button" role="tab" aria-selected="true">Code</button><button id="terminal-mode-button" class="mode-tab" type="button" role="tab" aria-selected="false">Terminal</button></div><div class="language-select-wrap"><label for="language">LANGUAGE</label><select id="language">{% for language in languages %}<option value="{{ language.id }}" data-available="{{ 'true' if language.available else 'false' }}">{{ language.name }}{% if not language.available %} · unavailable{% endif %}</option>{% endfor %}</select></div><div id="runtime-state" class="runtime-state">Detecting runtimes…</div><button id="run-button" class="run-button"><span>▶</span> Run code <kbd>Ctrl ↵</kbd></button></div>
+      <div class="workbench-body">
+        <div class="editor-pane"><div class="pane-title"><span class="file-indicator"></span><span id="filename">main.py</span><span class="pane-label" id="editor-pane-label">EDITOR</span></div><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" wrap="off">print("Hello, world!")
+print("Welcome to Practice Lab")</textarea><div class="editor-footer" id="code-editor-footer"><span id="line-count">2 lines</span><span>UTF-8</span><span>LOCAL</span></div>
+        <div class="terminal-editor" id="terminal-editor" hidden><div class="pane-title"><span class="file-indicator"></span><span id="terminal-cwd">PowerShell · project folder</span><span class="pane-label">COMMAND</span></div><textarea id="terminal-command" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="PowerShell command" placeholder="Type a command, for example Get-Location, dir, or python --version">Get-Location</textarea><div class="editor-footer"><span>Folder is remembered in this browser</span><span>PowerShell</span><span>LOCAL</span></div></div></div>
+        <aside class="side-pane"><section class="input-section" id="program-input-section"><div class="side-title"><span>Program input</span><small>STDIN</small></div><p>Optional text your program can read.</p><textarea id="stdin" aria-label="Program input" placeholder="Type input here, one line at a time…"></textarea></section><section class="language-info" id="runtime-info-section"><div class="side-title"><span>Runtime status</span><span id="status-pill" class="status-pill">READY</span></div><p id="language-note">Python runs with the interpreter selected for this app.</p><a href="{{ url_for('index') }}#languages">Browse practice tracks ↗</a></section><div class="starter-tip" id="studio-tip"><span>✦</span><p><strong>Code runner, not PowerShell.</strong> Write a complete program in Code mode. Switch to Terminal mode to run shell commands and read their output.</p></div></aside>
+      </div>
+      <section class="console-pane"><div class="console-head"><div><span class="console-mark">›_</span><strong>Output</strong><span class="console-subtitle">LOCAL CONSOLE</span></div><button id="clear-button" class="clear-button">Clear output</button></div><pre id="console-output" aria-live="polite"><span class="console-placeholder">Your program output will appear here.</span></pre><div class="console-foot"><span id="run-status">READY</span><span id="duration"></span></div></section>
+    </section>
+    <p class="studio-footnote">Runtimes are detected from your PATH. Install the language compiler or runtime, then restart Practice Lab to enable it.</p>
+  </main>
+  <script id="runtime-data" type="application/json">{{ languages|tojson }}</script>
+  <script id="project-directory" type="application/json">{{ project_dir|tojson }}</script>
+  <script>
+    const runtimes = JSON.parse(document.getElementById('runtime-data').textContent);
+    const starter = {
+      python: 'print("Hello, world!")\nprint("Welcome to Practice Lab")',
+      javascript: 'console.log("Hello, world!");\nconsole.log("Welcome to Practice Lab");',
+      java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}',
+      cpp: '#include <iostream>\nint main() {\n    std::cout << "Hello, world!\\n";\n    return 0;\n}',
+      c: '#include <stdio.h>\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}',
+      csharp: 'using System;\nConsole.WriteLine("Hello, world!");',
+      typescript: 'console.log("Hello, world!");',
+      go: 'package main\nimport "fmt"\nfunc main() {\n    fmt.Println("Hello, world!")\n}',
+      rust: 'fn main() {\n    println!("Hello, world!");\n}',
+      php: '<?php\necho "Hello, world!\\n";',
+      ruby: 'puts "Hello, world!"',
+      swift: 'print("Hello, world!")',
+      kotlin: 'println("Hello, world!")',
+      dart: 'void main() {\n  print("Hello, world!");\n}',
+      r: 'cat("Hello, world!\\n")',
+      matlab: 'disp("Hello, world!")',
+      scala: 'object Main extends App {\n  println("Hello, world!")\n}',
+      perl: 'print "Hello, world!\\n";',
+      lua: 'print("Hello, world!")',
+      sql: 'SELECT name, department, salary\nFROM employees\nORDER BY salary DESC;'
+    };
+    const language = document.querySelector('#language');
+    const source = document.querySelector('#source');
+    const button = document.querySelector('#run-button');
+    const output = document.querySelector('#console-output');
+    const status = document.querySelector('#run-status');
+    const filename = document.querySelector('#filename');
+    const extensions = {python:'py',javascript:'js',java:'java',cpp:'cpp',c:'c',csharp:'cs',typescript:'ts',go:'go',rust:'rs',php:'php',ruby:'rb',swift:'swift',kotlin:'kt',dart:'dart',r:'R',matlab:'m',scala:'scala',perl:'pl',lua:'lua',sql:'sql'};
+    const runtimeMap = Object.fromEntries(runtimes.map(item => [item.id,item]));
+    const drafts = {...starter};
+    let mode = 'code';
+    const terminalCommand = document.querySelector('#terminal-command');
+    let terminalCwd = localStorage.getItem('practiceLabCwd') || JSON.parse(document.querySelector('#project-directory').textContent);
+    const terminalCwdLabel = document.querySelector('#terminal-cwd');
+    terminalCwdLabel.textContent = terminalCwd;
+    const modeButtons = {code: document.querySelector('#code-mode-button'), terminal: document.querySelector('#terminal-mode-button')};
+    function setMode(nextMode) {
+      mode = nextMode;
+      const terminal = mode === 'terminal';
+      source.hidden = terminal;
+      document.querySelector('#code-editor-footer').hidden = terminal;
+      document.querySelector('#terminal-editor').hidden = !terminal;
+      document.querySelector('.language-select-wrap').hidden = terminal;
+      document.querySelector('#runtime-state').hidden = terminal;
+      document.querySelector('#program-input-section').hidden = terminal;
+      document.querySelector('#runtime-info-section').hidden = terminal;
+      document.querySelector('#studio-tip').hidden = terminal;
+      document.querySelector('#editor-pane-label').textContent = terminal ? 'TERMINAL' : 'EDITOR';
+      modeButtons.code.classList.toggle('active', !terminal);
+      modeButtons.terminal.classList.toggle('active', terminal);
+      modeButtons.code.setAttribute('aria-selected', String(!terminal));
+      modeButtons.terminal.setAttribute('aria-selected', String(terminal));
+      button.disabled = !terminal && !runtimeMap[language.value]?.available;
+      button.innerHTML = terminal ? '<span>›_</span> Run command <kbd>Ctrl ↵</kbd>' : '<span>▶</span> Run code <kbd>Ctrl ↵</kbd>';
+      if (terminal) terminalCommand.focus();
+    }
+    modeButtons.code.addEventListener('click', () => setMode('code'));
+    modeButtons.terminal.addEventListener('click', () => setMode('terminal'));
+    function selectLanguage() {
+      const item = runtimeMap[language.value];
+      filename.textContent = `main.${extensions[language.value] || 'txt'}`;
+      document.querySelector('#language-note').textContent = item?.note || 'Runtime not detected.';
+      const available = item?.available;
+      document.querySelector('#runtime-state').textContent = available ? item.note : 'RUNTIME UNAVAILABLE';
+      document.querySelector('#status-pill').textContent = available ? 'READY' : 'NOT INSTALLED';
+      document.querySelector('#status-pill').classList.toggle('unavailable', !available);
+      button.disabled = mode === 'code' && !available;
+      if (drafts[language.value] === undefined) drafts[language.value] = '';
+      source.value = drafts[language.value];
+      document.querySelector('#line-count').textContent = `${source.value.split('\n').length} lines`;
+    }
+    language.addEventListener('change', selectLanguage);
+    source.addEventListener('input', () => { drafts[language.value] = source.value; document.querySelector('#line-count').textContent = `${source.value.split('\n').length} lines`; });
+    document.querySelector('#clear-button').addEventListener('click', () => { output.textContent = 'Output cleared.'; status.textContent = 'READY'; document.querySelector('#duration').textContent = ''; });
+    async function runCode() {
+      if (mode === 'terminal') return runTerminalCommand();
+      button.disabled = true; button.innerHTML = '<span class="spinner"></span> Running…';
+      status.textContent = 'RUNNING'; output.textContent = 'Starting local runtime…';
+      document.querySelector('#duration').textContent = '';
+      try {
+        const response = await fetch('{{ url_for("run_code") }}', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:language.value,source:source.value,stdin:document.querySelector('#stdin').value})});
+        if (!response.ok) { const details = await response.text(); throw new Error(`Server returned HTTP ${response.status}. ${details.slice(0, 1200)}`); }
+        const result = await response.json();
+        output.textContent = result.output || 'Program finished with no output.';
+        output.className = result.ok ? 'output-success' : 'output-error';
+        status.textContent = result.ok ? `FINISHED${result.credits_awarded ? ` · +${result.credits_awarded} CREDIT` : ''}` : `ERROR${result.exit_code === undefined ? '' : ` · EXIT ${result.exit_code}`}`;
+        document.querySelector('#duration').textContent = result.duration_ms === undefined ? '' : `${result.duration_ms} ms`;
+      } catch (error) { output.textContent = `Could not reach the local runner: ${error.message}`; output.className = 'output-error'; status.textContent = 'RUNNER ERROR'; }
+      finally { button.innerHTML = '<span>▶</span> Run code <kbd>Ctrl ↵</kbd>'; button.disabled = !runtimeMap[language.value]?.available; }
+    }
+    async function runTerminalCommand() {
+      button.disabled = true; button.innerHTML = '<span class="spinner"></span> Running…';
+      status.textContent = 'RUNNING COMMAND'; output.textContent = 'Starting local PowerShell…'; output.className = '';
+      document.querySelector('#duration').textContent = '';
+      const started = performance.now();
+      try {
+        const response = await fetch('{{ url_for("run_terminal_command") }}', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:terminalCommand.value,cwd:terminalCwd})});
+        if (!response.ok) { const details = await response.text(); throw new Error(`Server returned HTTP ${response.status}. ${details.slice(0, 1200)}`); }
+        const result = await response.json();
+        if (result.cwd) { terminalCwd = result.cwd; localStorage.setItem('practiceLabCwd', terminalCwd); terminalCwdLabel.textContent = terminalCwd; }
+        output.textContent = result.output || 'Command completed with no output.';
+        output.className = result.ok ? 'output-success' : 'output-error';
+        status.textContent = result.ok ? `COMMAND FINISHED${result.credits_awarded ? ` · +${result.credits_awarded} CREDIT` : ''}` : `COMMAND ERROR${result.exit_code === undefined ? '' : ` · EXIT ${result.exit_code}`}`;
+        document.querySelector('#duration').textContent = `${Math.round(performance.now() - started)} ms`;
+      } catch (error) { output.textContent = `Could not reach the local terminal: ${error.message}`; output.className = 'output-error'; status.textContent = 'TERMINAL ERROR'; }
+      finally { button.innerHTML = '<span>›_</span> Run command <kbd>Ctrl ↵</kbd>'; button.disabled = false; }
+    }
+    button.addEventListener('click', runCode);
+    document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); if (!button.disabled) runCode(); } });
+    selectLanguage();
+    setMode('code');
+  </script>
+</body>
+</html>

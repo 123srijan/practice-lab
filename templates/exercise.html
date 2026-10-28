@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ problem.title }} · Practice Lab</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261029-accounts4') }}"></head>
+<body><header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">{ }</span> Practice Lab</a><div class="header-actions"><span class="user-chip">{{ current_username }}</span><form method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">Log out</button></form><a class="back-link" href="{{ url_for('index') }}">← All challenges</a></div></header>
+<main class="shell exercise-shell"><p class="eyebrow">{{ kind }} / {{ problem.topic if problem.topic else 'Query fundamentals' }}</p><span class="chip">{{ problem.difficulty }}</span><h1 class="exercise-title">{{ problem.title }}</h1><p class="exercise-prompt">{{ problem.prompt }}</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% if result %}<div class="result {% if result.solved %}success{% else %}failure{% endif %}"><strong>{% if result.solved %}Nice work!{% else %}Not quite yet{% endif %}</strong><span>{{ result.message }}{% if result.credits_awarded %} <b class="credit-award">+{{ result.credits_awarded }} credits</b>{% endif %}</span></div>{% endif %}
+<form method="post" class="editor-form"><label for="code">Your {{ 'Python' if kind == 'Python DSA' else 'SQL' }} solution</label><textarea id="code" name="code" spellcheck="false" autocapitalize="off" autocomplete="off">{{ code }}</textarea><div class="editor-actions"><a class="hint-link" href="{{ url_for('hint', problem_id=problem.id) }}">✦ Get a hint</a><button class="primary" type="submit">Run solution <span>→</span></button></div></form>
+<aside class="note"><strong>Practice tip</strong><p>Explain your approach before optimizing it. After your solution passes, think about its time and space complexity.</p></aside>
+</main></body></html>
