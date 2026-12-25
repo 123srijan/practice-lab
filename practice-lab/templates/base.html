@@ -8,10 +8,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='forest-refresh-1') }}">
   <script>
+    // Preferences remain usable even when browser storage is unavailable.
+    window.plPreferences = (function () {
+      var memory = {};
+      return {
+        get: function (key) {
+          try { return memory[key] || localStorage.getItem(key) || null; }
+          catch (_) { return memory[key] || null; }
+        },
+        set: function (key, value) {
+          memory[key] = value;
+          try { localStorage.setItem(key, value); } catch (_) {}
+        }
+      };
+    })();
     (function () {
-      var saved = localStorage.getItem('pl_theme');
+      var saved = window.plPreferences.get('pl_theme');
       if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
@@ -22,7 +36,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){ dataLayer.push(arguments); }
     window.PL_GA4_ID = {{ ga4_id | tojson }};
-    var plConsent = localStorage.getItem('pl_analytics_consent');
+    var plConsent = window.plPreferences.get('pl_analytics_consent');
     gtag('consent', 'default', {
       'analytics_storage': plConsent === 'granted' ? 'granted' : 'denied',
       'ad_storage': 'denied',
@@ -131,17 +145,17 @@
   </footer>
 
   {% if ga4_id %}
-  <div id="consent-banner" class="consent-banner" role="dialog" aria-label="Analytics privacy consent" aria-hidden="true" hidden>
+  <div id="consent-banner" class="consent-banner" role="dialog" aria-label="Analytics privacy consent" aria-hidden="true" style="display: none" hidden>
     <div class="consent-copy">
       <strong>Privacy &amp; Analytics</strong>
-      <p>Practice Lab uses Google Analytics (<code>{{ ga4_id }}</code>) only to measure public page visits. Student code, passwords, and private profile details are never sent to analytics. <a href="{{ url_for('privacy_page') }}">Read Privacy Notice</a>.</p>
+      <p>Optional analytics helps us understand public visits. Your code and private details stay out of analytics. <a href="{{ url_for('privacy_page') }}">Privacy notice</a></p>
     </div>
     <div class="consent-actions">
       <button type="button" class="btn btn-outline btn-sm" id="consent-decline">Decline</button>
       <button type="button" class="btn btn-primary btn-sm" id="consent-accept">Accept Analytics</button>
     </div>
   </div>
-  <div id="consent-toast" class="consent-toast" role="status" aria-live="polite" hidden></div>
+  <div id="consent-toast" class="consent-toast" role="status" aria-live="polite" style="display: none" hidden></div>
   {% endif %}
 
   <script>
@@ -166,7 +180,7 @@
         btn.addEventListener('click', function () {
           var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
-          localStorage.setItem('pl_theme', next);
+          window.plPreferences.set('pl_theme', next);
           syncIcon();
         });
       }
@@ -182,30 +196,32 @@
         if (!toast) return;
         toast.textContent = msg;
         toast.hidden = false;
+        toast.style.display = 'block';
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toast.hidden = true; }, 3200);
+        toastTimer = setTimeout(function () { toast.hidden = true; toast.style.display = 'none'; }, 2200);
       }
 
       function setBannerVisible(visible) {
         if (!banner) return;
         banner.hidden = !visible;
+        banner.style.display = visible ? 'flex' : 'none';
         banner.setAttribute('aria-hidden', visible ? 'false' : 'true');
       }
 
       window.plSaveAnalyticsConsent = function (choice) {
-        localStorage.setItem('pl_analytics_consent', choice);
+        window.plPreferences.set('pl_analytics_consent', choice);
+        setBannerVisible(false);
         if (typeof gtag === 'function') {
           gtag('consent', 'update', { analytics_storage: choice === 'granted' ? 'granted' : 'denied' });
         }
         if (choice === 'granted' && typeof loadPracticeLabGA === 'function') {
           loadPracticeLabGA();
         }
-        setBannerVisible(false);
         showConsentToast(choice === 'granted' ? 'Analytics accepted and preference saved.' : 'Analytics declined and preference saved.');
       };
 
       if (banner) {
-        var savedConsent = localStorage.getItem('pl_analytics_consent');
+        var savedConsent = window.plPreferences.get('pl_analytics_consent');
         setBannerVisible(!savedConsent);
         if (acceptBtn) {
           acceptBtn.addEventListener('click', function () { window.plSaveAnalyticsConsent('granted'); });

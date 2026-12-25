@@ -2,7 +2,7 @@
 {% block title %}Privacy &amp; Analytics — Practice Lab{% endblock %}
 
 {% block content %}
-<article class="panel" style="max-width: 820px; margin: 0 auto;">
+<article class="panel privacy-page">
   <p class="eyebrow">PRIVACY &amp; ANALYTICS</p>
   <h1>Privacy &amp; Analytics Notice</h1>
   <p>Practice Lab respects student privacy and collects only the minimum information required to save your coding progress and understand public website traffic.</p>
@@ -36,7 +36,7 @@
 (function () {
   var statusEl = document.getElementById('privacy-status');
   function showStatus() {
-    var val = localStorage.getItem('pl_analytics_consent') || 'unset (denied by default)';
+    var val = window.plPreferences.get('pl_analytics_consent') || 'unset (denied by default)';
     statusEl.textContent = 'Current analytics preference: ' + val + '.';
   }
   showStatus();

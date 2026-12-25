@@ -4,8 +4,8 @@
 {% block content %}
 <section class="hero-card">
   <div class="hero-copy">
-    <p class="eyebrow">CODING EDUCATION PLATFORM</p>
-    <h1>{% if current_user %}Welcome back, {{ current_user.display_name }}{% else %}Build Real Coding Fluency, One Challenge at a Time{% endif %}</h1>
+    <p class="eyebrow">PRACTICE LAB · LEARNING DASHBOARD</p>
+    <h1>{% if current_user %}Welcome back, {{ current_user.display_name }}{% else %}Practice coding, one problem at a time.{% endif %}</h1>
     <p class="lead">
       {% if current_user %}
         Pick up right where you left off across {{ dashboard.total_problems }} curated problems, daily challenges, and structured DSA &amp; SQL roadmaps.
