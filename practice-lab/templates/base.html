@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Practice Lab — Coding Education Platform{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('pl_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  {% if ga4_id %}
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    window.PL_GA4_ID = {{ ga4_id | tojson }};
+    var plConsent = localStorage.getItem('pl_analytics_consent');
+    gtag('consent', 'default', {
+      'analytics_storage': plConsent === 'granted' ? 'granted' : 'denied',
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied'
+    });
+    function loadPracticeLabGA() {
+      if (window.__plGaLoaded || !window.PL_GA4_ID) return;
+      window.__plGaLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(window.PL_GA4_ID);
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      var cleanPath = window.location.pathname;
+      if (cleanPath.startsWith('/profile') || cleanPath.startsWith('/submissions')) {
+        cleanPath = cleanPath.split('/').slice(0, 2).join('/');
+      }
+      gtag('config', window.PL_GA4_ID, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        page_path: cleanPath,
+        page_location: window.location.origin + cleanPath
+      });
+    }
+    if (plConsent === 'granted') {
+      loadPracticeLabGA();
+    }
+  </script>
+  {% endif %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span>Practice Lab</span>
+      </a>
+      <button type="button" id="nav-toggle" class="btn btn-outline btn-sm nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        Menu
+      </button>
+      <nav id="primary-nav" class="main-nav" aria-label="Primary navigation">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('problems_page') }}" class="{% if request.endpoint in ['problems_page', 'problem_workspace'] %}active{% endif %}">Problems</a>
+        <a href="{{ url_for('daily_challenge_page') }}" class="{% if request.endpoint == 'daily_challenge_page' %}active{% endif %}">Daily Challenge</a>
+        <a href="{{ url_for('learning_paths_page') }}" class="{% if request.endpoint in ['learning_paths_page', 'learning_path_detail'] %}active{% endif %}">Learning Paths</a>
+        <a href="{{ url_for('leaderboard_page') }}" class="{% if request.endpoint == 'leaderboard_page' %}active{% endif %}">Leaderboard</a>
+        {% if current_user %}
+        <a href="{{ url_for('submissions_page') }}" class="{% if request.endpoint in ['submissions_page', 'submission_detail'] %}active{% endif %}">Submissions</a>
+        <a href="{{ url_for('profile_page') }}" class="{% if request.endpoint == 'profile_page' %}active{% endif %}">Profile</a>
+        {% endif %}
+        {% if local_studio_enabled %}
+        <a href="{{ url_for('studio') }}" class="{% if request.endpoint == 'studio' %}active{% endif %}">Local Studio</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        <button type="button" id="theme-toggle" class="btn btn-outline btn-sm" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <span id="theme-icon" aria-hidden="true">&#9790;</span>
+        </button>
+        {% if current_user %}
+          <a class="user-pill" href="{{ url_for('profile_page') }}" title="Student profile">
+            <span class="avatar-dot">{{ current_user.display_name[:1] | upper }}</span>
+            <span class="user-name">{{ current_user.display_name }}</span>
+          </a>
+          <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('login') }}">Sign In</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Practice Lab</strong> &middot; Coding education platform with 5-star difficulty progression, daily challenges, learning roadmaps, and automated grading.
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('problems_page') }}">Problems</a>
+        <a href="{{ url_for('daily_challenge_page') }}">Daily Challenge</a>
+        <a href="{{ url_for('learning_paths_page') }}">Learning Paths</a>
+        <a href="{{ url_for('leaderboard_page') }}">Leaderboard</a>
+        <a href="{{ url_for('privacy_page') }}">Privacy &amp; Analytics</a>
+        <button type="button" class="link-btn" id="open-consent-btn">Cookie Preferences</button>
+      </div>
+    </div>
+  </footer>
+
+  {% if ga4_id %}
+  <div id="consent-banner" class="consent-banner" role="dialog" aria-label="Analytics privacy consent" aria-hidden="true" hidden>
+    <div class="consent-copy">
+      <strong>Privacy &amp; Analytics</strong>
+      <p>Practice Lab uses Google Analytics (<code>{{ ga4_id }}</code>) only to measure public page visits. Student code, passwords, and private profile details are never sent to analytics. <a href="{{ url_for('privacy_page') }}">Read Privacy Notice</a>.</p>
+    </div>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="consent-decline">Decline</button>
+      <button type="button" class="btn btn-primary btn-sm" id="consent-accept">Accept Analytics</button>
+    </div>
+  </div>
+  <div id="consent-toast" class="consent-toast" role="status" aria-live="polite" hidden></div>
+  {% endif %}
+
+  <script>
+    (function () {
+      var navToggle = document.getElementById('nav-toggle');
+      var navMenu = document.getElementById('primary-nav');
+      if (navToggle && navMenu) {
+        navToggle.addEventListener('click', function () {
+          var isOpen = navMenu.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+      var btn = document.getElementById('theme-toggle');
+      var icon = document.getElementById('theme-icon');
+      function syncIcon() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (icon) icon.innerHTML = dark ? '&#9728;' : '&#9790;';
+      }
+      syncIcon();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('pl_theme', next);
+          syncIcon();
+        });
+      }
+
+      var banner = document.getElementById('consent-banner');
+      var toast = document.getElementById('consent-toast');
+      var acceptBtn = document.getElementById('consent-accept');
+      var declineBtn = document.getElementById('consent-decline');
+      var reopenBtn = document.getElementById('open-consent-btn');
+      var toastTimer = null;
+
+      function showConsentToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.hidden = true; }, 3200);
+      }
+
+      function setBannerVisible(visible) {
+        if (!banner) return;
+        banner.hidden = !visible;
+        banner.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      }
+
+      window.plSaveAnalyticsConsent = function (choice) {
+        localStorage.setItem('pl_analytics_consent', choice);
+        if (typeof gtag === 'function') {
+          gtag('consent', 'update', { analytics_storage: choice === 'granted' ? 'granted' : 'denied' });
+        }
+        if (choice === 'granted' && typeof loadPracticeLabGA === 'function') {
+          loadPracticeLabGA();
+        }
+        setBannerVisible(false);
+        showConsentToast(choice === 'granted' ? 'Analytics accepted and preference saved.' : 'Analytics declined and preference saved.');
+      };
+
+      if (banner) {
+        var savedConsent = localStorage.getItem('pl_analytics_consent');
+        setBannerVisible(!savedConsent);
+        if (acceptBtn) {
+          acceptBtn.addEventListener('click', function () { window.plSaveAnalyticsConsent('granted'); });
+        }
+        if (declineBtn) {
+          declineBtn.addEventListener('click', function () { window.plSaveAnalyticsConsent('denied'); });
+        }
+        if (reopenBtn) {
+          reopenBtn.addEventListener('click', function () {
+            setBannerVisible(true);
+            if (acceptBtn) acceptBtn.focus();
+          });
+        }
+      }
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

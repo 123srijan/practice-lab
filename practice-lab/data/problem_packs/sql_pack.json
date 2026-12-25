@@ -1,0 +1,1623 @@
+[
+  {
+    "id": "sql-bengaluru-customers",
+    "title": "Customers Living in Bengaluru",
+    "language": "sql",
+    "stars": 1,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "where"
+    ],
+    "prompt": "Return `name` and `tier` of all customers in `'Bengaluru'`, ordered by `name ASC`.",
+    "input_format": "Tables: `customers`.",
+    "output_format": "Columns: `name`, `tier`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers",
+        "output": "2 row(s), first: ['Ananya', 'Gold']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, tier\nFROM customers\nWHERE city = 'Bengaluru'\nORDER BY name ASC;\n",
+    "hints": [
+      "Filter with `WHERE city = 'Bengaluru'`."
+    ],
+    "solution": "SELECT name, tier FROM customers WHERE city = 'Bengaluru' ORDER BY name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Ananya",
+        "Gold"
+      ],
+      [
+        "Meera",
+        "Silver"
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "tier"
+    ],
+    "sql_tables": [
+      "customers"
+    ]
+  },
+  {
+    "id": "sql-gold-customers",
+    "title": "Gold Tier Customers",
+    "language": "sql",
+    "stars": 1,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "where"
+    ],
+    "prompt": "Return `id` and `name` of customers whose `tier = 'Gold'`, ordered by `id ASC`.",
+    "input_format": "Tables: `customers`.",
+    "output_format": "Columns: `id`, `name`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers",
+        "output": "2 row(s), first: [1, 'Ananya']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT id, name\nFROM customers\nWHERE tier = 'Gold'\nORDER BY id ASC;\n",
+    "hints": [
+      "Match `tier = 'Gold'`."
+    ],
+    "solution": "SELECT id, name FROM customers WHERE tier = 'Gold' ORDER BY id ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        1,
+        "Ananya"
+      ],
+      [
+        3,
+        "Priya"
+      ]
+    ],
+    "expected_columns": [
+      "id",
+      "name"
+    ],
+    "sql_tables": [
+      "customers"
+    ]
+  },
+  {
+    "id": "sql-hired-since-2022",
+    "title": "Employees Hired in 2022 or Later",
+    "language": "sql",
+    "stars": 1,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "where",
+      "comparison"
+    ],
+    "prompt": "Return `name` and `hire_year` for employees with `hire_year >= 2022`, ordered by `hire_year ASC, name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `hire_year`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "3 row(s), first: ['Kabir', 2022]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, hire_year\nFROM employees\nWHERE hire_year >= 2022\nORDER BY hire_year ASC, name ASC;\n",
+    "hints": [
+      "Use `hire_year >= 2022`."
+    ],
+    "solution": "SELECT name, hire_year FROM employees WHERE hire_year >= 2022 ORDER BY hire_year ASC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Kabir",
+        2022
+      ],
+      [
+        "Ravi",
+        2022
+      ],
+      [
+        "Leo",
+        2023
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "hire_year"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-top-level-managers",
+    "title": "Employees Without a Manager",
+    "language": "sql",
+    "stars": 1,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "is-null"
+    ],
+    "prompt": "Return `name` and `department` of employees whose `manager_id IS NULL`, ordered by `name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `department`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "4 row(s), first: ['Asha', 'Engineering']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, department\nFROM employees\nWHERE manager_id IS NULL\nORDER BY name ASC;\n",
+    "hints": [
+      "In SQL, test NULL with `IS NULL` rather than `= NULL`."
+    ],
+    "solution": "SELECT name, department FROM employees WHERE manager_id IS NULL ORDER BY name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Asha",
+        "Engineering"
+      ],
+      [
+        "Kabir",
+        "Design"
+      ],
+      [
+        "Leo",
+        "Sales"
+      ],
+      [
+        "Noah",
+        "Marketing"
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "department"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-distinct-order-statuses",
+    "title": "Distinct Order Statuses",
+    "language": "sql",
+    "stars": 1,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "distinct"
+    ],
+    "prompt": "Return all distinct `status` values from `orders`, ordered alphabetically (`ASC`).",
+    "input_format": "Tables: `orders`.",
+    "output_format": "Columns: `status`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "orders",
+        "output": "3 row(s), first: ['cancelled']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT DISTINCT status\nFROM orders\nORDER BY status ASC;\n",
+    "hints": [
+      "Use `SELECT DISTINCT status`."
+    ],
+    "solution": "SELECT DISTINCT status FROM orders ORDER BY status ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "cancelled"
+      ],
+      [
+        "paid"
+      ],
+      [
+        "pending"
+      ]
+    ],
+    "expected_columns": [
+      "status"
+    ],
+    "sql_tables": [
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-salary-band-between",
+    "title": "Mid-Band Salaries (90k to 110k)",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "between"
+    ],
+    "prompt": "Return `name` and `salary` for employees with `salary BETWEEN 90000 AND 110000`, ordered by `salary DESC, name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `salary`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "5 row(s), first: ['Mina', 105000]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, salary\nFROM employees\nWHERE salary BETWEEN 90000 AND 110000\nORDER BY salary DESC, name ASC;\n",
+    "hints": [
+      "`BETWEEN` is inclusive on both endpoints."
+    ],
+    "solution": "SELECT name, salary FROM employees WHERE salary BETWEEN 90000 AND 110000 ORDER BY salary DESC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Mina",
+        105000
+      ],
+      [
+        "Zara",
+        97000
+      ],
+      [
+        "Ravi",
+        95000
+      ],
+      [
+        "Kabir",
+        93000
+      ],
+      [
+        "Ivy",
+        91000
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "salary"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-orders-by-status",
+    "title": "Order Count and Total by Status",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "group-by",
+      "sum"
+    ],
+    "prompt": "Return each order `status`, count of orders (`order_count`), and total amount (`total_amount`), ordered by `status ASC`.",
+    "input_format": "Tables: `orders`.",
+    "output_format": "Columns: `status`, `order_count`, `total_amount`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "orders",
+        "output": "3 row(s), first: ['cancelled', 1, 150]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT status, COUNT(*) AS order_count, SUM(amount) AS total_amount\nFROM orders\nGROUP BY status\nORDER BY status ASC;\n",
+    "hints": [
+      "Group by `status` and compute `COUNT(*)` and `SUM(amount)`."
+    ],
+    "solution": "SELECT status, COUNT(*) AS order_count, SUM(amount) AS total_amount FROM orders GROUP BY status ORDER BY status ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "cancelled",
+        1,
+        150
+      ],
+      [
+        "paid",
+        5,
+        1800
+      ],
+      [
+        "pending",
+        1,
+        120
+      ]
+    ],
+    "expected_columns": [
+      "status",
+      "order_count",
+      "total_amount"
+    ],
+    "sql_tables": [
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-customers-per-city",
+    "title": "Customer Count per City",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "group-by"
+    ],
+    "prompt": "Return each `city` and how many customers live there (`customer_count`), ordered by `customer_count DESC, city ASC`.",
+    "input_format": "Tables: `customers`.",
+    "output_format": "Columns: `city`, `customer_count`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers",
+        "output": "4 row(s), first: ['Bengaluru', 2]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT city, COUNT(*) AS customer_count\nFROM customers\nGROUP BY city\nORDER BY customer_count DESC, city ASC;\n",
+    "hints": [
+      "Group by `city` and add `city ASC` as a tie-breaker."
+    ],
+    "solution": "SELECT city, COUNT(*) AS customer_count FROM customers GROUP BY city ORDER BY customer_count DESC, city ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Bengaluru",
+        2
+      ],
+      [
+        "Delhi",
+        1
+      ],
+      [
+        "Mumbai",
+        1
+      ],
+      [
+        "Pune",
+        1
+      ]
+    ],
+    "expected_columns": [
+      "city",
+      "customer_count"
+    ],
+    "sql_tables": [
+      "customers"
+    ]
+  },
+  {
+    "id": "sql-dept-payroll",
+    "title": "Total Payroll by Department",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "group-by",
+      "sum"
+    ],
+    "prompt": "Return `department` and `total_payroll` (`SUM(salary)`), ordered by `total_payroll DESC, department ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `department`, `total_payroll`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "4 row(s), first: ['Engineering', 320000]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT department, SUM(salary) AS total_payroll\nFROM employees\nGROUP BY department\nORDER BY total_payroll DESC, department ASC;\n",
+    "hints": [
+      "Use `SUM(salary)` grouped by `department`."
+    ],
+    "solution": "SELECT department, SUM(salary) AS total_payroll FROM employees GROUP BY department ORDER BY total_payroll DESC, department ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Engineering",
+        320000
+      ],
+      [
+        "Marketing",
+        179000
+      ],
+      [
+        "Sales",
+        179000
+      ],
+      [
+        "Design",
+        93000
+      ]
+    ],
+    "expected_columns": [
+      "department",
+      "total_payroll"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-paid-orders-with-city",
+    "title": "Paid Orders With Customer City",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "join"
+    ],
+    "prompt": "Join `orders` and `customers` to return `orders.id`, `customers.name`, `customers.city`, and `orders.amount` for `'paid'` orders, ordered by `orders.id ASC`.",
+    "input_format": "Tables: `orders`, `customers`.",
+    "output_format": "Columns: `id`, `name`, `city`, `amount`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "orders, customers",
+        "output": "5 row(s), first: [101, 'Ananya', 'Bengaluru', 450]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT o.id, c.name, c.city, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.status = 'paid'\nORDER BY o.id ASC;\n",
+    "hints": [
+      "Join on `c.id = o.customer_id` and filter `o.status = 'paid'`."
+    ],
+    "solution": "SELECT o.id, c.name, c.city, o.amount FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'paid' ORDER BY o.id ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        101,
+        "Ananya",
+        "Bengaluru",
+        450
+      ],
+      [
+        102,
+        "Ananya",
+        "Bengaluru",
+        300
+      ],
+      [
+        103,
+        "Dev",
+        "Mumbai",
+        200
+      ],
+      [
+        105,
+        "Priya",
+        "Delhi",
+        600
+      ],
+      [
+        106,
+        "Priya",
+        "Delhi",
+        250
+      ]
+    ],
+    "expected_columns": [
+      "id",
+      "name",
+      "city",
+      "amount"
+    ],
+    "sql_tables": [
+      "orders",
+      "customers"
+    ]
+  },
+  {
+    "id": "sql-min-max-salary-dept",
+    "title": "Min and Max Salary per Department",
+    "language": "sql",
+    "stars": 2,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "group-by",
+      "min-max"
+    ],
+    "prompt": "Return `department`, `min_salary`, and `max_salary` for each department, ordered by `department ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `department`, `min_salary`, `max_salary`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "4 row(s), first: ['Design', 93000, 93000]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT department, MIN(salary) AS min_salary, MAX(salary) AS max_salary\nFROM employees\nGROUP BY department\nORDER BY department ASC;\n",
+    "hints": [
+      "Use `MIN(salary)` and `MAX(salary)` with `GROUP BY department`."
+    ],
+    "solution": "SELECT department, MIN(salary) AS min_salary, MAX(salary) AS max_salary FROM employees GROUP BY department ORDER BY department ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Design",
+        93000,
+        93000
+      ],
+      [
+        "Engineering",
+        95000,
+        120000
+      ],
+      [
+        "Marketing",
+        88000,
+        91000
+      ],
+      [
+        "Sales",
+        82000,
+        97000
+      ]
+    ],
+    "expected_columns": [
+      "department",
+      "min_salary",
+      "max_salary"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-dept-having-2-plus",
+    "title": "Departments With At Least 2 Employees",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "having"
+    ],
+    "prompt": "Return `department` and `headcount` for departments with `COUNT(*) >= 2`, ordered by `headcount DESC, department ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `department`, `headcount`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "3 row(s), first: ['Engineering', 3]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT department, COUNT(*) AS headcount\nFROM employees\nGROUP BY department\nHAVING COUNT(*) >= 2\nORDER BY headcount DESC, department ASC;\n",
+    "hints": [
+      "Filter aggregated counts using `HAVING COUNT(*) >= 2`."
+    ],
+    "solution": "SELECT department, COUNT(*) AS headcount FROM employees GROUP BY department HAVING COUNT(*) >= 2 ORDER BY headcount DESC, department ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Engineering",
+        3
+      ],
+      [
+        "Marketing",
+        2
+      ],
+      [
+        "Sales",
+        2
+      ]
+    ],
+    "expected_columns": [
+      "department",
+      "headcount"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-customer-order-counts-left",
+    "title": "All Customers and Paid Order Counts",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "left-join",
+      "count"
+    ],
+    "prompt": "Return every customer's `name` and count of `'paid'` orders (`paid_orders`, showing `0` if none), ordered by `paid_orders DESC, c.name ASC`.",
+    "input_format": "Tables: `customers`, `orders`.",
+    "output_format": "Columns: `name`, `paid_orders`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers, orders",
+        "output": "5 row(s), first: ['Ananya', 2]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT c.name, COUNT(o.id) AS paid_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'\nGROUP BY c.id, c.name\nORDER BY paid_orders DESC, c.name ASC;\n",
+    "hints": [
+      "Put `o.status = 'paid'` inside the `LEFT JOIN ... ON` clause so zero-order customers are kept."
+    ],
+    "solution": "SELECT c.name, COUNT(o.id) AS paid_orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' GROUP BY c.id, c.name ORDER BY paid_orders DESC, c.name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Ananya",
+        2
+      ],
+      [
+        "Priya",
+        2
+      ],
+      [
+        "Dev",
+        1
+      ],
+      [
+        "Meera",
+        0
+      ],
+      [
+        "Rohan",
+        0
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "paid_orders"
+    ],
+    "sql_tables": [
+      "customers",
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-manager-direct-reports",
+    "title": "Managers and Direct Report Count",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "self-join",
+      "group-by"
+    ],
+    "prompt": "Return each manager's `name` (`manager_name`) and number of direct reports (`direct_reports`), ordered by `direct_reports DESC, manager_name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `manager_name`, `direct_reports`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "3 row(s), first: ['Asha', 2]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT m.name AS manager_name, COUNT(e.id) AS direct_reports\nFROM employees m\nJOIN employees e ON e.manager_id = m.id\nGROUP BY m.id, m.name\nORDER BY direct_reports DESC, manager_name ASC;\n",
+    "hints": [
+      "Self-join `employees m` to `employees e ON e.manager_id = m.id` and group by manager."
+    ],
+    "solution": "SELECT m.name AS manager_name, COUNT(e.id) AS direct_reports FROM employees m JOIN employees e ON e.manager_id = m.id GROUP BY m.id, m.name ORDER BY direct_reports DESC, manager_name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Asha",
+        2
+      ],
+      [
+        "Leo",
+        1
+      ],
+      [
+        "Noah",
+        1
+      ]
+    ],
+    "expected_columns": [
+      "manager_name",
+      "direct_reports"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-salary-tier-case",
+    "title": "Classify Employees Into Salary Bands",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL filtering",
+    "tags": [
+      "sql",
+      "case"
+    ],
+    "prompt": "Return `name`, `salary`, and `band` (`'Senior'` if `salary >= 100000`, `'Mid'` if `salary >= 90000`, else `'Core'`), ordered by `salary DESC, name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `salary`, `band`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "8 row(s), first: ['Asha', 120000, 'Senior']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, salary,\n       CASE WHEN salary >= 100000 THEN 'Senior'\n            WHEN salary >= 90000 THEN 'Mid'\n            ELSE 'Core' END AS band\nFROM employees\nORDER BY salary DESC, name ASC;\n",
+    "hints": [
+      "Use a `CASE WHEN ... THEN ... ELSE ... END` expression."
+    ],
+    "solution": "SELECT name, salary, CASE WHEN salary >= 100000 THEN 'Senior' WHEN salary >= 90000 THEN 'Mid' ELSE 'Core' END AS band FROM employees ORDER BY salary DESC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Asha",
+        120000,
+        "Senior"
+      ],
+      [
+        "Mina",
+        105000,
+        "Senior"
+      ],
+      [
+        "Zara",
+        97000,
+        "Mid"
+      ],
+      [
+        "Ravi",
+        95000,
+        "Mid"
+      ],
+      [
+        "Kabir",
+        93000,
+        "Mid"
+      ],
+      [
+        "Ivy",
+        91000,
+        "Mid"
+      ],
+      [
+        "Noah",
+        88000,
+        "Core"
+      ],
+      [
+        "Leo",
+        82000,
+        "Core"
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "salary",
+      "band"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-revenue-by-tier",
+    "title": "Paid Revenue by Customer Tier",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "join",
+      "group-by"
+    ],
+    "prompt": "Return each customer `tier` and total `'paid'` order revenue (`revenue`), ordered by `revenue DESC, tier ASC`.",
+    "input_format": "Tables: `customers`, `orders`.",
+    "output_format": "Columns: `tier`, `revenue`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers, orders",
+        "output": "2 row(s), first: ['Gold', 1600]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT c.tier, SUM(o.amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\nGROUP BY c.tier\nORDER BY revenue DESC, tier ASC;\n",
+    "hints": [
+      "Join `customers` and `orders`, filter `o.status = 'paid'`, and group by `c.tier`."
+    ],
+    "solution": "SELECT c.tier, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'paid' GROUP BY c.tier ORDER BY revenue DESC, tier ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Gold",
+        1600
+      ],
+      [
+        "Silver",
+        200
+      ]
+    ],
+    "expected_columns": [
+      "tier",
+      "revenue"
+    ],
+    "sql_tables": [
+      "customers",
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-dept-location-payroll",
+    "title": "Office Location Payroll Summary",
+    "language": "sql",
+    "stars": 3,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "join",
+      "group-by"
+    ],
+    "prompt": "Join `departments` and `employees` to return `location`, `dept_name`, and `total_salary`, ordered by `total_salary DESC, location ASC`.",
+    "input_format": "Tables: `departments`, `employees`.",
+    "output_format": "Columns: `location`, `dept_name`, `total_salary`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "departments, employees",
+        "output": "4 row(s), first: ['Bengaluru', 'Engineering', 320000]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT d.location, d.dept_name, SUM(e.salary) AS total_salary\nFROM departments d\nJOIN employees e ON e.department_id = d.id\nGROUP BY d.id, d.location, d.dept_name\nORDER BY total_salary DESC, d.location ASC;\n",
+    "hints": [
+      "Join on `e.department_id = d.id` and sum `e.salary`."
+    ],
+    "solution": "SELECT d.location, d.dept_name, SUM(e.salary) AS total_salary FROM departments d JOIN employees e ON e.department_id = d.id GROUP BY d.id, d.location, d.dept_name ORDER BY total_salary DESC, d.location ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Bengaluru",
+        "Engineering",
+        320000
+      ],
+      [
+        "Delhi",
+        "Sales",
+        179000
+      ],
+      [
+        "Mumbai",
+        "Marketing",
+        179000
+      ],
+      [
+        "Pune",
+        "Design",
+        93000
+      ]
+    ],
+    "expected_columns": [
+      "location",
+      "dept_name",
+      "total_salary"
+    ],
+    "sql_tables": [
+      "departments",
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-above-dept-avg-correlated",
+    "title": "Employees Earning Above Their Department Average",
+    "language": "sql",
+    "stars": 4,
+    "topic": "SQL subqueries",
+    "tags": [
+      "sql",
+      "correlated-subquery"
+    ],
+    "prompt": "Return `name`, `department`, and `salary` for employees who earn strictly more than their own department's average salary, ordered by `department ASC, salary DESC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `department`, `salary`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "3 row(s), first: ['Asha', 'Engineering', 120000]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT e.name, e.department, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department = e.department)\nORDER BY e.department ASC, e.salary DESC;\n",
+    "hints": [
+      "Correlate the inner subquery on `e2.department = e.department`."
+    ],
+    "solution": "SELECT e.name, e.department, e.salary FROM employees e WHERE e.salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department = e.department) ORDER BY e.department ASC, e.salary DESC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Asha",
+        "Engineering",
+        120000
+      ],
+      [
+        "Ivy",
+        "Marketing",
+        91000
+      ],
+      [
+        "Zara",
+        "Sales",
+        97000
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "department",
+      "salary"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-earn-more-than-manager",
+    "title": "Employees Earning More Than Their Manager",
+    "language": "sql",
+    "stars": 4,
+    "topic": "SQL joins",
+    "tags": [
+      "sql",
+      "self-join",
+      "comparison"
+    ],
+    "prompt": "Return `e.name AS employee_name`, `e.salary AS employee_salary`, and `m.name AS manager_name` where the employee earns strictly more than their direct manager, ordered by `e.name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `employee_name`, `employee_salary`, `manager_name`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "2 row(s), first: ['Ivy', 91000, 'Noah']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT e.name AS employee_name, e.salary AS employee_salary, m.name AS manager_name\nFROM employees e\nJOIN employees m ON e.manager_id = m.id\nWHERE e.salary > m.salary\nORDER BY e.name ASC;\n",
+    "hints": [
+      "Self-join `e.manager_id = m.id` and filter `WHERE e.salary > m.salary`."
+    ],
+    "solution": "SELECT e.name AS employee_name, e.salary AS employee_salary, m.name AS manager_name FROM employees e JOIN employees m ON e.manager_id = m.id WHERE e.salary > m.salary ORDER BY e.name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Ivy",
+        91000,
+        "Noah"
+      ],
+      [
+        "Zara",
+        97000,
+        "Leo"
+      ]
+    ],
+    "expected_columns": [
+      "employee_name",
+      "employee_salary",
+      "manager_name"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-order-lag-diff",
+    "title": "Paid Order Amount Change From Previous Order (LAG)",
+    "language": "sql",
+    "stars": 4,
+    "topic": "SQL window functions",
+    "tags": [
+      "sql",
+      "window-functions",
+      "lag"
+    ],
+    "prompt": "For `'paid'` orders ordered by `order_date ASC, id ASC`, return `id`, `amount`, and `diff_from_prev` (`amount - LAG(amount) OVER (ORDER BY order_date, id)`).",
+    "input_format": "Tables: `orders`.",
+    "output_format": "Columns: `id`, `amount`, `diff_from_prev`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "orders",
+        "output": "5 row(s), first: [101, 450, None]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT id, amount,\n       amount - LAG(amount) OVER (ORDER BY order_date ASC, id ASC) AS diff_from_prev\nFROM orders\nWHERE status = 'paid'\nORDER BY order_date ASC, id ASC;\n",
+    "hints": [
+      "Use `LAG(amount) OVER (ORDER BY order_date ASC, id ASC)`."
+    ],
+    "solution": "SELECT id, amount, amount - LAG(amount) OVER (ORDER BY order_date ASC, id ASC) AS diff_from_prev FROM orders WHERE status = 'paid' ORDER BY order_date ASC, id ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        101,
+        450,
+        null
+      ],
+      [
+        102,
+        300,
+        -150
+      ],
+      [
+        103,
+        200,
+        -100
+      ],
+      [
+        105,
+        600,
+        400
+      ],
+      [
+        106,
+        250,
+        -350
+      ]
+    ],
+    "expected_columns": [
+      "id",
+      "amount",
+      "diff_from_prev"
+    ],
+    "sql_tables": [
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-monthly-paid-revenue",
+    "title": "Monthly Paid Revenue Totals",
+    "language": "sql",
+    "stars": 4,
+    "topic": "SQL grouping",
+    "tags": [
+      "sql",
+      "substr",
+      "group-by"
+    ],
+    "prompt": "Extract `SUBSTR(order_date, 1, 7) AS order_month` and return each month's `'paid'` order count and total amount, ordered by `order_month ASC`.",
+    "input_format": "Tables: `orders`.",
+    "output_format": "Columns: `order_month`, `paid_count`, `paid_revenue`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "orders",
+        "output": "3 row(s), first: ['2026-01', 2, 750]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT SUBSTR(order_date, 1, 7) AS order_month, COUNT(*) AS paid_count, SUM(amount) AS paid_revenue\nFROM orders\nWHERE status = 'paid'\nGROUP BY order_month\nORDER BY order_month ASC;\n",
+    "hints": [
+      "SQLite `SUBSTR(order_date, 1, 7)` extracts `YYYY-MM`."
+    ],
+    "solution": "SELECT SUBSTR(order_date, 1, 7) AS order_month, COUNT(*) AS paid_count, SUM(amount) AS paid_revenue FROM orders WHERE status = 'paid' GROUP BY order_month ORDER BY order_month ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "2026-01",
+        2,
+        750
+      ],
+      [
+        "2026-02",
+        2,
+        800
+      ],
+      [
+        "2026-03",
+        1,
+        250
+      ]
+    ],
+    "expected_columns": [
+      "order_month",
+      "paid_count",
+      "paid_revenue"
+    ],
+    "sql_tables": [
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-customers-multiple-paid-orders",
+    "title": "Repeat Paid Customers",
+    "language": "sql",
+    "stars": 4,
+    "topic": "SQL subqueries",
+    "tags": [
+      "sql",
+      "in-subquery",
+      "having"
+    ],
+    "prompt": "Return `name` and `city` of customers who have at least 2 `'paid'` orders, ordered by `name ASC`.",
+    "input_format": "Tables: `customers`, `orders`.",
+    "output_format": "Columns: `name`, `city`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers, orders",
+        "output": "2 row(s), first: ['Ananya', 'Bengaluru']",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, city\nFROM customers\nWHERE id IN (\n    SELECT customer_id FROM orders WHERE status = 'paid' GROUP BY customer_id HAVING COUNT(*) >= 2\n)\nORDER BY name ASC;\n",
+    "hints": [
+      "Find `customer_id`s with `COUNT(*) >= 2` paid orders in a subquery."
+    ],
+    "solution": "SELECT name, city FROM customers WHERE id IN (SELECT customer_id FROM orders WHERE status = 'paid' GROUP BY customer_id HAVING COUNT(*) >= 2) ORDER BY name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Ananya",
+        "Bengaluru"
+      ],
+      [
+        "Priya",
+        "Delhi"
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "city"
+    ],
+    "sql_tables": [
+      "customers",
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-salary-gap-to-dept-max",
+    "title": "Gap to Department Maximum Salary (Window)",
+    "language": "sql",
+    "stars": 5,
+    "topic": "SQL window functions",
+    "tags": [
+      "sql",
+      "window-functions",
+      "max-over"
+    ],
+    "prompt": "Return `name`, `department`, `salary`, and `gap_to_top` (`MAX(salary) OVER (PARTITION BY department) - salary`) for all employees, ordered by `department ASC, gap_to_top ASC, name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `department`, `salary`, `gap_to_top`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "8 row(s), first: ['Kabir', 'Design', 93000, 0]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "SELECT name, department, salary,\n       MAX(salary) OVER (PARTITION BY department) - salary AS gap_to_top\nFROM employees\nORDER BY department ASC, gap_to_top ASC, name ASC;\n",
+    "hints": [
+      "Subtract each employee's salary from `MAX(salary) OVER (PARTITION BY department)`."
+    ],
+    "solution": "SELECT name, department, salary, MAX(salary) OVER (PARTITION BY department) - salary AS gap_to_top FROM employees ORDER BY department ASC, gap_to_top ASC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Kabir",
+        "Design",
+        93000,
+        0
+      ],
+      [
+        "Asha",
+        "Engineering",
+        120000,
+        0
+      ],
+      [
+        "Mina",
+        "Engineering",
+        105000,
+        15000
+      ],
+      [
+        "Ravi",
+        "Engineering",
+        95000,
+        25000
+      ],
+      [
+        "Ivy",
+        "Marketing",
+        91000,
+        0
+      ],
+      [
+        "Noah",
+        "Marketing",
+        88000,
+        3000
+      ],
+      [
+        "Zara",
+        "Sales",
+        97000,
+        0
+      ],
+      [
+        "Leo",
+        "Sales",
+        82000,
+        15000
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "department",
+      "salary",
+      "gap_to_top"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  },
+  {
+    "id": "sql-customer-share-of-revenue",
+    "title": "Customer Revenue Share & Rank (CTE + Window)",
+    "language": "sql",
+    "stars": 5,
+    "topic": "SQL window functions",
+    "tags": [
+      "sql",
+      "cte",
+      "window-functions"
+    ],
+    "prompt": "Using a CTE of `'paid'` customer totals, return `name`, `total_spent`, `rev_rank` (`RANK() OVER (ORDER BY total_spent DESC)`), and `pct_share` (`ROUND(total_spent * 100.0 / SUM(total_spent) OVER (), 2)`), ordered by `rev_rank ASC, name ASC`.",
+    "input_format": "Tables: `customers`, `orders`.",
+    "output_format": "Columns: `name`, `total_spent`, `rev_rank`, `pct_share`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "customers, orders",
+        "output": "3 row(s), first: ['Priya', 850, 1, 47.22]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "WITH cust_rev AS (\n    SELECT c.name, SUM(o.amount) AS total_spent\n    FROM customers c\n    JOIN orders o ON o.customer_id = c.id\n    WHERE o.status = 'paid'\n    GROUP BY c.id, c.name\n)\nSELECT name, total_spent,\n       RANK() OVER (ORDER BY total_spent DESC) AS rev_rank,\n       ROUND(total_spent * 100.0 / SUM(total_spent) OVER (), 2) AS pct_share\nFROM cust_rev\nORDER BY rev_rank ASC, name ASC;\n",
+    "hints": [
+      "Aggregate per customer in a CTE first, then apply `RANK()` and `SUM(...) OVER ()`."
+    ],
+    "solution": "WITH cust_rev AS (SELECT c.name, SUM(o.amount) AS total_spent FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'paid' GROUP BY c.id, c.name) SELECT name, total_spent, RANK() OVER (ORDER BY total_spent DESC) AS rev_rank, ROUND(total_spent * 100.0 / SUM(total_spent) OVER (), 2) AS pct_share FROM cust_rev ORDER BY rev_rank ASC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Priya",
+        850,
+        1,
+        47.22
+      ],
+      [
+        "Ananya",
+        750,
+        2,
+        41.67
+      ],
+      [
+        "Dev",
+        200,
+        3,
+        11.11
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "total_spent",
+      "rev_rank",
+      "pct_share"
+    ],
+    "sql_tables": [
+      "customers",
+      "orders"
+    ]
+  },
+  {
+    "id": "sql-org-hierarchy-recursive-cte",
+    "title": "Management Depth via Recursive CTE",
+    "language": "sql",
+    "stars": 5,
+    "topic": "SQL subqueries",
+    "tags": [
+      "sql",
+      "recursive-cte",
+      "hierarchy"
+    ],
+    "prompt": "Using a `WITH RECURSIVE` CTE starting from top-level employees (`manager_id IS NULL` at `depth = 0`), return `name`, `department`, and `depth` for every employee, ordered by `depth ASC, name ASC`.",
+    "input_format": "Tables: `employees`.",
+    "output_format": "Columns: `name`, `department`, `depth`.",
+    "constraints": [
+      "Single read-only SELECT or WITH ... SELECT statement."
+    ],
+    "examples": [
+      {
+        "input": "employees",
+        "output": "8 row(s), first: ['Asha', 'Engineering', 0]",
+        "explanation": "Evaluated against the Practice Lab relational dataset."
+      }
+    ],
+    "edge_cases": [
+      "Follow the exact column list and ORDER BY tie-breakers."
+    ],
+    "starter": "WITH RECURSIVE org AS (\n    SELECT id, name, department, 0 AS depth\n    FROM employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.id, e.name, e.department, o.depth + 1\n    FROM employees e\n    JOIN org o ON e.manager_id = o.id\n)\nSELECT name, department, depth\nFROM org\nORDER BY depth ASC, name ASC;\n",
+    "hints": [
+      "Anchor on `manager_id IS NULL` with `depth = 0`, then `UNION ALL` joining `e.manager_id = o.id`."
+    ],
+    "solution": "WITH RECURSIVE org AS (SELECT id, name, department, 0 AS depth FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.department, o.depth + 1 FROM employees e JOIN org o ON e.manager_id = o.id) SELECT name, department, depth FROM org ORDER BY depth ASC, name ASC;",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "expected": [
+      [
+        "Asha",
+        "Engineering",
+        0
+      ],
+      [
+        "Kabir",
+        "Design",
+        0
+      ],
+      [
+        "Leo",
+        "Sales",
+        0
+      ],
+      [
+        "Noah",
+        "Marketing",
+        0
+      ],
+      [
+        "Ivy",
+        "Marketing",
+        1
+      ],
+      [
+        "Mina",
+        "Engineering",
+        1
+      ],
+      [
+        "Ravi",
+        "Engineering",
+        1
+      ],
+      [
+        "Zara",
+        "Sales",
+        1
+      ]
+    ],
+    "expected_columns": [
+      "name",
+      "department",
+      "depth"
+    ],
+    "sql_tables": [
+      "employees"
+    ]
+  }
+]

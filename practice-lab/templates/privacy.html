@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Privacy &amp; Analytics — Practice Lab{% endblock %}
+
+{% block content %}
+<article class="panel" style="max-width: 820px; margin: 0 auto;">
+  <p class="eyebrow">PRIVACY &amp; ANALYTICS</p>
+  <h1>Privacy &amp; Analytics Notice</h1>
+  <p>Practice Lab respects student privacy and collects only the minimum information required to save your coding progress and understand public website traffic.</p>
+
+  <h2>1. Google Analytics 4 ({{ ga4_id }})</h2>
+  <ul>
+    <li><strong>Opt-in by default:</strong> Google Consent Mode v2 starts with <code>analytics_storage: denied</code>. The GA4 script is only loaded after you click <strong>Accept Analytics</strong>.</li>
+    <li><strong>Saved preference:</strong> Your choice (<code>granted</code> or <code>denied</code>) is stored locally in your browser under <code>pl_analytics_consent</code> and remembered across refreshes and page navigation.</li>
+    <li><strong>No duplicate page views:</strong> Analytics initializes once per page load and strips query strings and private profile/submission identifiers before recording a visit.</li>
+    <li><strong>Never sent to analytics:</strong> Student source code, custom input, compiler outputs, email addresses, passwords, OAuth tokens, or private profile bios.</li>
+  </ul>
+
+  <h2>2. Account, Progress &amp; Leaderboard Storage</h2>
+  <ul>
+    <li>Your account details, solved problems, daily challenge completions, drafts, bookmarks, and submission history are stored in the platform SQLite database so your progress persists across sessions.</li>
+    <li>Public leaderboard participation is strictly <strong>opt-in</strong>. You can choose a public display name or opt out at any time from your Profile or the Leaderboard page.</li>
+    <li>Shareable achievement cards only display your chosen public display name and milestone stats—never your email, bio, or submitted code.</li>
+  </ul>
+
+  <h2>3. Manage Your Analytics Preference</h2>
+  <p id="privacy-status" class="muted"></p>
+  <div class="hero-actions mt-sm">
+    <button type="button" class="btn btn-primary btn-sm" id="privacy-accept">Accept Analytics</button>
+    <button type="button" class="btn btn-outline btn-sm" id="privacy-decline">Decline Analytics</button>
+  </div>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var statusEl = document.getElementById('privacy-status');
+  function showStatus() {
+    var val = localStorage.getItem('pl_analytics_consent') || 'unset (denied by default)';
+    statusEl.textContent = 'Current analytics preference: ' + val + '.';
+  }
+  showStatus();
+  document.getElementById('privacy-accept').addEventListener('click', function () {
+    if (window.plSaveAnalyticsConsent) window.plSaveAnalyticsConsent('granted');
+    showStatus();
+  });
+  document.getElementById('privacy-decline').addEventListener('click', function () {
+    if (window.plSaveAnalyticsConsent) window.plSaveAnalyticsConsent('denied');
+    showStatus();
+  });
+})();
+</script>
+{% endblock %}

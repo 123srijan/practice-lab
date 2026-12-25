@@ -1,0 +1,3621 @@
+[
+  {
+    "id": "py-sum-even",
+    "title": "Sum of Even Numbers",
+    "language": "python",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "python",
+      "loops",
+      "math"
+    ],
+    "prompt": "Write `sum_even(nums)` returning the sum of all even integers in `nums`.",
+    "input_format": "List of integers `nums`.",
+    "output_format": "Integer sum of even elements.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1, 2, 3, 4, 6]",
+        "output": "12",
+        "explanation": "2 + 4 + 6 = 12."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> 0",
+      "Negative even numbers [-4, -2] -> -6"
+    ],
+    "starter": "def sum_even(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "sum_even([1, 2, 3, 4, 6])",
+        12
+      ],
+      [
+        "sum_even([1, 3, 5])",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "sum_even([])",
+        0
+      ],
+      [
+        "sum_even([-4, -2, 3])",
+        -6
+      ]
+    ],
+    "hints": [
+      "Check `n % 2 == 0` in a generator expression inside `sum(...)`."
+    ],
+    "solution": "def sum_even(nums: list[int]) -> int:\n    return sum(n for n in nums if n % 2 == 0)\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "sum_even"
+  },
+  {
+    "id": "py-is-palindrome",
+    "title": "Check Alphanumeric Palindrome",
+    "language": "python",
+    "stars": 1,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "strings",
+      "two-pointers"
+    ],
+    "prompt": "Write `is_palindrome(s)` returning `True` if `s` reads the same forwards and backwards ignoring case and non-alphanumeric characters.",
+    "input_format": "String `s`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "0 <= len(s) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "'A man, a plan, a canal: Panama'",
+        "output": "True",
+        "explanation": "Cleaned string is 'amanaplanacanalpanama'."
+      }
+    ],
+    "edge_cases": [
+      "Empty string -> True",
+      "Only punctuation -> True"
+    ],
+    "starter": "def is_palindrome(s: str) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "is_palindrome('A man, a plan, a canal: Panama')",
+        true
+      ],
+      [
+        "is_palindrome('race a car')",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "is_palindrome('')",
+        true
+      ],
+      [
+        "is_palindrome('!!!')",
+        true
+      ]
+    ],
+    "hints": [
+      "Filter characters with `ch.isalnum()` and lowercase them."
+    ],
+    "solution": "def is_palindrome(s: str) -> bool:\n    cleaned = [c.lower() for c in s if c.isalnum()]\n    return cleaned == cleaned[::-1]\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "is_palindrome"
+  },
+  {
+    "id": "py-factorial",
+    "title": "Iterative Factorial",
+    "language": "python",
+    "stars": 1,
+    "topic": "Mathematical algorithms",
+    "tags": [
+      "python",
+      "math",
+      "loops"
+    ],
+    "prompt": "Write `factorial(n)` returning `n!` for non-negative integer `n`.",
+    "input_format": "Non-negative integer `n`.",
+    "output_format": "Integer `n!`.",
+    "constraints": [
+      "0 <= n <= 20"
+    ],
+    "examples": [
+      {
+        "input": "5",
+        "output": "120",
+        "explanation": "5*4*3*2*1 = 120."
+      }
+    ],
+    "edge_cases": [
+      "0! = 1",
+      "1! = 1"
+    ],
+    "starter": "def factorial(n: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "factorial(5)",
+        120
+      ],
+      [
+        "factorial(0)",
+        1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "factorial(1)",
+        1
+      ],
+      [
+        "factorial(7)",
+        5040
+      ]
+    ],
+    "hints": [
+      "Start with `res = 1` and multiply by `2..n`."
+    ],
+    "solution": "def factorial(n: int) -> int:\n    res = 1\n    for i in range(2, n + 1):\n        res *= i\n    return res\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "factorial"
+  },
+  {
+    "id": "py-celsius-to-fahrenheit",
+    "title": "Celsius to Fahrenheit",
+    "language": "python",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "python",
+      "math",
+      "float"
+    ],
+    "prompt": "Write `c_to_f(c)` converting Celsius `c` to Fahrenheit rounded to 2 decimal places (`c * 9/5 + 32`).",
+    "input_format": "Number `c`.",
+    "output_format": "Float rounded to 2 decimal places.",
+    "constraints": [
+      "-273.15 <= c <= 10000"
+    ],
+    "examples": [
+      {
+        "input": "0",
+        "output": "32.0",
+        "explanation": "Water freezes at 32F."
+      }
+    ],
+    "edge_cases": [
+      "-40C == -40F",
+      "100C == 212F"
+    ],
+    "starter": "def c_to_f(c: float) -> float:\n    pass\n",
+    "sample_tests": [
+      [
+        "c_to_f(0)",
+        32.0
+      ],
+      [
+        "c_to_f(100)",
+        212.0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "c_to_f(-40)",
+        -40.0
+      ],
+      [
+        "c_to_f(37)",
+        98.6
+      ]
+    ],
+    "hints": [
+      "Apply `round(c * 9 / 5 + 32, 2)`."
+    ],
+    "solution": "def c_to_f(c: float) -> float:\n    return round(c * 9 / 5 + 32, 2)\n",
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(1)"
+    },
+    "function": "c_to_f"
+  },
+  {
+    "id": "py-remove-duplicates-order",
+    "title": "Deduplicate Preserving Order",
+    "language": "python",
+    "stars": 1,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "arrays",
+      "sets"
+    ],
+    "prompt": "Write `unique_in_order(items)` returning a new list with duplicates removed while preserving first-appearance order.",
+    "input_format": "List `items` of hashable values.",
+    "output_format": "Deduplicated list.",
+    "constraints": [
+      "0 <= len(items) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[3, 1, 3, 2, 1]",
+        "output": "[3, 1, 2]",
+        "explanation": "First occurrences are kept."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> []",
+      "All identical -> [x]"
+    ],
+    "starter": "def unique_in_order(items: list) -> list:\n    pass\n",
+    "sample_tests": [
+      [
+        "unique_in_order([3, 1, 3, 2, 1])",
+        [
+          3,
+          1,
+          2
+        ]
+      ],
+      [
+        "unique_in_order([])",
+        []
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "unique_in_order(['a', 'b', 'a', 'c'])",
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      [
+        "unique_in_order([5, 5, 5])",
+        [
+          5
+        ]
+      ]
+    ],
+    "hints": [
+      "Track seen values in a `set` or use `list(dict.fromkeys(items))`."
+    ],
+    "solution": "def unique_in_order(items: list) -> list:\n    return list(dict.fromkeys(items))\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "unique_in_order"
+  },
+  {
+    "id": "py-count-words",
+    "title": "Word Count in Sentence",
+    "language": "python",
+    "stars": 1,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "strings"
+    ],
+    "prompt": "Write `count_words(text)` returning the number of whitespace-separated words in `text`.",
+    "input_format": "String `text`.",
+    "output_format": "Integer word count.",
+    "constraints": [
+      "0 <= len(text) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "'  hello   world  '",
+        "output": "2",
+        "explanation": "Multiple spaces are collapsed."
+      }
+    ],
+    "edge_cases": [
+      "Only whitespace -> 0",
+      "Tabs and newlines"
+    ],
+    "starter": "def count_words(text: str) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "count_words('  hello   world  ')",
+        2
+      ],
+      [
+        "count_words('')",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "count_words('   \\t\\n  ')",
+        0
+      ],
+      [
+        "count_words('one two three')",
+        3
+      ]
+    ],
+    "hints": [
+      "Calling `text.split()` with no arguments splits on any run of whitespace."
+    ],
+    "solution": "def count_words(text: str) -> int:\n    return len(text.split())\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "count_words"
+  },
+  {
+    "id": "py-is-prime",
+    "title": "Primality Test",
+    "language": "python",
+    "stars": 1,
+    "topic": "Mathematical algorithms",
+    "tags": [
+      "python",
+      "math",
+      "primes"
+    ],
+    "prompt": "Write `is_prime(n)` returning `True` if integer `n` is a prime number and `False` otherwise.",
+    "input_format": "Integer `n`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "-10^6 <= n <= 10^9"
+    ],
+    "examples": [
+      {
+        "input": "17",
+        "output": "True",
+        "explanation": "17 has no divisors other than 1 and 17."
+      }
+    ],
+    "edge_cases": [
+      "n <= 1 -> False",
+      "n = 2 -> True",
+      "Even numbers > 2 -> False"
+    ],
+    "starter": "def is_prime(n: int) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "is_prime(17)",
+        true
+      ],
+      [
+        "is_prime(1)",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "is_prime(2)",
+        true
+      ],
+      [
+        "is_prime(49)",
+        false
+      ],
+      [
+        "is_prime(-7)",
+        false
+      ]
+    ],
+    "hints": [
+      "Check divisors only up to `int(n ** 0.5)`."
+    ],
+    "solution": "def is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    d = 3\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n",
+    "complexity": {
+      "time": "O(sqrt(n))",
+      "space": "O(1)"
+    },
+    "function": "is_prime"
+  },
+  {
+    "id": "py-fibonacci-n",
+    "title": "Nth Fibonacci Number",
+    "language": "python",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "python",
+      "loops",
+      "dp"
+    ],
+    "prompt": "Write `fib(n)` returning the `n`-th Fibonacci number where `fib(0) = 0` and `fib(1) = 1`.",
+    "input_format": "Non-negative integer `n`.",
+    "output_format": "Integer `fib(n)`.",
+    "constraints": [
+      "0 <= n <= 100"
+    ],
+    "examples": [
+      {
+        "input": "7",
+        "output": "13",
+        "explanation": "0, 1, 1, 2, 3, 5, 8, 13."
+      }
+    ],
+    "edge_cases": [
+      "fib(0) = 0",
+      "fib(1) = 1"
+    ],
+    "starter": "def fib(n: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "fib(7)",
+        13
+      ],
+      [
+        "fib(0)",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "fib(1)",
+        1
+      ],
+      [
+        "fib(10)",
+        55
+      ]
+    ],
+    "hints": [
+      "Iterate with two variables `a, b = 0, 1`."
+    ],
+    "solution": "def fib(n: int) -> int:\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "fib"
+  },
+  {
+    "id": "py-sum-digits",
+    "title": "Sum of Digits",
+    "language": "python",
+    "stars": 1,
+    "topic": "Mathematical algorithms",
+    "tags": [
+      "python",
+      "math"
+    ],
+    "prompt": "Write `sum_digits(n)` returning the sum of base-10 digits of `abs(n)`.",
+    "input_format": "Integer `n`.",
+    "output_format": "Non-negative integer digit sum.",
+    "constraints": [
+      "-10^18 <= n <= 10^18"
+    ],
+    "examples": [
+      {
+        "input": "1234",
+        "output": "10",
+        "explanation": "1+2+3+4 = 10."
+      }
+    ],
+    "edge_cases": [
+      "Negative number -405 -> 9",
+      "Zero -> 0"
+    ],
+    "starter": "def sum_digits(n: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "sum_digits(1234)",
+        10
+      ],
+      [
+        "sum_digits(-405)",
+        9
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "sum_digits(0)",
+        0
+      ],
+      [
+        "sum_digits(999)",
+        27
+      ]
+    ],
+    "hints": [
+      "Take `abs(n)` and repeatedly extract `n % 10`."
+    ],
+    "solution": "def sum_digits(n: int) -> int:\n    return sum(int(d) for d in str(abs(n)))\n",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    },
+    "function": "sum_digits"
+  },
+  {
+    "id": "py-min-max-diff",
+    "title": "Range Span of Array",
+    "language": "python",
+    "stars": 1,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "arrays"
+    ],
+    "prompt": "Write `array_span(nums)` returning `max(nums) - min(nums)`, or `0` if `nums` is empty.",
+    "input_format": "List of integers `nums`.",
+    "output_format": "Non-negative integer span.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[3, 10, 6, 2]",
+        "output": "8",
+        "explanation": "10 - 2 = 8."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> 0",
+      "Single element -> 0"
+    ],
+    "starter": "def array_span(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "array_span([3, 10, 6, 2])",
+        8
+      ],
+      [
+        "array_span([])",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "array_span([7])",
+        0
+      ],
+      [
+        "array_span([-5, -1, -9])",
+        8
+      ]
+    ],
+    "hints": [
+      "Guard against empty list before calling `max` and `min`."
+    ],
+    "solution": "def array_span(nums: list[int]) -> int:\n    return (max(nums) - min(nums)) if nums else 0\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "array_span"
+  },
+  {
+    "id": "py-title-case-words",
+    "title": "Capitalize Words Safely",
+    "language": "python",
+    "stars": 1,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "strings"
+    ],
+    "prompt": "Write `capitalize_words(s)` that capitalizes the first letter of each whitespace-separated word and lowercases the rest, joining words with single spaces.",
+    "input_format": "String `s`.",
+    "output_format": "Normalized title-cased string.",
+    "constraints": [
+      "0 <= len(s) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "'  pYtHoN  dSa lab '",
+        "output": "'Python Dsa Lab'",
+        "explanation": "Each word is normalized."
+      }
+    ],
+    "edge_cases": [
+      "Empty string -> ''",
+      "Already capitalized"
+    ],
+    "starter": "def capitalize_words(s: str) -> str:\n    pass\n",
+    "sample_tests": [
+      [
+        "capitalize_words('  pYtHoN  dSa lab ')",
+        "Python Dsa Lab"
+      ],
+      [
+        "capitalize_words('')",
+        ""
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "capitalize_words('HELLO')",
+        "Hello"
+      ],
+      [
+        "capitalize_words('a b c')",
+        "A B C"
+      ]
+    ],
+    "hints": [
+      "Split on whitespace and map `w.capitalize()`."
+    ],
+    "solution": "def capitalize_words(s: str) -> str:\n    return ' '.join(w.capitalize() for w in s.split())\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "capitalize_words"
+  },
+  {
+    "id": "py-is-power-of-two",
+    "title": "Power of Two Check",
+    "language": "python",
+    "stars": 1,
+    "topic": "Bit manipulation",
+    "tags": [
+      "python",
+      "bits",
+      "math"
+    ],
+    "prompt": "Write `is_power_of_two(n)` returning `True` if `n` is a positive power of 2 (`1, 2, 4, 8, ...`).",
+    "input_format": "Integer `n`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "-2^31 <= n <= 2^31"
+    ],
+    "examples": [
+      {
+        "input": "16",
+        "output": "True",
+        "explanation": "16 = 2^4."
+      }
+    ],
+    "edge_cases": [
+      "n <= 0 -> False",
+      "n = 1 -> True (2^0)"
+    ],
+    "starter": "def is_power_of_two(n: int) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "is_power_of_two(16)",
+        true
+      ],
+      [
+        "is_power_of_two(18)",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "is_power_of_two(1)",
+        true
+      ],
+      [
+        "is_power_of_two(0)",
+        false
+      ],
+      [
+        "is_power_of_two(-8)",
+        false
+      ]
+    ],
+    "hints": [
+      "A positive power of two has exactly one set bit: `n > 0 and (n & (n - 1)) == 0`."
+    ],
+    "solution": "def is_power_of_two(n: int) -> bool:\n    return n > 0 and (n & (n - 1)) == 0\n",
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(1)"
+    },
+    "function": "is_power_of_two"
+  },
+  {
+    "id": "py-move-zeroes",
+    "title": "Move Zeroes to End",
+    "language": "python",
+    "stars": 2,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "two-pointers",
+      "arrays"
+    ],
+    "prompt": "Write `move_zeroes(nums)` returning a list with all `0`s moved to the end while keeping the relative order of non-zero elements.",
+    "input_format": "List of integers `nums`.",
+    "output_format": "Reordered list.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[0, 1, 0, 3, 12]",
+        "output": "[1, 3, 12, 0, 0]",
+        "explanation": "Non-zeros stay in order."
+      }
+    ],
+    "edge_cases": [
+      "No zeros",
+      "All zeros"
+    ],
+    "starter": "def move_zeroes(nums: list[int]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "move_zeroes([0, 1, 0, 3, 12])",
+        [
+          1,
+          3,
+          12,
+          0,
+          0
+        ]
+      ],
+      [
+        "move_zeroes([0, 0])",
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "move_zeroes([])",
+        []
+      ],
+      [
+        "move_zeroes([4, 5])",
+        [
+          4,
+          5
+        ]
+      ]
+    ],
+    "hints": [
+      "Partition non-zero elements and append `zero_count` zeros."
+    ],
+    "solution": "def move_zeroes(nums: list[int]) -> list[int]:\n    nz = [x for x in nums if x != 0]\n    return nz + [0] * (len(nums) - len(nz))\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "move_zeroes"
+  },
+  {
+    "id": "py-missing-number",
+    "title": "Missing Number in 0..N",
+    "language": "python",
+    "stars": 2,
+    "topic": "Mathematical algorithms",
+    "tags": [
+      "python",
+      "math",
+      "xor"
+    ],
+    "prompt": "Given `nums` containing `n` distinct integers in `[0, n]`, write `missing_number(nums)` returning the single missing integer.",
+    "input_format": "List of `n` distinct integers in `0..n`.",
+    "output_format": "Missing integer.",
+    "constraints": [
+      "1 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[3, 0, 1]",
+        "output": "2",
+        "explanation": "Range is 0..3; 2 is absent."
+      }
+    ],
+    "edge_cases": [
+      "Missing 0",
+      "Missing n"
+    ],
+    "starter": "def missing_number(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "missing_number([3, 0, 1])",
+        2
+      ],
+      [
+        "missing_number([0, 1])",
+        2
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "missing_number([1, 2, 3])",
+        0
+      ],
+      [
+        "missing_number([0])",
+        1
+      ]
+    ],
+    "hints": [
+      "Expected sum of `0..n` is `n * (n + 1) // 2`."
+    ],
+    "solution": "def missing_number(nums: list[int]) -> int:\n    n = len(nums)\n    return n * (n + 1) // 2 - sum(nums)\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "missing_number"
+  },
+  {
+    "id": "py-best-time-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "language": "python",
+    "stars": 2,
+    "topic": "Greedy algorithms",
+    "tags": [
+      "python",
+      "greedy",
+      "arrays"
+    ],
+    "prompt": "Given daily stock prices `prices`, write `max_profit(prices)` returning the maximum profit from one buy followed by one sell (or `0` if no profit is possible).",
+    "input_format": "List of non-negative integers `prices`.",
+    "output_format": "Maximum profit integer.",
+    "constraints": [
+      "0 <= len(prices) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[7, 1, 5, 3, 6, 4]",
+        "output": "5",
+        "explanation": "Buy at 1, sell at 6."
+      }
+    ],
+    "edge_cases": [
+      "Decreasing prices -> 0",
+      "Empty list -> 0"
+    ],
+    "starter": "def max_profit(prices: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "max_profit([7, 1, 5, 3, 6, 4])",
+        5
+      ],
+      [
+        "max_profit([7, 6, 4, 3, 1])",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "max_profit([])",
+        0
+      ],
+      [
+        "max_profit([2, 4, 1, 7])",
+        6
+      ]
+    ],
+    "hints": [
+      "Track the minimum price seen so far and update `best = max(best, p - min_p)`."
+    ],
+    "solution": "def max_profit(prices: list[int]) -> int:\n    if not prices:\n        return 0\n    min_p = prices[0]\n    best = 0\n    for p in prices:\n        if p < min_p:\n            min_p = p\n        elif p - min_p > best:\n            best = p - min_p\n    return best\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "max_profit"
+  },
+  {
+    "id": "py-majority-element",
+    "title": "Majority Element (Boyer-Moore)",
+    "language": "python",
+    "stars": 2,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "arrays",
+      "boyer-moore"
+    ],
+    "prompt": "Write `majority_element(nums)` returning the value that appears strictly more than `len(nums) // 2` times.",
+    "input_format": "Non-empty list `nums` guaranteed to have a majority element.",
+    "output_format": "Majority integer.",
+    "constraints": [
+      "1 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[2, 2, 1, 1, 1, 2, 2]",
+        "output": "2",
+        "explanation": "2 appears 4 times out of 7."
+      }
+    ],
+    "edge_cases": [
+      "Single element",
+      "Negative majority element"
+    ],
+    "starter": "def majority_element(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "majority_element([2, 2, 1, 1, 1, 2, 2])",
+        2
+      ],
+      [
+        "majority_element([3, 2, 3])",
+        3
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "majority_element([9])",
+        9
+      ],
+      [
+        "majority_element([-1, -1, 2])",
+        -1
+      ]
+    ],
+    "hints": [
+      "Boyer-Moore voting tracks one candidate and a counter in O(1) space."
+    ],
+    "solution": "def majority_element(nums: list[int]) -> int:\n    cand = None\n    count = 0\n    for x in nums:\n        if count == 0:\n            cand = x\n        count += 1 if x == cand else -1\n    return cand\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "majority_element"
+  },
+  {
+    "id": "py-array-intersection",
+    "title": "Sorted Unique Array Intersection",
+    "language": "python",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "python",
+      "sets",
+      "arrays"
+    ],
+    "prompt": "Write `array_intersection(a, b)` returning a sorted list of distinct integers present in both `a` and `b`.",
+    "input_format": "Two integer lists `a` and `b`.",
+    "output_format": "Sorted list of unique common integers.",
+    "constraints": [
+      "0 <= len(a), len(b) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[4, 9, 5], [9, 4, 9, 8, 4]",
+        "output": "[4, 9]",
+        "explanation": "Common unique elements sorted."
+      }
+    ],
+    "edge_cases": [
+      "Disjoint arrays -> []",
+      "Empty array -> []"
+    ],
+    "starter": "def array_intersection(a: list[int], b: list[int]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "array_intersection([4, 9, 5], [9, 4, 9, 8, 4])",
+        [
+          4,
+          9
+        ]
+      ],
+      [
+        "array_intersection([1, 2], [3, 4])",
+        []
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "array_intersection([], [1, 2])",
+        []
+      ],
+      [
+        "array_intersection([-1, 0, 1], [1, -1])",
+        [
+          -1,
+          1
+        ]
+      ]
+    ],
+    "hints": [
+      "Convert both lists to sets and take `sorted(set(a) & set(b))`."
+    ],
+    "solution": "def array_intersection(a: list[int], b: list[int]) -> list[int]:\n    return sorted(set(a) & set(b))\n",
+    "complexity": {
+      "time": "O(n + m + k log k)",
+      "space": "O(n + m)"
+    },
+    "function": "array_intersection"
+  },
+  {
+    "id": "py-isomorphic-strings",
+    "title": "Isomorphic Strings",
+    "language": "python",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "python",
+      "hash-map",
+      "strings"
+    ],
+    "prompt": "Write `are_isomorphic(s, t)` returning `True` if characters in `s` can be bijectively mapped to characters in `t`.",
+    "input_format": "Two strings `s` and `t`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "0 <= len(s), len(t) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "'egg', 'add'",
+        "output": "True",
+        "explanation": "e->a, g->d."
+      }
+    ],
+    "edge_cases": [
+      "Different lengths -> False",
+      "'ab' and 'aa' -> False (not one-to-one)"
+    ],
+    "starter": "def are_isomorphic(s: str, t: str) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "are_isomorphic('egg', 'add')",
+        true
+      ],
+      [
+        "are_isomorphic('foo', 'bar')",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "are_isomorphic('ab', 'aa')",
+        false
+      ],
+      [
+        "are_isomorphic('paper', 'title')",
+        true
+      ]
+    ],
+    "hints": [
+      "Maintain two maps `s_to_t` and `t_to_s` to enforce a bijection."
+    ],
+    "solution": "def are_isomorphic(s: str, t: str) -> bool:\n    if len(s) != len(t):\n        return False\n    st, ts = {}, {}\n    for a, b in zip(s, t):\n        if st.get(a, b) != b or ts.get(b, a) != a:\n            return False\n        st[a] = b\n        ts[b] = a\n    return True\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(k)"
+    },
+    "function": "are_isomorphic"
+  },
+  {
+    "id": "py-roman-to-int",
+    "title": "Roman Numeral to Integer",
+    "language": "python",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "python",
+      "strings",
+      "math"
+    ],
+    "prompt": "Write `roman_to_int(s)` converting a standard Roman numeral string (`I, V, X, L, C, D, M`) to an integer.",
+    "input_format": "Valid Roman numeral string `s`.",
+    "output_format": "Integer value.",
+    "constraints": [
+      "1 <= value <= 3999"
+    ],
+    "examples": [
+      {
+        "input": "'MCMXCIV'",
+        "output": "1994",
+        "explanation": "1000 + 900 + 90 + 4."
+      }
+    ],
+    "edge_cases": [
+      "Subtractive pairs IV, IX, XL, XC, CD, CM"
+    ],
+    "starter": "def roman_to_int(s: str) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "roman_to_int('MCMXCIV')",
+        1994
+      ],
+      [
+        "roman_to_int('LVIII')",
+        58
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "roman_to_int('IV')",
+        4
+      ],
+      [
+        "roman_to_int('XLII')",
+        42
+      ]
+    ],
+    "hints": [
+      "If a symbol's value is smaller than the next symbol's value, subtract it; otherwise add it."
+    ],
+    "solution": "def roman_to_int(s: str) -> int:\n    vals = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, ch in enumerate(s):\n        if i + 1 < len(s) and vals[ch] < vals[s[i + 1]]:\n            total -= vals[ch]\n        else:\n            total += vals[ch]\n    return total\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "roman_to_int"
+  },
+  {
+    "id": "py-longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "language": "python",
+    "stars": 2,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "strings"
+    ],
+    "prompt": "Write `longest_common_prefix(words)` returning the longest prefix shared by all strings in `words`.",
+    "input_format": "List of strings `words`.",
+    "output_format": "Common prefix string.",
+    "constraints": [
+      "0 <= len(words) <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "['flower', 'flow', 'flight']",
+        "output": "'fl'",
+        "explanation": "All start with 'fl'."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> ''",
+      "No common prefix -> ''"
+    ],
+    "starter": "def longest_common_prefix(words: list[str]) -> str:\n    pass\n",
+    "sample_tests": [
+      [
+        "longest_common_prefix(['flower', 'flow', 'flight'])",
+        "fl"
+      ],
+      [
+        "longest_common_prefix(['dog', 'car'])",
+        ""
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "longest_common_prefix([])",
+        ""
+      ],
+      [
+        "longest_common_prefix(['solo'])",
+        "solo"
+      ]
+    ],
+    "hints": [
+      "Compare characters across `zip(*words)` until a mismatch occurs."
+    ],
+    "solution": "def longest_common_prefix(words: list[str]) -> str:\n    if not words:\n        return ''\n    prefix = []\n    for chars in zip(*words):\n        if len(set(chars)) == 1:\n            prefix.append(chars[0])\n        else:\n            break\n    return ''.join(prefix)\n",
+    "complexity": {
+      "time": "O(S)",
+      "space": "O(min_len)"
+    },
+    "function": "longest_common_prefix"
+  },
+  {
+    "id": "py-climbing-stairs",
+    "title": "Climbing Stairs Ways",
+    "language": "python",
+    "stars": 2,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "dp",
+      "fibonacci"
+    ],
+    "prompt": "You can climb 1 or 2 steps at a time. Write `climb_stairs(n)` returning the number of distinct ways to reach step `n`.",
+    "input_format": "Non-negative integer `n`.",
+    "output_format": "Integer number of ways.",
+    "constraints": [
+      "0 <= n <= 60"
+    ],
+    "examples": [
+      {
+        "input": "4",
+        "output": "5",
+        "explanation": "1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2."
+      }
+    ],
+    "edge_cases": [
+      "n = 0 -> 1",
+      "n = 1 -> 1"
+    ],
+    "starter": "def climb_stairs(n: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "climb_stairs(4)",
+        5
+      ],
+      [
+        "climb_stairs(2)",
+        2
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "climb_stairs(0)",
+        1
+      ],
+      [
+        "climb_stairs(10)",
+        89
+      ]
+    ],
+    "hints": [
+      "`ways(n) = ways(n - 1) + ways(n - 2)`."
+    ],
+    "solution": "def climb_stairs(n: int) -> int:\n    a, b = 1, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "climb_stairs"
+  },
+  {
+    "id": "py-queue-via-stacks",
+    "title": "Queue Simulation Using Two Stacks",
+    "language": "python",
+    "stars": 2,
+    "topic": "Stacks and queues",
+    "tags": [
+      "python",
+      "queue",
+      "stack"
+    ],
+    "prompt": "Write `simulate_queue(ops)` processing `('push', x)` and `('pop', None)` operations using FIFO order and returning the list of popped values (skip `'pop'` if empty).",
+    "input_format": "List of `(op, val)` tuples.",
+    "output_format": "List of popped values in FIFO order.",
+    "constraints": [
+      "0 <= len(ops) <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "[('push', 1), ('push', 2), ('pop', None), ('push', 3), ('pop', None)]",
+        "output": "[1, 2]",
+        "explanation": "First-in, first-out."
+      }
+    ],
+    "edge_cases": [
+      "Pop on empty queue ignored"
+    ],
+    "starter": "def simulate_queue(ops: list[tuple]) -> list:\n    pass\n",
+    "sample_tests": [
+      [
+        "simulate_queue([('push', 1), ('push', 2), ('pop', None), ('push', 3), ('pop', None)])",
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "simulate_queue([('pop', None), ('push', 9), ('pop', None)])",
+        [
+          9
+        ]
+      ]
+    ],
+    "hints": [
+      "Keep `in_stack` for pushes and pour into `out_stack` whenever `out_stack` is empty on pop."
+    ],
+    "solution": "def simulate_queue(ops: list[tuple]) -> list:\n    in_s, out_s, res = [], [], []\n    for op, val in ops:\n        if op == 'push':\n            in_s.append(val)\n        elif op == 'pop':\n            if not out_s:\n                while in_s:\n                    out_s.append(in_s.pop())\n            if out_s:\n                res.append(out_s.pop())\n    return res\n",
+    "complexity": {
+      "time": "O(n) amortized",
+      "space": "O(n)"
+    },
+    "function": "simulate_queue"
+  },
+  {
+    "id": "py-linked-list-middle",
+    "title": "Middle Node Value of Linked List",
+    "language": "python",
+    "stars": 2,
+    "topic": "Linked lists",
+    "tags": [
+      "python",
+      "linked-list",
+      "two-pointers"
+    ],
+    "prompt": "Given a linked list of dicts `{'val': v, 'next': node_or_None}`, write `middle_value(head)` returning the value of the middle node (second middle if even length, or `None` if empty).",
+    "input_format": "Linked list head dict or `None`.",
+    "output_format": "Middle node value or `None`.",
+    "constraints": [
+      "0 <= nodes <= 5000"
+    ],
+    "examples": [
+      {
+        "input": "1->2->3->4",
+        "output": "3",
+        "explanation": "Second middle for even length."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> None",
+      "Single node -> head['val']"
+    ],
+    "starter": "def middle_value(head):\n    pass\n",
+    "sample_tests": [
+      [
+        "middle_value({'val': 1, 'next': {'val': 2, 'next': {'val': 3, 'next': None}}})",
+        2
+      ],
+      [
+        "middle_value({'val': 1, 'next': {'val': 2, 'next': {'val': 3, 'next': {'val': 4, 'next': None}}}})",
+        3
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "middle_value(None)",
+        null
+      ],
+      [
+        "middle_value({'val': 9, 'next': None})",
+        9
+      ]
+    ],
+    "hints": [
+      "Advance `slow` by 1 step and `fast` by 2 steps."
+    ],
+    "solution": "def middle_value(head):\n    if head is None:\n        return None\n    slow = fast = head\n    while fast and fast['next']:\n        slow = slow['next']\n        fast = fast['next']['next']\n    return slow['val']\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "middle_value"
+  },
+  {
+    "id": "py-tree-max-depth",
+    "title": "Maximum Depth of Binary Tree",
+    "language": "python",
+    "stars": 2,
+    "topic": "Trees and binary search trees",
+    "tags": [
+      "python",
+      "trees",
+      "recursion"
+    ],
+    "prompt": "Given a binary tree of dicts `{'val': v, 'left': ..., 'right': ...}` (or `None`), write `max_depth(root)` returning the number of nodes along the longest root-to-leaf path.",
+    "input_format": "Root node dict or `None`.",
+    "output_format": "Integer depth.",
+    "constraints": [
+      "0 <= nodes <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "root with left leaf",
+        "output": "2",
+        "explanation": "Root -> leaf has 2 nodes."
+      }
+    ],
+    "edge_cases": [
+      "Empty tree -> 0",
+      "Single node -> 1"
+    ],
+    "starter": "def max_depth(root) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "max_depth({'val': 1, 'left': {'val': 2, 'left': None, 'right': None}, 'right': None})",
+        2
+      ],
+      [
+        "max_depth(None)",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "max_depth({'val': 5, 'left': None, 'right': None})",
+        1
+      ]
+    ],
+    "hints": [
+      "Return `0` if `root is None`, else `1 + max(max_depth(root['left']), max_depth(root['right']))`."
+    ],
+    "solution": "def max_depth(root) -> int:\n    if root is None:\n        return 0\n    return 1 + max(max_depth(root['left']), max_depth(root['right']))\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)"
+    },
+    "function": "max_depth"
+  },
+  {
+    "id": "py-hamming-distance",
+    "title": "Bitwise Hamming Distance",
+    "language": "python",
+    "stars": 2,
+    "topic": "Bit manipulation",
+    "tags": [
+      "python",
+      "bits",
+      "xor"
+    ],
+    "prompt": "Write `hamming_distance(x, y)` returning the number of bit positions at which non-negative integers `x` and `y` differ.",
+    "input_format": "Two non-negative integers `x` and `y`.",
+    "output_format": "Integer bit difference count.",
+    "constraints": [
+      "0 <= x, y < 2^31"
+    ],
+    "examples": [
+      {
+        "input": "1, 4",
+        "output": "2",
+        "explanation": "001 vs 100 differ in 2 positions."
+      }
+    ],
+    "edge_cases": [
+      "x == y -> 0"
+    ],
+    "starter": "def hamming_distance(x: int, y: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "hamming_distance(1, 4)",
+        2
+      ],
+      [
+        "hamming_distance(7, 7)",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "hamming_distance(0, 15)",
+        4
+      ],
+      [
+        "hamming_distance(9, 14)",
+        3
+      ]
+    ],
+    "hints": [
+      "Count the set bits in `x ^ y` using `.bit_count()`."
+    ],
+    "solution": "def hamming_distance(x: int, y: int) -> int:\n    return (x ^ y).bit_count()\n",
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(1)"
+    },
+    "function": "hamming_distance"
+  },
+  {
+    "id": "py-search-insert-pos",
+    "title": "Search Insert Position",
+    "language": "python",
+    "stars": 2,
+    "topic": "Sorting and searching",
+    "tags": [
+      "python",
+      "binary-search"
+    ],
+    "prompt": "Given a sorted list of distinct integers `nums` and `target`, write `search_insert(nums, target)` returning the index if found, or the index where it would be inserted in order.",
+    "input_format": "Sorted list `nums` and integer `target`.",
+    "output_format": "Zero-based insertion index.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1, 3, 5, 6], 2",
+        "output": "1",
+        "explanation": "2 belongs at index 1."
+      }
+    ],
+    "edge_cases": [
+      "Smaller than all -> 0",
+      "Larger than all -> len(nums)"
+    ],
+    "starter": "def search_insert(nums: list[int], target: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "search_insert([1, 3, 5, 6], 5)",
+        2
+      ],
+      [
+        "search_insert([1, 3, 5, 6], 2)",
+        1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "search_insert([1, 3, 5, 6], 7)",
+        4
+      ],
+      [
+        "search_insert([], 3)",
+        0
+      ]
+    ],
+    "hints": [
+      "Binary search for the first index `i` where `nums[i] >= target`."
+    ],
+    "solution": "import bisect\n\ndef search_insert(nums: list[int], target: int) -> int:\n    return bisect.bisect_left(nums, target)\n",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    },
+    "function": "search_insert"
+  },
+  {
+    "id": "py-counter-oop",
+    "title": "Bounded Counter Class (OOP)",
+    "language": "python",
+    "stars": 2,
+    "topic": "Object-oriented programming",
+    "tags": [
+      "python",
+      "oop",
+      "classes"
+    ],
+    "prompt": "Implement a `BoundedCounter(low, high, value)` class and `run_counter(low, high, start, deltas)` that applies integer deltas clamped to `[low, high]` and returns the final value.",
+    "input_format": "Integers `low, high, start` and list of integer `deltas`.",
+    "output_format": "Final clamped integer value.",
+    "constraints": [
+      "low <= start <= high"
+    ],
+    "examples": [
+      {
+        "input": "0, 10, 5, [8, -20, 3]",
+        "output": "3",
+        "explanation": "5->10->0->3."
+      }
+    ],
+    "edge_cases": [
+      "Empty deltas -> start"
+    ],
+    "starter": "class BoundedCounter:\n    def __init__(self, low: int, high: int, value: int):\n        self.low = low\n        self.high = high\n        self.value = value\n\n    def step(self, delta: int) -> None:\n        pass\n\ndef run_counter(low: int, high: int, start: int, deltas: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "run_counter(0, 10, 5, [8, -20, 3])",
+        3
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "run_counter(-5, 5, 0, [])",
+        0
+      ],
+      [
+        "run_counter(0, 3, 1, [100])",
+        3
+      ]
+    ],
+    "hints": [
+      "Clamp with `max(self.low, min(self.high, self.value + delta))`."
+    ],
+    "solution": "class BoundedCounter:\n    def __init__(self, low: int, high: int, value: int):\n        self.low = low\n        self.high = high\n        self.value = value\n\n    def step(self, delta: int) -> None:\n        self.value = max(self.low, min(self.high, self.value + delta))\n\ndef run_counter(low: int, high: int, start: int, deltas: list[int]) -> int:\n    c = BoundedCounter(low, high, start)\n    for d in deltas:\n        c.step(d)\n    return c.value\n",
+    "complexity": {
+      "time": "O(m)",
+      "space": "O(1)"
+    },
+    "function": "run_counter"
+  },
+  {
+    "id": "py-product-except-self",
+    "title": "Product of Array Except Self",
+    "language": "python",
+    "stars": 3,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "prefix-suffix",
+      "arrays"
+    ],
+    "prompt": "Write `product_except_self(nums)` returning a list where `out[i]` is the product of all elements except `nums[i]`, without using division.",
+    "input_format": "List of integers `nums` (`len >= 2`).",
+    "output_format": "List of products.",
+    "constraints": [
+      "2 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1, 2, 3, 4]",
+        "output": "[24, 12, 8, 6]",
+        "explanation": "Prefix * suffix products."
+      }
+    ],
+    "edge_cases": [
+      "Contains one zero",
+      "Contains two zeros -> all zeros"
+    ],
+    "starter": "def product_except_self(nums: list[int]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "product_except_self([1, 2, 3, 4])",
+        [
+          24,
+          12,
+          8,
+          6
+        ]
+      ],
+      [
+        "product_except_self([-1, 1, 0, -3, 3])",
+        [
+          0,
+          0,
+          9,
+          0,
+          0
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "product_except_self([0, 0, 5])",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "product_except_self([2, 3])",
+        [
+          3,
+          2
+        ]
+      ]
+    ],
+    "hints": [
+      "First pass stores prefix products in `out`; second pass multiplies by running suffix product."
+    ],
+    "solution": "def product_except_self(nums: list[int]) -> list[int]:\n    n = len(nums)\n    out = [1] * n\n    pref = 1\n    for i in range(n):\n        out[i] = pref\n        pref *= nums[i]\n    suff = 1\n    for i in range(n - 1, -1, -1):\n        out[i] *= suff\n        suff *= nums[i]\n    return out\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) extra"
+    },
+    "function": "product_except_self"
+  },
+  {
+    "id": "py-subarray-sum-k",
+    "title": "Count Subarrays Summing to K",
+    "language": "python",
+    "stars": 3,
+    "topic": "Hash maps",
+    "tags": [
+      "python",
+      "prefix-sums",
+      "hash-map"
+    ],
+    "prompt": "Write `subarray_sum_count(nums, k)` returning the number of contiguous subarrays whose elements sum to `k`.",
+    "input_format": "Integer list `nums` and integer `k`.",
+    "output_format": "Integer count.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5",
+      "Elements may be negative."
+    ],
+    "examples": [
+      {
+        "input": "[1, 1, 1], 2",
+        "output": "2",
+        "explanation": "[1,1] at indices 0..1 and 1..2."
+      }
+    ],
+    "edge_cases": [
+      "Negative numbers",
+      "k = 0 with zero elements"
+    ],
+    "starter": "def subarray_sum_count(nums: list[int], k: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "subarray_sum_count([1, 1, 1], 2)",
+        2
+      ],
+      [
+        "subarray_sum_count([1, 2, 3], 3)",
+        2
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "subarray_sum_count([1, -1, 0], 0)",
+        3
+      ],
+      [
+        "subarray_sum_count([], 0)",
+        0
+      ]
+    ],
+    "hints": [
+      "Store prefix sum frequencies starting with `{0: 1}` and add `counts.get(pref - k, 0)`."
+    ],
+    "solution": "def subarray_sum_count(nums: list[int], k: int) -> int:\n    counts = {0: 1}\n    pref = total = 0\n    for x in nums:\n        pref += x\n        total += counts.get(pref - k, 0)\n        counts[pref] = counts.get(pref, 0) + 1\n    return total\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "subarray_sum_count"
+  },
+  {
+    "id": "py-top-k-frequent",
+    "title": "Top K Frequent Elements",
+    "language": "python",
+    "stars": 3,
+    "topic": "Heaps",
+    "tags": [
+      "python",
+      "heap",
+      "hash-map"
+    ],
+    "prompt": "Write `top_k_frequent(nums, k)` returning the `k` most frequent integers in `nums`, ordered by frequency descending (tie-break by smaller integer first).",
+    "input_format": "Integer list `nums` and positive integer `k`.",
+    "output_format": "List of `k` integers.",
+    "constraints": [
+      "1 <= k <= unique(nums)"
+    ],
+    "examples": [
+      {
+        "input": "[1, 1, 1, 2, 2, 3], 2",
+        "output": "[1, 2]",
+        "explanation": "1 appears 3x, 2 appears 2x."
+      }
+    ],
+    "edge_cases": [
+      "Tie-breaking by value ascending"
+    ],
+    "starter": "from collections import Counter\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "top_k_frequent([1, 1, 1, 2, 2, 3], 2)",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "top_k_frequent([4, 4, 2, 2, 1], 2)",
+        [
+          2,
+          4
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "top_k_frequent([9], 1)",
+        [
+          9
+        ]
+      ]
+    ],
+    "hints": [
+      "Count frequencies with `Counter(nums)` and sort/heap by `(-freq, val)`."
+    ],
+    "solution": "from collections import Counter\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    cnt = Counter(nums)\n    return [val for val, _ in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:k]]\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "function": "top_k_frequent"
+  },
+  {
+    "id": "py-container-water",
+    "title": "Container With Most Water",
+    "language": "python",
+    "stars": 3,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "two-pointers",
+      "greedy"
+    ],
+    "prompt": "Given non-negative heights `h`, write `max_water_area(h)` returning the maximum water area `min(h[i], h[j]) * (j - i)` between two lines.",
+    "input_format": "List of non-negative integers `h`.",
+    "output_format": "Maximum integer area.",
+    "constraints": [
+      "2 <= len(h) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1, 8, 6, 2, 5, 4, 8, 3, 7]",
+        "output": "49",
+        "explanation": "Indices 1 and 8: min(8, 7) * 7 = 49."
+      }
+    ],
+    "edge_cases": [
+      "All equal heights",
+      "Two elements only"
+    ],
+    "starter": "def max_water_area(h: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "max_water_area([1, 8, 6, 2, 5, 4, 8, 3, 7])",
+        49
+      ],
+      [
+        "max_water_area([1, 1])",
+        1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "max_water_area([4, 3, 2, 1, 4])",
+        16
+      ]
+    ],
+    "hints": [
+      "Use two pointers `l = 0`, `r = len(h) - 1`, always advancing the shorter side."
+    ],
+    "solution": "def max_water_area(h: list[int]) -> int:\n    l, r, best = 0, len(h) - 1, 0\n    while l < r:\n        best = max(best, min(h[l], h[r]) * (r - l))\n        if h[l] < h[r]:\n            l += 1\n        else:\n            r -= 1\n    return best\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "max_water_area"
+  },
+  {
+    "id": "py-3sum-zero",
+    "title": "Three Sum Triplets",
+    "language": "python",
+    "stars": 3,
+    "topic": "Sorting and searching",
+    "tags": [
+      "python",
+      "two-pointers",
+      "sorting"
+    ],
+    "prompt": "Write `three_sum(nums)` returning all unique sorted triplets `[a, b, c]` with `a + b + c == 0`, sorted lexicographically.",
+    "input_format": "List of integers `nums`.",
+    "output_format": "Sorted list of unique triplets.",
+    "constraints": [
+      "0 <= len(nums) <= 3000"
+    ],
+    "examples": [
+      {
+        "input": "[-1, 0, 1, 2, -1, -4]",
+        "output": "[[-1, -1, 2], [-1, 0, 1]]",
+        "explanation": "Two distinct zero-sum triplets."
+      }
+    ],
+    "edge_cases": [
+      "Fewer than 3 elements -> []",
+      "All zeros [0,0,0,0] -> [[0,0,0]]"
+    ],
+    "starter": "def three_sum(nums: list[int]) -> list[list[int]]:\n    pass\n",
+    "sample_tests": [
+      [
+        "three_sum([-1, 0, 1, 2, -1, -4])",
+        [
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      ],
+      [
+        "three_sum([0, 0, 0, 0])",
+        [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "three_sum([1, 2, 3])",
+        []
+      ],
+      [
+        "three_sum([])",
+        []
+      ]
+    ],
+    "hints": [
+      "Sort `nums`, fix `nums[i]`, and run a two-pointer search while skipping duplicates."
+    ],
+    "solution": "def three_sum(nums: list[int]) -> list[list[int]]:\n    a = sorted(nums)\n    n, out = len(a), []\n    for i in range(n - 2):\n        if i > 0 and a[i] == a[i - 1]:\n            continue\n        l, r = i + 1, n - 1\n        while l < r:\n            s = a[i] + a[l] + a[r]\n            if s == 0:\n                out.append([a[i], a[l], a[r]])\n                l += 1\n                r -= 1\n                while l < r and a[l] == a[l - 1]:\n                    l += 1\n                while l < r and a[r] == a[r + 1]:\n                    r -= 1\n            elif s < 0:\n                l += 1\n            else:\n                r -= 1\n    return out\n",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n)"
+    },
+    "function": "three_sum"
+  },
+  {
+    "id": "py-house-robber",
+    "title": "House Robber Maximum Loot",
+    "language": "python",
+    "stars": 3,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "dp"
+    ],
+    "prompt": "Given non-negative integers `nums` along a street, write `rob_houses(nums)` returning the maximum sum achievable without taking two adjacent elements.",
+    "input_format": "List of non-negative integers `nums`.",
+    "output_format": "Maximum sum.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[2, 7, 9, 3, 1]",
+        "output": "12",
+        "explanation": "2 + 9 + 1 = 12."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> 0",
+      "Single house -> nums[0]"
+    ],
+    "starter": "def rob_houses(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "rob_houses([2, 7, 9, 3, 1])",
+        12
+      ],
+      [
+        "rob_houses([1, 2, 3, 1])",
+        4
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "rob_houses([])",
+        0
+      ],
+      [
+        "rob_houses([5])",
+        5
+      ]
+    ],
+    "hints": [
+      "Keep two states `prev2, prev1 = 0, 0` and transition `prev2, prev1 = prev1, max(prev1, prev2 + x)`."
+    ],
+    "solution": "def rob_houses(nums: list[int]) -> int:\n    prev2 = prev1 = 0\n    for x in nums:\n        prev2, prev1 = prev1, max(prev1, prev2 + x)\n    return prev1\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "rob_houses"
+  },
+  {
+    "id": "py-number-of-islands",
+    "title": "Count Islands in Grid",
+    "language": "python",
+    "stars": 3,
+    "topic": "Graphs",
+    "tags": [
+      "python",
+      "graphs",
+      "bfs",
+      "matrix"
+    ],
+    "prompt": "Given a 2D grid of `'1'` (land) and `'0'` (water), write `count_islands(grid)` returning the number of 4-directionally connected land islands.",
+    "input_format": "2D list of `'0'`/`'1'` strings.",
+    "output_format": "Integer island count.",
+    "constraints": [
+      "0 <= rows, cols <= 300"
+    ],
+    "examples": [
+      {
+        "input": "[['1','1','0'],['0','1','0'],['0','0','1']]",
+        "output": "2",
+        "explanation": "Two separate land clusters."
+      }
+    ],
+    "edge_cases": [
+      "Empty grid -> 0",
+      "All water -> 0"
+    ],
+    "starter": "def count_islands(grid: list[list[str]]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "count_islands([['1','1','0'],['0','1','0'],['0','0','1']])",
+        2
+      ],
+      [
+        "count_islands([['0','0'],['0','0']])",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "count_islands([])",
+        0
+      ],
+      [
+        "count_islands([['1','0','1'],['0','1','0'],['1','0','1']])",
+        5
+      ]
+    ],
+    "hints": [
+      "Iterate cells; whenever you see unvisited `'1'`, increment count and flood-fill with BFS/DFS."
+    ],
+    "solution": "from collections import deque\n\ndef count_islands(grid: list[list[str]]) -> int:\n    if not grid:\n        return 0\n    R, C = len(grid), len(grid[0])\n    seen = set()\n    islands = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == '1' and (r, c) not in seen:\n                islands += 1\n                q = deque([(r, c)])\n                seen.add((r, c))\n                while q:\n                    cr, cc = q.popleft()\n                    for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):\n                        nr, nc = cr + dr, cc + dc\n                        if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == '1' and (nr, nc) not in seen:\n                            seen.add((nr, nc))\n                            q.append((nr, nc))\n    return islands\n",
+    "complexity": {
+      "time": "O(R * C)",
+      "space": "O(R * C)"
+    },
+    "function": "count_islands"
+  },
+  {
+    "id": "py-level-order-tree",
+    "title": "Binary Tree Level Order Traversal",
+    "language": "python",
+    "stars": 3,
+    "topic": "Trees and binary search trees",
+    "tags": [
+      "python",
+      "trees",
+      "bfs"
+    ],
+    "prompt": "Given a binary tree of dicts `{'val': v, 'left': ..., 'right': ...}`, write `level_order(root)` returning a list of lists of node values level by level.",
+    "input_format": "Root node dict or `None`.",
+    "output_format": "List of level value lists.",
+    "constraints": [
+      "0 <= nodes <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "root 3 with children 9, 20",
+        "output": "[[3], [9, 20]]",
+        "explanation": "BFS grouped by depth."
+      }
+    ],
+    "edge_cases": [
+      "Empty tree -> []"
+    ],
+    "starter": "from collections import deque\n\ndef level_order(root) -> list[list[int]]:\n    pass\n",
+    "sample_tests": [
+      [
+        "level_order({'val': 3, 'left': {'val': 9, 'left': None, 'right': None}, 'right': {'val': 20, 'left': None, 'right': None}})",
+        [
+          [
+            3
+          ],
+          [
+            9,
+            20
+          ]
+        ]
+      ],
+      [
+        "level_order(None)",
+        []
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "level_order({'val': 1, 'left': None, 'right': {'val': 2, 'left': None, 'right': {'val': 3, 'left': None, 'right': None}}})",
+        [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "hints": [
+      "Process `len(queue)` nodes per BFS wave."
+    ],
+    "solution": "from collections import deque\n\ndef level_order(root) -> list[list[int]]:\n    if root is None:\n        return []\n    out = []\n    q = deque([root])\n    while q:\n        level = []\n        for _ in range(len(q)):\n            node = q.popleft()\n            level.append(node['val'])\n            if node['left'] is not None:\n                q.append(node['left'])\n            if node['right'] is not None:\n                q.append(node['right'])\n        out.append(level)\n    return out\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "level_order"
+  },
+  {
+    "id": "py-kth-smallest-bst",
+    "title": "Kth Smallest Element in BST",
+    "language": "python",
+    "stars": 3,
+    "topic": "Trees and binary search trees",
+    "tags": [
+      "python",
+      "bst",
+      "inorder"
+    ],
+    "prompt": "Given a valid BST dict `root` and integer `k` (`1`-indexed), write `kth_smallest_bst(root, k)` returning the `k`-th smallest value.",
+    "input_format": "BST root dict and 1-indexed `k`.",
+    "output_format": "Integer value.",
+    "constraints": [
+      "1 <= k <= nodes"
+    ],
+    "examples": [
+      {
+        "input": "BST [1,2,3], k=2",
+        "output": "2",
+        "explanation": "In-order traversal visits BST nodes in ascending order."
+      }
+    ],
+    "edge_cases": [
+      "k = 1 (leftmost)",
+      "k = n (rightmost)"
+    ],
+    "starter": "def kth_smallest_bst(root, k: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "kth_smallest_bst({'val': 2, 'left': {'val': 1, 'left': None, 'right': None}, 'right': {'val': 3, 'left': None, 'right': None}}, 2)",
+        2
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "kth_smallest_bst({'val': 5, 'left': {'val': 3, 'left': {'val': 1, 'left': None, 'right': None}, 'right': {'val': 4, 'left': None, 'right': None}}, 'right': {'val': 6, 'left': None, 'right': None}}, 3)",
+        4
+      ]
+    ],
+    "hints": [
+      "In-order traversal (`left -> node -> right`) produces sorted values."
+    ],
+    "solution": "def kth_smallest_bst(root, k: int) -> int:\n    stack, curr = [], root\n    while stack or curr:\n        while curr:\n            stack.append(curr)\n            curr = curr['left']\n        curr = stack.pop()\n        k -= 1\n        if k == 0:\n            return curr['val']\n        curr = curr['right']\n    return -1\n",
+    "complexity": {
+      "time": "O(h + k)",
+      "space": "O(h)"
+    },
+    "function": "kth_smallest_bst"
+  },
+  {
+    "id": "py-next-greater-element",
+    "title": "Next Greater Element to the Right",
+    "language": "python",
+    "stars": 3,
+    "topic": "Stacks and queues",
+    "tags": [
+      "python",
+      "monotonic-stack"
+    ],
+    "prompt": "Write `next_greater(nums)` returning a list where `out[i]` is the first element strictly greater than `nums[i]` to its right, or `-1` if none exists.",
+    "input_format": "List of integers `nums`.",
+    "output_format": "List of next greater elements.",
+    "constraints": [
+      "0 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[2, 1, 2, 4, 3]",
+        "output": "[4, 2, 4, -1, -1]",
+        "explanation": "Monotonic decreasing stack."
+      }
+    ],
+    "edge_cases": [
+      "Strictly decreasing -> all -1",
+      "Empty -> []"
+    ],
+    "starter": "def next_greater(nums: list[int]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "next_greater([2, 1, 2, 4, 3])",
+        [
+          4,
+          2,
+          4,
+          -1,
+          -1
+        ]
+      ],
+      [
+        "next_greater([5, 4, 3])",
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "next_greater([])",
+        []
+      ],
+      [
+        "next_greater([1, 2, 3])",
+        [
+          2,
+          3,
+          -1
+        ]
+      ]
+    ],
+    "hints": [
+      "Keep indices of waiting elements on a stack; pop whenever `nums[i] > nums[stack[-1]]`."
+    ],
+    "solution": "def next_greater(nums: list[int]) -> list[int]:\n    out = [-1] * len(nums)\n    stack = []\n    for i, x in enumerate(nums):\n        while stack and nums[stack[-1]] < x:\n            out[stack.pop()] = x\n        stack.append(i)\n    return out\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "next_greater"
+  },
+  {
+    "id": "py-generate-parens",
+    "title": "Generate Balanced Parentheses",
+    "language": "python",
+    "stars": 3,
+    "topic": "Recursion and backtracking",
+    "tags": [
+      "python",
+      "backtracking",
+      "strings"
+    ],
+    "prompt": "Write `generate_parentheses(n)` returning all valid combinations of `n` pairs of balanced parentheses in sorted order.",
+    "input_format": "Non-negative integer `n`.",
+    "output_format": "Sorted list of balanced strings.",
+    "constraints": [
+      "0 <= n <= 8"
+    ],
+    "examples": [
+      {
+        "input": "2",
+        "output": "['(())', '()()']",
+        "explanation": "Two balanced strings of length 4."
+      }
+    ],
+    "edge_cases": [
+      "n = 0 -> ['']"
+    ],
+    "starter": "def generate_parentheses(n: int) -> list[str]:\n    pass\n",
+    "sample_tests": [
+      [
+        "generate_parentheses(2)",
+        [
+          "(())",
+          "()()"
+        ]
+      ],
+      [
+        "generate_parentheses(1)",
+        [
+          "()"
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "generate_parentheses(0)",
+        [
+          ""
+        ]
+      ],
+      [
+        "len(generate_parentheses(3))",
+        5
+      ]
+    ],
+    "hints": [
+      "Track `opened` and `closed` counts; only add `(` if `opened < n` and `)` if `closed < opened`."
+    ],
+    "solution": "def generate_parentheses(n: int) -> list[str]:\n    out = []\n    def dfs(s, o, c):\n        if len(s) == 2 * n:\n            out.append(s)\n            return\n        if o < n:\n            dfs(s + '(', o + 1, c)\n        if c < o:\n            dfs(s + ')', o, c + 1)\n    dfs('', 0, 0)\n    return out\n",
+    "complexity": {
+      "time": "O(4^n / sqrt(n))",
+      "space": "O(n)"
+    },
+    "function": "generate_parentheses"
+  },
+  {
+    "id": "py-permutations",
+    "title": "All Permutations Lexicographically",
+    "language": "python",
+    "stars": 3,
+    "topic": "Recursion and backtracking",
+    "tags": [
+      "python",
+      "backtracking"
+    ],
+    "prompt": "Given a list of distinct integers `nums`, write `all_permutations(nums)` returning all permutations in lexicographical order.",
+    "input_format": "List of distinct integers `nums`.",
+    "output_format": "Sorted list of all permutations.",
+    "constraints": [
+      "0 <= len(nums) <= 7"
+    ],
+    "examples": [
+      {
+        "input": "[2, 1]",
+        "output": "[[1, 2], [2, 1]]",
+        "explanation": "Sorted order."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> [[]]"
+    ],
+    "starter": "def all_permutations(nums: list[int]) -> list[list[int]]:\n    pass\n",
+    "sample_tests": [
+      [
+        "all_permutations([2, 1])",
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      [
+        "all_permutations([1])",
+        [
+          [
+            1
+          ]
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "all_permutations([])",
+        [
+          []
+        ]
+      ],
+      [
+        "len(all_permutations([1, 2, 3]))",
+        6
+      ]
+    ],
+    "hints": [
+      "Sort `nums` first and recurse using a `used` boolean array."
+    ],
+    "solution": "def all_permutations(nums: list[int]) -> list[list[int]]:\n    ordered = sorted(nums)\n    used = [False] * len(ordered)\n    path, out = [], []\n    def dfs():\n        if len(path) == len(ordered):\n            out.append(list(path))\n            return\n        for i in range(len(ordered)):\n            if not used[i]:\n                used[i] = True\n                path.append(ordered[i])\n                dfs()\n                path.pop()\n                used[i] = False\n    dfs()\n    return out\n",
+    "complexity": {
+      "time": "O(n * n!)",
+      "space": "O(n)"
+    },
+    "function": "all_permutations"
+  },
+  {
+    "id": "py-min-meeting-rooms",
+    "title": "Minimum Meeting Rooms Required",
+    "language": "python",
+    "stars": 3,
+    "topic": "Heaps",
+    "tags": [
+      "python",
+      "heap",
+      "intervals"
+    ],
+    "prompt": "Given meeting intervals `[start, end]`, write `min_meeting_rooms(intervals)` returning the minimum number of rooms needed so no two overlapping meetings share a room.",
+    "input_format": "List of `[start, end]` pairs.",
+    "output_format": "Minimum room count.",
+    "constraints": [
+      "0 <= len(intervals) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[[0, 30], [5, 10], [15, 20]]",
+        "output": "2",
+        "explanation": "[0,30] overlaps with [5,10] and [15,20]."
+      }
+    ],
+    "edge_cases": [
+      "Empty list -> 0",
+      "Back-to-back [0,5], [5,10] -> 1 room"
+    ],
+    "starter": "import heapq\n\ndef min_meeting_rooms(intervals: list[list[int]]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "min_meeting_rooms([[0, 30], [5, 10], [15, 20]])",
+        2
+      ],
+      [
+        "min_meeting_rooms([[0, 5], [5, 10]])",
+        1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "min_meeting_rooms([])",
+        0
+      ],
+      [
+        "min_meeting_rooms([[1, 5], [2, 6], [3, 7]])",
+        3
+      ]
+    ],
+    "hints": [
+      "Sort by start time and keep a min-heap of active meeting end times."
+    ],
+    "solution": "import heapq\n\ndef min_meeting_rooms(intervals: list[list[int]]) -> int:\n    if not intervals:\n        return 0\n    heap = []\n    for s, e in sorted(intervals):\n        if heap and heap[0] <= s:\n            heapq.heappop(heap)\n        heapq.heappush(heap, e)\n    return len(heap)\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "function": "min_meeting_rooms"
+  },
+  {
+    "id": "py-gas-station-circuit",
+    "title": "Circular Gas Station Start Index",
+    "language": "python",
+    "stars": 3,
+    "topic": "Greedy algorithms",
+    "tags": [
+      "python",
+      "greedy",
+      "arrays"
+    ],
+    "prompt": "Given `gas[i]` fuel available at station `i` and `cost[i]` fuel needed to reach `(i+1)%n`, write `can_complete_circuit(gas, cost)` returning the starting index to complete the loop, or `-1` if impossible.",
+    "input_format": "Two integer lists `gas` and `cost` of equal length.",
+    "output_format": "Start index or `-1`.",
+    "constraints": [
+      "1 <= len(gas) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1,2,3,4,5], [3,4,5,1,2]",
+        "output": "3",
+        "explanation": "Starting at 3 maintains non-negative tank."
+      }
+    ],
+    "edge_cases": [
+      "Total gas < total cost -> -1"
+    ],
+    "starter": "def can_complete_circuit(gas: list[int], cost: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "can_complete_circuit([1,2,3,4,5], [3,4,5,1,2])",
+        3
+      ],
+      [
+        "can_complete_circuit([2,3,4], [3,4,3])",
+        -1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "can_complete_circuit([5], [4])",
+        0
+      ]
+    ],
+    "hints": [
+      "If `sum(gas) < sum(cost)` return `-1`; otherwise reset `start = i + 1` whenever running `tank < 0`."
+    ],
+    "solution": "def can_complete_circuit(gas: list[int], cost: list[int]) -> int:\n    if sum(gas) < sum(cost):\n        return -1\n    start = tank = 0\n    for i, (g, c) in enumerate(zip(gas, cost)):\n        tank += g - c\n        if tank < 0:\n            start = i + 1\n            tank = 0\n    return start\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "can_complete_circuit"
+  },
+  {
+    "id": "py-lru-cache-oop",
+    "title": "LRU Cache Simulation (OOP)",
+    "language": "python",
+    "stars": 3,
+    "topic": "Object-oriented programming",
+    "tags": [
+      "python",
+      "oop",
+      "hash-map",
+      "design"
+    ],
+    "prompt": "Implement an `LRUCache(capacity)` and `simulate_lru(capacity, ops)` supporting `('put', k, v)` and `('get', k)` (returning `-1` on miss). Return the list of results from all `'get'` operations.",
+    "input_format": "Integer `capacity` and list of operation tuples.",
+    "output_format": "List of integer `get` results.",
+    "constraints": [
+      "1 <= capacity <= 1000"
+    ],
+    "examples": [
+      {
+        "input": "2, [('put',1,1),('put',2,2),('get',1),('put',3,3),('get',2)]",
+        "output": "[1, -1]",
+        "explanation": "Key 2 is evicted when 3 is inserted."
+      }
+    ],
+    "edge_cases": [
+      "Updating an existing key refreshes its recency"
+    ],
+    "starter": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.cap = capacity\n        self.cache = OrderedDict()\n\ndef simulate_lru(capacity: int, ops: list[tuple]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "simulate_lru(2, [('put',1,1),('put',2,2),('get',1),('put',3,3),('get',2)])",
+        [
+          1,
+          -1
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "simulate_lru(1, [('put',1,10),('put',2,20),('get',1),('get',2)])",
+        [
+          -1,
+          20
+        ]
+      ]
+    ],
+    "hints": [
+      "`collections.OrderedDict` supports `move_to_end(key)` and `popitem(last=False)` in O(1)."
+    ],
+    "solution": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.cap = capacity\n        self.cache = OrderedDict()\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n    def put(self, key: int, val: int) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = val\n        if len(self.cache) > self.cap:\n            self.cache.popitem(last=False)\n\ndef simulate_lru(capacity: int, ops: list[tuple]) -> list[int]:\n    lru = LRUCache(capacity)\n    out = []\n    for op in ops:\n        if op[0] == 'put':\n            lru.put(op[1], op[2])\n        elif op[0] == 'get':\n            out.append(lru.get(op[1]))\n    return out\n",
+    "complexity": {
+      "time": "O(1) per op",
+      "space": "O(capacity)"
+    },
+    "function": "simulate_lru"
+  },
+  {
+    "id": "py-trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "language": "python",
+    "stars": 4,
+    "topic": "Arrays and strings",
+    "tags": [
+      "python",
+      "two-pointers",
+      "hard"
+    ],
+    "prompt": "Given elevation bars `height`, write `trap_rain_water(height)` returning the total units of rainwater trapped after raining.",
+    "input_format": "List of non-negative integers `height`.",
+    "output_format": "Total trapped water units.",
+    "constraints": [
+      "0 <= len(height) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[0,1,0,2,1,0,1,3,2,1,2,1]",
+        "output": "6",
+        "explanation": "6 units trapped in valleys."
+      }
+    ],
+    "edge_cases": [
+      "Monotonic bars -> 0",
+      "Empty -> 0"
+    ],
+    "starter": "def trap_rain_water(height: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "trap_rain_water([0,1,0,2,1,0,1,3,2,1,2,1])",
+        6
+      ],
+      [
+        "trap_rain_water([4,2,0,3,2,5])",
+        9
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "trap_rain_water([])",
+        0
+      ],
+      [
+        "trap_rain_water([1,2,3])",
+        0
+      ]
+    ],
+    "hints": [
+      "Maintain two pointers `l, r` and running maxima `lmax, rmax`."
+    ],
+    "solution": "def trap_rain_water(height: list[int]) -> int:\n    l, r = 0, len(height) - 1\n    lmax = rmax = water = 0\n    while l < r:\n        if height[l] < height[r]:\n            lmax = max(lmax, height[l])\n            water += lmax - height[l]\n            l += 1\n        else:\n            rmax = max(rmax, height[r])\n            water += rmax - height[r]\n            r -= 1\n    return water\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "trap_rain_water"
+  },
+  {
+    "id": "py-sliding-window-max",
+    "title": "Sliding Window Maximum",
+    "language": "python",
+    "stars": 4,
+    "topic": "Stacks and queues",
+    "tags": [
+      "python",
+      "deque",
+      "sliding-window"
+    ],
+    "prompt": "Given `nums` and window size `k`, write `sliding_window_max(nums, k)` returning the maximum value in each contiguous window of length `k`.",
+    "input_format": "Integer list `nums` and integer `k`.",
+    "output_format": "List of window maxima.",
+    "constraints": [
+      "1 <= k <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1,3,-1,-3,5,3,6,7], 3",
+        "output": "[3,3,5,5,6,7]",
+        "explanation": "Max of each 3-element window."
+      }
+    ],
+    "edge_cases": [
+      "k = 1 returns nums",
+      "k = len(nums) returns [max(nums)]"
+    ],
+    "starter": "from collections import deque\n\ndef sliding_window_max(nums: list[int], k: int) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "sliding_window_max([1,3,-1,-3,5,3,6,7], 3)",
+        [
+          3,
+          3,
+          5,
+          5,
+          6,
+          7
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "sliding_window_max([4, 2], 1)",
+        [
+          4,
+          2
+        ]
+      ],
+      [
+        "sliding_window_max([4, 2], 2)",
+        [
+          4
+        ]
+      ]
+    ],
+    "hints": [
+      "Maintain a monotonic decreasing deque of indices."
+    ],
+    "solution": "from collections import deque\n\ndef sliding_window_max(nums: list[int], k: int) -> list[int]:\n    dq, out = deque(), []\n    for i, x in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(k)"
+    },
+    "function": "sliding_window_max"
+  },
+  {
+    "id": "py-min-window-substring",
+    "title": "Minimum Window Substring",
+    "language": "python",
+    "stars": 4,
+    "topic": "Hash maps",
+    "tags": [
+      "python",
+      "sliding-window",
+      "hash-map"
+    ],
+    "prompt": "Write `min_window_substring(s, t)` returning the shortest substring of `s` containing every character of `t` (with multiplicities), or `''` if none exists.",
+    "input_format": "Strings `s` and `t`.",
+    "output_format": "Shortest covering substring or `''`.",
+    "constraints": [
+      "1 <= len(s), len(t) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "'ADOBECODEBANC', 'ABC'",
+        "output": "'BANC'",
+        "explanation": "'BANC' has length 4 and contains A, B, C."
+      }
+    ],
+    "edge_cases": [
+      "No valid window -> ''",
+      "t longer than s -> ''"
+    ],
+    "starter": "from collections import Counter\n\ndef min_window_substring(s: str, t: str) -> str:\n    pass\n",
+    "sample_tests": [
+      [
+        "min_window_substring('ADOBECODEBANC', 'ABC')",
+        "BANC"
+      ],
+      [
+        "min_window_substring('a', 'aa')",
+        ""
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "min_window_substring('a', 'a')",
+        "a"
+      ],
+      [
+        "min_window_substring('ab', 'b')",
+        "b"
+      ]
+    ],
+    "hints": [
+      "Expand `right` until all required counts are satisfied, then shrink `left` greedily."
+    ],
+    "solution": "from collections import Counter\n\ndef min_window_substring(s: str, t: str) -> str:\n    if not s or not t:\n        return ''\n    need = Counter(t)\n    missing = len(t)\n    left = best_l = 0\n    best_len = float('inf')\n    for right, ch in enumerate(s):\n        if need[ch] > 0:\n            missing -= 1\n        need[ch] -= 1\n        while missing == 0:\n            if right - left + 1 < best_len:\n                best_len = right - left + 1\n                best_l = left\n            need[s[left]] += 1\n            if need[s[left]] > 0:\n                missing += 1\n            left += 1\n    return '' if best_len == float('inf') else s[best_l:best_l + best_len]\n",
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(alphabet)"
+    },
+    "function": "min_window_substring"
+  },
+  {
+    "id": "py-largest-rect-histogram",
+    "title": "Largest Rectangle in Histogram",
+    "language": "python",
+    "stars": 4,
+    "topic": "Stacks and queues",
+    "tags": [
+      "python",
+      "monotonic-stack",
+      "hard"
+    ],
+    "prompt": "Given bar heights `heights`, write `largest_histogram_area(heights)` returning the area of the largest rectangle under the histogram.",
+    "input_format": "List of non-negative integers `heights`.",
+    "output_format": "Maximum integer area.",
+    "constraints": [
+      "0 <= len(heights) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[2,1,5,6,2,3]",
+        "output": "10",
+        "explanation": "Bars 5 and 6 form 5 * 2 = 10."
+      }
+    ],
+    "edge_cases": [
+      "Empty -> 0",
+      "All equal -> h * n"
+    ],
+    "starter": "def largest_histogram_area(heights: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "largest_histogram_area([2,1,5,6,2,3])",
+        10
+      ],
+      [
+        "largest_histogram_area([2,4])",
+        4
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "largest_histogram_area([])",
+        0
+      ],
+      [
+        "largest_histogram_area([3,3,3])",
+        9
+      ]
+    ],
+    "hints": [
+      "Append a sentinel `0` height and maintain a monotonic increasing stack of indices."
+    ],
+    "solution": "def largest_histogram_area(heights: list[int]) -> int:\n    stack, best = [], 0\n    for i, h in enumerate(heights + [0]):\n        while stack and heights[stack[-1]] > h:\n            height = heights[stack.pop()]\n            width = i if not stack else i - stack[-1] - 1\n            best = max(best, height * width)\n        stack.append(i)\n    return best\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "largest_histogram_area"
+  },
+  {
+    "id": "py-word-ladder-length",
+    "title": "Word Ladder Shortest Transformation",
+    "language": "python",
+    "stars": 4,
+    "topic": "Graphs",
+    "tags": [
+      "python",
+      "bfs",
+      "graphs",
+      "strings"
+    ],
+    "prompt": "Write `word_ladder_length(begin, end, word_list)` returning the number of words in the shortest one-letter transformation sequence from `begin` to `end` using words in `word_list`, or `0` if impossible.",
+    "input_format": "Strings `begin`, `end`, and list of strings `word_list`.",
+    "output_format": "Shortest sequence length (including `begin` and `end`) or `0`.",
+    "constraints": [
+      "1 <= len(word_list) <= 5000"
+    ],
+    "examples": [
+      {
+        "input": "'hit', 'cog', ['hot','dot','dog','lot','log','cog']",
+        "output": "5",
+        "explanation": "hit->hot->dot->dog->cog."
+      }
+    ],
+    "edge_cases": [
+      "end not in word_list -> 0"
+    ],
+    "starter": "from collections import deque\n\ndef word_ladder_length(begin: str, end: str, word_list: list[str]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "word_ladder_length('hit', 'cog', ['hot','dot','dog','lot','log','cog'])",
+        5
+      ],
+      [
+        "word_ladder_length('hit', 'cog', ['hot','dot','dog'])",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "word_ladder_length('a', 'c', ['a','b','c'])",
+        2
+      ]
+    ],
+    "hints": [
+      "Run BFS from `begin`, mutating each position through `'a'..'z'` and removing visited words from the set."
+    ],
+    "solution": "from collections import deque\n\ndef word_ladder_length(begin: str, end: str, word_list: list[str]) -> int:\n    words = set(word_list)\n    if end not in words:\n        return 0\n    q = deque([(begin, 1)])\n    while q:\n        w, steps = q.popleft()\n        if w == end:\n            return steps\n        for i in range(len(w)):\n            for c in 'abcdefghijklmnopqrstuvwxyz':\n                nxt = w[:i] + c + w[i+1:]\n                if nxt in words:\n                    words.remove(nxt)\n                    q.append((nxt, steps + 1))\n    return 0\n",
+    "complexity": {
+      "time": "O(N * L * 26)",
+      "space": "O(N)"
+    },
+    "function": "word_ladder_length"
+  },
+  {
+    "id": "py-merge-k-sorted",
+    "title": "Merge K Sorted Lists",
+    "language": "python",
+    "stars": 4,
+    "topic": "Heaps",
+    "tags": [
+      "python",
+      "heap",
+      "sorting"
+    ],
+    "prompt": "Write `merge_k_sorted(lists)` merging `k` ascending-sorted integer lists into one ascending-sorted list using a min-heap.",
+    "input_format": "List of `k` sorted integer lists.",
+    "output_format": "Single sorted list.",
+    "constraints": [
+      "0 <= total elements <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[[1,4,5],[1,3,4],[2,6]]",
+        "output": "[1,1,2,3,4,4,5,6]",
+        "explanation": "Merged in sorted order."
+      }
+    ],
+    "edge_cases": [
+      "Contains empty lists",
+      "Empty outer list -> []"
+    ],
+    "starter": "import heapq\n\ndef merge_k_sorted(lists: list[list[int]]) -> list[int]:\n    pass\n",
+    "sample_tests": [
+      [
+        "merge_k_sorted([[1,4,5],[1,3,4],[2,6]])",
+        [
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6
+        ]
+      ],
+      [
+        "merge_k_sorted([[], [1]])",
+        [
+          1
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "merge_k_sorted([])",
+        []
+      ]
+    ],
+    "hints": [
+      "Push `(lst[0], list_idx, elem_idx)` for each non-empty list into a min-heap."
+    ],
+    "solution": "import heapq\n\ndef merge_k_sorted(lists: list[list[int]]) -> list[int]:\n    heap = []\n    for i, lst in enumerate(lists):\n        if lst:\n            heapq.heappush(heap, (lst[0], i, 0))\n    out = []\n    while heap:\n        val, li, ei = heapq.heappop(heap)\n        out.append(val)\n        if ei + 1 < len(lists[li]):\n            heapq.heappush(heap, (lists[li][ei + 1], li, ei + 1))\n    return out\n",
+    "complexity": {
+      "time": "O(N log k)",
+      "space": "O(k)"
+    },
+    "function": "merge_k_sorted"
+  },
+  {
+    "id": "py-word-break-dp",
+    "title": "Word Break Segmentation",
+    "language": "python",
+    "stars": 4,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "dp",
+      "strings"
+    ],
+    "prompt": "Write `can_word_break(s, word_dict)` returning `True` if `s` can be segmented into a space-separated sequence of one or more dictionary words.",
+    "input_format": "String `s` and list of strings `word_dict`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "1 <= len(s) <= 300"
+    ],
+    "examples": [
+      {
+        "input": "'leetcode', ['leet', 'code']",
+        "output": "True",
+        "explanation": "'leet' + 'code'."
+      }
+    ],
+    "edge_cases": [
+      "Reusable words",
+      "Dead-end prefix trap"
+    ],
+    "starter": "def can_word_break(s: str, word_dict: list[str]) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "can_word_break('leetcode', ['leet', 'code'])",
+        true
+      ],
+      [
+        "can_word_break('catsandog', ['cats','dog','sand','and','cat'])",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "can_word_break('applepenapple', ['apple', 'pen'])",
+        true
+      ]
+    ],
+    "hints": [
+      "`dp[i]` is `True` if `s[:i]` is segmentable; check `dp[j] and s[j:i] in words`."
+    ],
+    "solution": "def can_word_break(s: str, word_dict: list[str]) -> bool:\n    words = set(word_dict)\n    n = len(s)\n    dp = [False] * (n + 1)\n    dp[0] = True\n    for i in range(1, n + 1):\n        for j in range(i):\n            if dp[j] and s[j:i] in words:\n                dp[i] = True\n                break\n    return dp[n]\n",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n)"
+    },
+    "function": "can_word_break"
+  },
+  {
+    "id": "py-lcs-length",
+    "title": "Longest Common Subsequence",
+    "language": "python",
+    "stars": 4,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "dp",
+      "strings"
+    ],
+    "prompt": "Write `lcs_length(a, b)` returning the length of the longest common subsequence of strings `a` and `b`.",
+    "input_format": "Two strings `a` and `b`.",
+    "output_format": "Integer LCS length.",
+    "constraints": [
+      "0 <= len(a), len(b) <= 500"
+    ],
+    "examples": [
+      {
+        "input": "'abcde', 'ace'",
+        "output": "3",
+        "explanation": "'ace' has length 3."
+      }
+    ],
+    "edge_cases": [
+      "No common characters -> 0",
+      "Empty string -> 0"
+    ],
+    "starter": "def lcs_length(a: str, b: str) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "lcs_length('abcde', 'ace')",
+        3
+      ],
+      [
+        "lcs_length('abc', 'def')",
+        0
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "lcs_length('', 'abc')",
+        0
+      ],
+      [
+        "lcs_length('abc', 'abc')",
+        3
+      ]
+    ],
+    "hints": [
+      "2D DP: match adds `1 + dp[i-1][j-1]`, mismatch takes `max(dp[i-1][j], dp[i][j-1])`."
+    ],
+    "solution": "def lcs_length(a: str, b: str) -> int:\n    m, n = len(a), len(b)\n    dp = [0] * (n + 1)\n    for i in range(1, m + 1):\n        prev = 0\n        for j in range(1, n + 1):\n            temp = dp[j]\n            dp[j] = prev + 1 if a[i - 1] == b[j - 1] else max(dp[j], dp[j - 1])\n            prev = temp\n    return dp[n]\n",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(n)"
+    },
+    "function": "lcs_length"
+  },
+  {
+    "id": "py-n-queens-count",
+    "title": "N-Queens Distinct Solutions Count",
+    "language": "python",
+    "stars": 4,
+    "topic": "Recursion and backtracking",
+    "tags": [
+      "python",
+      "backtracking",
+      "hard"
+    ],
+    "prompt": "Write `total_n_queens(n)` returning the number of distinct ways to place `n` non-attacking queens on an `n x n` chessboard.",
+    "input_format": "Positive integer `n`.",
+    "output_format": "Integer count of valid boards.",
+    "constraints": [
+      "1 <= n <= 10"
+    ],
+    "examples": [
+      {
+        "input": "4",
+        "output": "2",
+        "explanation": "There are 2 distinct solutions for 4-Queens."
+      }
+    ],
+    "edge_cases": [
+      "n = 1 -> 1",
+      "n = 2 or 3 -> 0"
+    ],
+    "starter": "def total_n_queens(n: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "total_n_queens(4)",
+        2
+      ],
+      [
+        "total_n_queens(1)",
+        1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "total_n_queens(2)",
+        0
+      ],
+      [
+        "total_n_queens(8)",
+        92
+      ]
+    ],
+    "hints": [
+      "Track occupied columns, `r - c` diagonals, and `r + c` anti-diagonals in sets."
+    ],
+    "solution": "def total_n_queens(n: int) -> int:\n    cols, d1, d2 = set(), set(), set()\n    def dfs(r: int) -> int:\n        if r == n:\n            return 1\n        total = 0\n        for c in range(n):\n            if c in cols or (r - c) in d1 or (r + c) in d2:\n                continue\n            cols.add(c); d1.add(r - c); d2.add(r + c)\n            total += dfs(r + 1)\n            cols.remove(c); d1.remove(r - c); d2.remove(r + c)\n        return total\n    return dfs(0)\n",
+    "complexity": {
+      "time": "O(n!)",
+      "space": "O(n)"
+    },
+    "function": "total_n_queens"
+  },
+  {
+    "id": "py-dijkstra-network-delay",
+    "title": "Network Delay Time",
+    "language": "python",
+    "stars": 4,
+    "topic": "Graphs",
+    "tags": [
+      "python",
+      "graphs",
+      "dijkstra",
+      "heap"
+    ],
+    "prompt": "Given directed weighted edges `times = [[u, v, w], ...]`, `n` nodes (`1..n`), and source `k`, write `network_delay_time(times, n, k)` returning the time for all nodes to receive a signal, or `-1` if any node is unreachable.",
+    "input_format": "Edge list `times`, integer `n`, source node `k`.",
+    "output_format": "Minimum time to reach all nodes, or `-1`.",
+    "constraints": [
+      "1 <= n <= 100",
+      "w >= 0"
+    ],
+    "examples": [
+      {
+        "input": "[[2,1,1],[2,3,1],[3,4,1]], 4, 2",
+        "output": "2",
+        "explanation": "Farthest node 4 takes 2."
+      }
+    ],
+    "edge_cases": [
+      "Disconnected node -> -1"
+    ],
+    "starter": "import heapq\n\ndef network_delay_time(times: list[list[int]], n: int, k: int) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2)",
+        2
+      ],
+      [
+        "network_delay_time([[1,2,1]], 2, 2)",
+        -1
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "network_delay_time([], 1, 1)",
+        0
+      ]
+    ],
+    "hints": [
+      "Run Dijkstra from `k`; if `len(dist) == n`, return `max(dist.values())`, else `-1`."
+    ],
+    "solution": "import heapq\n\ndef network_delay_time(times: list[list[int]], n: int, k: int) -> int:\n    adj = {i: [] for i in range(1, n + 1)}\n    for u, v, w in times:\n        adj[u].append((v, w))\n    dist = {}\n    pq = [(0, k)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if u in dist:\n            continue\n        dist[u] = d\n        for v, w in adj[u]:\n            if v not in dist:\n                heapq.heappush(pq, (d + w, v))\n    return max(dist.values()) if len(dist) == n else -1\n",
+    "complexity": {
+      "time": "O((V + E) log V)",
+      "space": "O(V + E)"
+    },
+    "function": "network_delay_time"
+  },
+  {
+    "id": "py-trie-prefix-oop",
+    "title": "Prefix Trie Implementation (OOP)",
+    "language": "python",
+    "stars": 4,
+    "topic": "Object-oriented programming",
+    "tags": [
+      "python",
+      "oop",
+      "trie",
+      "strings"
+    ],
+    "prompt": "Implement a `Trie` class and `simulate_trie(ops)` supporting `('insert', word)`, `('search', word)`, and `('starts_with', prefix)`. Return the list of boolean results for `search` and `starts_with`.",
+    "input_format": "List of `(op, text)` tuples.",
+    "output_format": "List of booleans.",
+    "constraints": [
+      "0 <= len(ops) <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "[('insert','apple'),('search','apple'),('search','app'),('starts_with','app')]",
+        "output": "[True, False, True]",
+        "explanation": "'app' is a prefix, not a complete word."
+      }
+    ],
+    "edge_cases": [
+      "Empty trie queries -> False"
+    ],
+    "starter": "class Trie:\n    def __init__(self):\n        self.root = {}\n\ndef simulate_trie(ops: list[tuple[str, str]]) -> list[bool]:\n    pass\n",
+    "sample_tests": [
+      [
+        "simulate_trie([('insert','apple'),('search','apple'),('search','app'),('starts_with','app')])",
+        [
+          true,
+          false,
+          true
+        ]
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "simulate_trie([('search','a'),('insert','a'),('search','a')])",
+        [
+          false,
+          true
+        ]
+      ]
+    ],
+    "hints": [
+      "Store children in nested dicts and mark word endings with a sentinel key like `'#'`."
+    ],
+    "solution": "class Trie:\n    def __init__(self):\n        self.root = {}\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            node = node.setdefault(ch, {})\n        node['#'] = True\n    def search(self, word: str) -> bool:\n        node = self.root\n        for ch in word:\n            if ch not in node:\n                return False\n            node = node[ch]\n        return '#' in node\n    def starts_with(self, prefix: str) -> bool:\n        node = self.root\n        for ch in prefix:\n            if ch not in node:\n                return False\n            node = node[ch]\n        return True\n\ndef simulate_trie(ops: list[tuple[str, str]]) -> list[bool]:\n    t = Trie()\n    out = []\n    for op, val in ops:\n        if op == 'insert':\n            t.insert(val)\n        elif op == 'search':\n            out.append(t.search(val))\n        elif op == 'starts_with':\n            out.append(t.starts_with(val))\n    return out\n",
+    "complexity": {
+      "time": "O(L) per op",
+      "space": "O(total chars)"
+    },
+    "function": "simulate_trie"
+  },
+  {
+    "id": "py-single-number-two",
+    "title": "Unique Element Among Triplets",
+    "language": "python",
+    "stars": 4,
+    "topic": "Bit manipulation",
+    "tags": [
+      "python",
+      "bits",
+      "hard"
+    ],
+    "prompt": "Every integer in `nums` appears three times except one integer that appears once. Write `single_among_triples(nums)` returning that unique integer.",
+    "input_format": "Non-empty integer list `nums`.",
+    "output_format": "Unique integer.",
+    "constraints": [
+      "1 <= len(nums) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[2, 2, 3, 2]",
+        "output": "3",
+        "explanation": "3 appears once."
+      }
+    ],
+    "edge_cases": [
+      "Negative unique number [-2, 1, 1, 1] -> -2"
+    ],
+    "starter": "def single_among_triples(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "single_among_triples([2, 2, 3, 2])",
+        3
+      ],
+      [
+        "single_among_triples([0, 1, 0, 1, 0, 1, 99])",
+        99
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "single_among_triples([-2, 1, 1, 1])",
+        -2
+      ]
+    ],
+    "hints": [
+      "Use bit-state machine `ones = (ones ^ x) & ~twos; twos = (twos ^ x) & ~ones`."
+    ],
+    "solution": "def single_among_triples(nums: list[int]) -> int:\n    ones = twos = 0\n    for x in nums:\n        ones = (ones ^ x) & ~twos\n        twos = (twos ^ x) & ~ones\n    return ones\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "function": "single_among_triples"
+  },
+  {
+    "id": "py-median-two-sorted",
+    "title": "Median of Two Sorted Arrays",
+    "language": "python",
+    "stars": 5,
+    "topic": "Sorting and searching",
+    "tags": [
+      "python",
+      "binary-search",
+      "expert"
+    ],
+    "prompt": "Given two ascending-sorted integer arrays `a` and `b` (at least one non-empty), write `median_two_sorted(a, b)` returning their combined median as a float in O(log min(m, n)) time.",
+    "input_format": "Two sorted integer lists `a` and `b`.",
+    "output_format": "Float median.",
+    "constraints": [
+      "1 <= len(a) + len(b) <= 10^5"
+    ],
+    "examples": [
+      {
+        "input": "[1, 3], [2]",
+        "output": "2.0",
+        "explanation": "Merged [1,2,3] has median 2.0."
+      }
+    ],
+    "edge_cases": [
+      "Even total length averages two middle elements",
+      "One array empty"
+    ],
+    "starter": "def median_two_sorted(a: list[int], b: list[int]) -> float:\n    pass\n",
+    "sample_tests": [
+      [
+        "median_two_sorted([1, 3], [2])",
+        2.0
+      ],
+      [
+        "median_two_sorted([1, 2], [3, 4])",
+        2.5
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "median_two_sorted([], [5])",
+        5.0
+      ],
+      [
+        "median_two_sorted([1, 2], [-1, 3])",
+        1.5
+      ]
+    ],
+    "hints": [
+      "Binary search the partition index on the shorter array so left halves hold `(m + n + 1) // 2` elements."
+    ],
+    "solution": "def median_two_sorted(a: list[int], b: list[int]) -> float:\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    lo, hi = 0, m\n    half = (m + n + 1) // 2\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_left = float('-inf') if i == 0 else a[i - 1]\n        a_right = float('inf') if i == m else a[i]\n        b_left = float('-inf') if j == 0 else b[j - 1]\n        b_right = float('inf') if j == n else b[j]\n        if a_left <= b_right and b_left <= a_right:\n            if (m + n) % 2 == 1:\n                return float(max(a_left, b_left))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2.0\n        if a_left > b_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n    return 0.0\n",
+    "complexity": {
+      "time": "O(log min(m, n))",
+      "space": "O(1)"
+    },
+    "function": "median_two_sorted"
+  },
+  {
+    "id": "py-regex-match-dp",
+    "title": "Regular Expression Matching (. and *)",
+    "language": "python",
+    "stars": 5,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "dp",
+      "strings",
+      "expert"
+    ],
+    "prompt": "Write `regex_match(s, p)` implementing full-string matching with `.` (any single char) and `*` (zero or more of the preceding element).",
+    "input_format": "Text `s` and pattern `p`.",
+    "output_format": "Boolean.",
+    "constraints": [
+      "0 <= len(s), len(p) <= 30"
+    ],
+    "examples": [
+      {
+        "input": "'aab', 'c*a*b'",
+        "output": "True",
+        "explanation": "c* matches '', a* matches 'aa', b matches 'b'."
+      }
+    ],
+    "edge_cases": [
+      "'.*' matches any string",
+      "Empty string with 'a*b*' -> True"
+    ],
+    "starter": "def regex_match(s: str, p: str) -> bool:\n    pass\n",
+    "sample_tests": [
+      [
+        "regex_match('aab', 'c*a*b')",
+        true
+      ],
+      [
+        "regex_match('mississippi', 'mis*is*p*.')",
+        false
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "regex_match('', 'a*b*')",
+        true
+      ],
+      [
+        "regex_match('ab', '.*')",
+        true
+      ]
+    ],
+    "hints": [
+      "Memoize `(i, j)` handling `p[j+1] == '*'` as zero occurrences or consuming one matching char."
+    ],
+    "solution": "from functools import lru_cache\n\ndef regex_match(s: str, p: str) -> bool:\n    @lru_cache(None)\n    def dp(i: int, j: int) -> bool:\n        if j == len(p):\n            return i == len(s)\n        first = i < len(s) and p[j] in {s[i], '.'}\n        if j + 1 < len(p) and p[j + 1] == '*':\n            return dp(i, j + 2) or (first and dp(i + 1, j))\n        return first and dp(i + 1, j + 1)\n    return dp(0, 0)\n",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n)"
+    },
+    "function": "regex_match"
+  },
+  {
+    "id": "py-burst-balloons-dp",
+    "title": "Burst Balloons Maximum Coins",
+    "language": "python",
+    "stars": 5,
+    "topic": "Dynamic programming",
+    "tags": [
+      "python",
+      "interval-dp",
+      "expert"
+    ],
+    "prompt": "Given balloon values `nums`, bursting balloon `i` yields `nums[i-1] * nums[i] * nums[i+1]` (with virtual `1`s at both ends). Write `max_coins(nums)` returning the maximum coins obtainable.",
+    "input_format": "List of non-negative integers `nums`.",
+    "output_format": "Maximum integer coins.",
+    "constraints": [
+      "0 <= len(nums) <= 100"
+    ],
+    "examples": [
+      {
+        "input": "[3, 1, 5, 8]",
+        "output": "167",
+        "explanation": "Burst 1->5->3->8 for 15+120+24+8 = 167."
+      }
+    ],
+    "edge_cases": [
+      "Empty -> 0",
+      "Single balloon [5] -> 5"
+    ],
+    "starter": "def max_coins(nums: list[int]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "max_coins([3, 1, 5, 8])",
+        167
+      ],
+      [
+        "max_coins([1, 5])",
+        10
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "max_coins([])",
+        0
+      ],
+      [
+        "max_coins([5])",
+        5
+      ]
+    ],
+    "hints": [
+      "Think of the LAST balloon `k` burst inside open interval `(l, r)`."
+    ],
+    "solution": "def max_coins(nums: list[int]) -> int:\n    arr = [1] + [x for x in nums if x > 0] + [1]\n    n = len(arr)\n    dp = [[0] * n for _ in range(n)]\n    for length in range(2, n):\n        for l in range(n - length):\n            r = l + length\n            best = 0\n            for k in range(l + 1, r):\n                val = dp[l][k] + arr[l] * arr[k] * arr[r] + dp[k][r]\n                if val > best:\n                    best = val\n            dp[l][r] = best\n    return dp[0][n - 1]\n",
+    "complexity": {
+      "time": "O(n^3)",
+      "space": "O(n^2)"
+    },
+    "function": "max_coins"
+  },
+  {
+    "id": "py-longest-increasing-path-matrix",
+    "title": "Longest Increasing Path in Matrix",
+    "language": "python",
+    "stars": 5,
+    "topic": "Graphs",
+    "tags": [
+      "python",
+      "dfs",
+      "memoization",
+      "expert"
+    ],
+    "prompt": "Given an integer matrix, write `longest_increasing_path(matrix)` returning the length of the longest strictly increasing 4-directional path.",
+    "input_format": "2D list of integers `matrix`.",
+    "output_format": "Integer length.",
+    "constraints": [
+      "0 <= rows, cols <= 100"
+    ],
+    "examples": [
+      {
+        "input": "[[9,9,4],[6,6,8],[2,1,1]]",
+        "output": "4",
+        "explanation": "1 -> 2 -> 6 -> 9 has length 4."
+      }
+    ],
+    "edge_cases": [
+      "Empty matrix -> 0",
+      "All equal -> 1"
+    ],
+    "starter": "def longest_increasing_path(matrix: list[list[int]]) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "longest_increasing_path([[9,9,4],[6,6,8],[2,1,1]])",
+        4
+      ],
+      [
+        "longest_increasing_path([[3,4,5],[3,2,6],[2,2,1]])",
+        4
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "longest_increasing_path([])",
+        0
+      ],
+      [
+        "longest_increasing_path([[7]])",
+        1
+      ]
+    ],
+    "hints": [
+      "Because the path is strictly increasing, it is a DAG\u2014DFS + memoization never cycles."
+    ],
+    "solution": "from functools import lru_cache\n\ndef longest_increasing_path(matrix: list[list[int]]) -> int:\n    if not matrix or not matrix[0]:\n        return 0\n    R, C = len(matrix), len(matrix[0])\n    @lru_cache(None)\n    def dfs(r: int, c: int) -> int:\n        best = 1\n        val = matrix[r][c]\n        for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and matrix[nr][nc] > val:\n                best = max(best, 1 + dfs(nr, nc))\n        return best\n    return max(dfs(r, c) for r in range(R) for c in range(C))\n",
+    "complexity": {
+      "time": "O(R * C)",
+      "space": "O(R * C)"
+    },
+    "function": "longest_increasing_path"
+  },
+  {
+    "id": "py-alien-dictionary-order",
+    "title": "Alien Dictionary Topological Order",
+    "language": "python",
+    "stars": 5,
+    "topic": "Graphs",
+    "tags": [
+      "python",
+      "graphs",
+      "topological-sort",
+      "expert"
+    ],
+    "prompt": "Given a sorted list of words in an alien alphabet, write `alien_order(words)` returning a valid lexicographical ordering of all unique characters (break ties alphabetically), or `''` if invalid.",
+    "input_format": "List of lowercase strings `words`.",
+    "output_format": "Valid character ordering string, or `''`.",
+    "constraints": [
+      "1 <= len(words) <= 100"
+    ],
+    "examples": [
+      {
+        "input": "['wrt','wrf','er','ett','rftt']",
+        "output": "'wertf'",
+        "explanation": "t->f, w->e, r->t, e->r."
+      }
+    ],
+    "edge_cases": [
+      "Prefix violation like ['abc', 'ab'] -> ''",
+      "Cycle -> ''"
+    ],
+    "starter": "import heapq\n\ndef alien_order(words: list[str]) -> str:\n    pass\n",
+    "sample_tests": [
+      [
+        "alien_order(['wrt','wrf','er','ett','rftt'])",
+        "wertf"
+      ],
+      [
+        "alien_order(['abc', 'ab'])",
+        ""
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "alien_order(['z', 'x', 'z'])",
+        ""
+      ],
+      [
+        "alien_order(['z', 'x'])",
+        "zx"
+      ]
+    ],
+    "hints": [
+      "Extract the first differing character between adjacent words, then run Kahn's algorithm with a min-heap."
+    ],
+    "solution": "import heapq\n\ndef alien_order(words: list[str]) -> str:\n    adj = {ch: set() for w in words for ch in w}\n    indeg = {ch: 0 for ch in adj}\n    for a, b in zip(words, words[1:]):\n        if len(a) > len(b) and a.startswith(b):\n            return ''\n        for ca, cb in zip(a, b):\n            if ca != cb:\n                if cb not in adj[ca]:\n                    adj[ca].add(cb)\n                    indeg[cb] += 1\n                break\n    heap = [ch for ch, d in indeg.items() if d == 0]\n    heapq.heapify(heap)\n    out = []\n    while heap:\n        ch = heapq.heappop(heap)\n        out.append(ch)\n        for nxt in adj[ch]:\n            indeg[nxt] -= 1\n            if indeg[nxt] == 0:\n                heapq.heappush(heap, nxt)\n    return ''.join(out) if len(out) == len(indeg) else ''\n",
+    "complexity": {
+      "time": "O(C + V log V)",
+      "space": "O(V + E)"
+    },
+    "function": "alien_order"
+  },
+  {
+    "id": "py-basic-calculator-expr",
+    "title": "Expression Evaluator (+, -, *, /, Parentheses)",
+    "language": "python",
+    "stars": 5,
+    "topic": "Stacks and queues",
+    "tags": [
+      "python",
+      "stack",
+      "parsing",
+      "expert"
+    ],
+    "prompt": "Write `evaluate_expression(expr)` evaluating an arithmetic expression string containing non-negative integers, `+`, `-`, `*`, `/` (truncating toward zero), parentheses `(...)`, and spaces.",
+    "input_format": "Valid arithmetic expression string `expr`.",
+    "output_format": "Integer result.",
+    "constraints": [
+      "1 <= len(expr) <= 10^4"
+    ],
+    "examples": [
+      {
+        "input": "'(2 + 6 * 3 + 5 - (3 * 14 / 7 + 2)) * 2'",
+        "output": "34",
+        "explanation": "(2+18+5-(6+2))*2 = 17*2 = 34."
+      }
+    ],
+    "edge_cases": [
+      "Unary minus inside parens",
+      "Spaces everywhere"
+    ],
+    "starter": "def evaluate_expression(expr: str) -> int:\n    pass\n",
+    "sample_tests": [
+      [
+        "evaluate_expression('(2 + 6 * 3 + 5 - (3 * 14 / 7 + 2)) * 2')",
+        34
+      ],
+      [
+        "evaluate_expression('14 - 3 / 2')",
+        13
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "evaluate_expression(' (1 + (4 + 5 + 2) - 3) + (6 + 8) ')",
+        23
+      ]
+    ],
+    "hints": [
+      "Use a recursive helper with an index pointer and a stack for `*`/`/` precedence."
+    ],
+    "solution": "def evaluate_expression(expr: str) -> int:\n    idx = 0\n    n = len(expr)\n    def helper() -> int:\n        nonlocal idx\n        stack = []\n        num = 0\n        sign = '+'\n        while idx < n:\n            ch = expr[idx]\n            idx += 1\n            if ch.isdigit():\n                num = num * 10 + int(ch)\n            if ch == '(':\n                num = helper()\n            if ch in '+-*/)' or idx == n:\n                if sign == '+':\n                    stack.append(num)\n                elif sign == '-':\n                    stack.append(-num)\n                elif sign == '*':\n                    stack.append(stack.pop() * num)\n                elif sign == '/':\n                    stack.append(int(stack.pop() / num))\n                sign = ch\n                num = 0\n                if ch == ')':\n                    break\n        return sum(stack)\n    return helper()\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "function": "evaluate_expression"
+  }
+]

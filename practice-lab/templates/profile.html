@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+  <div class="profile-identity">
+    <div class="avatar-lg" aria-hidden="true">{{ profile_user.display_name[:1] | upper }}</div>
+    <div>
+      <h1>{{ profile_user.display_name }}</h1>
+      <p class="muted small">{{ profile_user.email }} &middot; Joined {{ profile_user.created_at[:10] }}{% if profile_user.google_sub %} &middot; Google Connected{% endif %}</p>
+      {% if profile_user.bio %}<p class="mt-sm">{{ profile_user.bio }}</p>{% endif %}
+    </div>
+  </div>
+  <details class="accordion profile-edit">
+    <summary>Edit Profile &amp; Leaderboard Settings</summary>
+    <form method="post" action="{{ url_for('profile_page') }}" class="stack-form mt-sm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Display Name <input type="text" name="display_name" value="{{ profile_user.display_name }}" maxlength="60"></label>
+      <label>Short Bio <textarea name="bio" rows="2" maxlength="240" placeholder="Learning Python DSA and SQL...">{{ profile_user.bio }}</textarea></label>
+      <label>Public Leaderboard Name <input type="text" name="public_handle" value="{{ profile_user.public_handle or profile_user.display_name }}" maxlength="40"></label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="leaderboard_opt_in" value="1" {% if profile_user.leaderboard_opt_in %}checked{% endif %}>
+        <span>Appear on the public Weekly &amp; All-Time Leaderboard</span>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+    </form>
+  </details>
+</section>
+
+<section class="kpi-grid">
+  <div class="stat-tile"><span class="stat-label">Total Solved</span><strong class="stat-value">{{ dashboard.solved_count }} <small>/ {{ dashboard.total_problems }}</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Attempted</span><strong class="stat-value">{{ dashboard.attempted_count }}</strong></div>
+  <div class="stat-tile"><span class="stat-label">Acceptance Rate</span><strong class="stat-value">{{ dashboard.acceptance_rate }}%</strong></div>
+  <div class="stat-tile"><span class="stat-label">Current Streak</span><strong class="stat-value">{{ dashboard.current_streak }} <small>days</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Longest Streak</span><strong class="stat-value">{{ dashboard.longest_streak }} <small>days</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Badges Earned</span><strong class="stat-value">{{ dashboard.earned_badges_count }} <small>/ {{ dashboard.badges | length }}</small></strong></div>
+</section>
+
+<div class="two-col-grid">
+  <section class="panel">
+    <h2>5-Star Difficulty Breakdown</h2>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 360 155" class="progress-svg" role="img" aria-label="Solved problems by 5-star difficulty">
+        {% for row in dashboard.difficulty_breakdown %}
+          {% set y = (loop.index0 * 30) + 8 %}
+          <text x="0" y="{{ y + 14 }}" class="svg-label">{{ row.label }}</text>
+          <rect x="95" y="{{ y + 2 }}" width="205" height="14" rx="7" class="svg-track"></rect>
+          <rect x="95" y="{{ y + 2 }}" width="{{ (row.pct * 2.05) | round(1) }}" height="14" rx="7" class="svg-bar bar-{{ row.stars }}"></rect>
+          <text x="308" y="{{ y + 14 }}" class="svg-val">{{ row.solved }}/{{ row.total }}</text>
+        {% endfor %}
+      </svg>
+    </div>
+    <ul class="diff-list">
+      {% for row in dashboard.difficulty_breakdown %}
+        <li>
+          <span class="stars-badge stars-{{ row.stars }}">{{ row.display }}</span>
+          <span>{{ row.label }}</span>
+          <strong>{{ row.solved }} solved</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Daily Activity Calendar (Last 12 Weeks)</h2>
+    <p class="muted small">Streaks count consecutive UTC days with at least one recorded submission. Repeat submissions of the same problem never inflate your unique solved count.</p>
+    <div class="heatmap-grid" role="list" aria-label="12-week daily coding activity">
+      {% for cell in dashboard.calendar_cells %}
+        <div class="heat-cell heat-{{ cell.level }}" role="listitem" title="{{ cell.label }}: {{ cell.count }} submission(s)"></div>
+      {% endfor %}
+    </div>
+    <div class="heat-legend small muted">
+      <span>Less</span>
+      <span class="heat-cell heat-0"></span>
+      <span class="heat-cell heat-1"></span>
+      <span class="heat-cell heat-2"></span>
+      <span class="heat-cell heat-3"></span>
+      <span class="heat-cell heat-4"></span>
+      <span>More</span>
+    </div>
+
+    <h3 class="mt-lg">Languages Practiced</h3>
+    {% if dashboard.languages_practiced %}
+      <div class="topic-list">
+        {% for item in dashboard.languages_practiced %}
+          {% set l_total = catalog_summary.by_language.get(item.id, 1) %}
+          <div class="topic-row">
+            <div class="topic-head">
+              <span class="lang-pill lang-{{ item.id }}">{{ item.name }}</span>
+              <span class="small muted">{{ item.solved }} / {{ l_total }} solved</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width: {{ ((item.solved / l_total) * 100) | round(1) }}%"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted small">Submit your first solution to track languages practiced.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel section-block">
+  <div class="section-head">
+    <h2>Badges &amp; Achievements ({{ dashboard.earned_badges_count }} / {{ dashboard.badges | length }})</h2>
+    <span class="small muted">Track earned milestones and progress toward your next unlock</span>
+  </div>
+  <div class="badge-grid">
+    {% for b in dashboard.badges %}
+      <div class="achievement-card {{ 'earned' if b.earned else 'locked' }}">
+        <div class="ach-head">
+          <div class="ach-icon" aria-hidden="true">{{ '★' if b.earned else '☆' }}</div>
+          <div>
+            <strong>{{ b.title }}</strong>
+            <div class="small muted">{{ 'Unlocked' if b.earned else (b.current ~ ' / ' ~ b.target) }}</div>
+          </div>
+        </div>
+        <p class="small muted" style="margin:0">{{ b.desc }}</p>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ b.pct }}%"></div></div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Shareable Achievement Cards -->
+<section class="panel section-block">
+  <div class="section-head">
+    <h2>Shareable Achievement Card</h2>
+    <span class="small muted">Private email, bio, and submitted code are never included</span>
+  </div>
+  <div class="two-col-grid">
+    <div>
+      <label class="small" for="share-type"><strong>Choose Achievement to Preview</strong></label>
+      <select id="share-type" class="mt-sm">
+        <option value="milestone">Solved Problems Milestone ({{ dashboard.solved_count }} Solved)</option>
+        <option value="streak">Coding Streak ({{ dashboard.current_streak }}-Day Current / {{ dashboard.longest_streak }}-Day Best)</option>
+        <option value="badges">Earned Badges ({{ dashboard.earned_badges_count }} / {{ dashboard.badges | length }})</option>
+        <option value="paths">Completed Learning Paths ({{ completed_paths | length }})</option>
+      </select>
+      <div class="hero-actions mt-md">
+        <button type="button" id="copy-share-btn" class="btn btn-primary btn-sm">Copy Share Text</button>
+        <button type="button" id="download-share-svg-btn" class="btn btn-outline btn-sm">Download Card (SVG)</button>
+      </div>
+      <p id="share-feedback" class="small muted mt-sm" role="status" aria-live="polite"></p>
+    </div>
+    <div id="share-preview" class="share-card-preview">
+      <p class="eyebrow">PRACTICE LAB ACHIEVEMENT</p>
+      <h3 id="share-title">{{ profile_user.public_handle or profile_user.display_name }} — {{ dashboard.solved_count }} Problems Solved</h3>
+      <p id="share-sub" class="small" style="color:#d8efd0;margin:0">Building real DSA &amp; SQL fluency on Practice Lab.</p>
+      <div class="share-card-stats" id="share-stats">
+        <span>Solved: {{ dashboard.solved_count }}/{{ dashboard.total_problems }}</span>
+        <span>Streak: {{ dashboard.current_streak }}d</span>
+        <span>Badges: {{ dashboard.earned_badges_count }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="two-col-grid section-block">
+  <section class="panel">
+    <h2>Topic-Wise Progress</h2>
+    <div class="topic-list">
+      {% for t in dashboard.topic_progress %}
+        <div class="topic-row">
+          <div class="topic-head">
+            <a href="{{ url_for('problems_page', topic=t.topic) }}">{{ t.topic }}</a>
+            <span class="small muted">{{ t.solved }} / {{ t.total }}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: {{ t.pct }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Completed Learning Paths</h2>
+    {% if completed_paths %}
+      <ul class="simple-list">
+        {% for lp in completed_paths %}
+          <li><a href="{{ url_for('learning_path_detail', path_id=lp.id) }}">{{ lp.title }}</a><span class="badge badge-ok">100%</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">Complete all problems in a <a href="{{ url_for('learning_paths_page') }}">Learning Path</a> to showcase it here.</p>
+    {% endif %}
+
+    <h2 class="mt-lg">Saved &amp; Bookmarked Problems</h2>
+    {% if dashboard.bookmarked_problems %}
+      <ul class="simple-list">
+        {% for p in dashboard.bookmarked_problems %}
+          <li>
+            <a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a>
+            <span class="stars-badge stars-{{ p.stars }}">{{ p.star_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">No bookmarked problems yet.</p>
+    {% endif %}
+
+    <h2 class="mt-lg">Recent Submissions</h2>
+    {% if dashboard.recent_submissions %}
+      <ul class="mini-sub-list">
+        {% for s in dashboard.recent_submissions[:6] %}
+          <li>
+            <a href="{{ url_for('submission_detail', sub_id=s.id) }}">
+              <span>{{ s.problem_title }}</span>
+              <span class="verdict verdict-{{ s.status | lower | replace(' ', '-') }}">{{ s.status }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="text-link small" href="{{ url_for('submissions_page') }}">View all submissions &rarr;</a>
+    {% else %}
+      <p class="muted small">No submissions yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var name = {{ (profile_user.public_handle or profile_user.display_name) | tojson }};
+  var stats = {
+    solved: {{ dashboard.solved_count }},
+    total: {{ dashboard.total_problems }},
+    streak: {{ dashboard.current_streak }},
+    longest: {{ dashboard.longest_streak }},
+    badges: {{ dashboard.earned_badges_count }},
+    totalBadges: {{ dashboard.badges | length }},
+    paths: {{ completed_paths | length }}
+  };
+  var select = document.getElementById('share-type');
+  var titleEl = document.getElementById('share-title');
+  var subEl = document.getElementById('share-sub');
+  var feedback = document.getElementById('share-feedback');
+
+  function getCardCopy() {
+    var mode = select.value;
+    if (mode === 'streak') {
+      return {
+        title: name + ' — ' + stats.streak + '-Day Coding Streak',
+        sub: 'Longest streak: ' + stats.longest + ' days on Practice Lab.'
+      };
+    }
+    if (mode === 'badges') {
+      return {
+        title: name + ' — ' + stats.badges + ' / ' + stats.totalBadges + ' Badges Earned',
+        sub: 'Unlocking DSA, SQL, and consistency achievements on Practice Lab.'
+      };
+    }
+    if (mode === 'paths') {
+      return {
+        title: name + ' — ' + stats.paths + ' Learning Path' + (stats.paths === 1 ? '' : 's') + ' Completed',
+        sub: 'Following structured coding roadmaps on Practice Lab.'
+      };
+    }
+    return {
+      title: name + ' — ' + stats.solved + ' Problems Solved',
+      sub: 'Building real DSA & SQL fluency on Practice Lab.'
+    };
+  }
+
+  function updatePreview() {
+    var c = getCardCopy();
+    titleEl.textContent = c.title;
+    subEl.textContent = c.sub;
+  }
+  select.addEventListener('change', updatePreview);
+
+  document.getElementById('copy-share-btn').addEventListener('click', function () {
+    var c = getCardCopy();
+    var text = c.title + '\n' + c.sub + '\nhttps://pasta-dental-deer.abasthan.app/';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () {
+        feedback.textContent = 'Shareable summary copied to clipboard (no private info or code included).';
+      });
+    }
+  });
+
+  document.getElementById('download-share-svg-btn').addEventListener('click', function () {
+    var c = getCardCopy();
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260">'
+      + '<rect width="640" height="260" rx="20" fill="#1b3b22" stroke="#a8f06a" stroke-width="4"/>'
+      + '<text x="36" y="54" fill="#a8f06a" font-family="monospace" font-size="14" font-weight="bold">PRACTICE LAB ACHIEVEMENT</text>'
+      + '<text x="36" y="106" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">' + esc(c.title) + '</text>'
+      + '<text x="36" y="142" fill="#d8efd0" font-family="sans-serif" font-size="16">' + esc(c.sub) + '</text>'
+      + '<text x="36" y="210" fill="#a8f06a" font-family="monospace" font-size="15">Solved: ' + stats.solved + '/' + stats.total + '   Streak: ' + stats.streak + 'd   Badges: ' + stats.badges + '</text>'
+      + '</svg>';
+    var blob = new Blob([svg], { type: 'image/svg+xml' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'practice-lab-achievement.svg';
+    a.click();
+    feedback.textContent = 'Achievement card downloaded as SVG.';
+  });
+})();
+</script>
+{% endblock %}

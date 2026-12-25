@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <div class="hero-copy">
+    <p class="eyebrow">CODING EDUCATION PLATFORM</p>
+    <h1>{% if current_user %}Welcome back, {{ current_user.display_name }}{% else %}Build Real Coding Fluency, One Challenge at a Time{% endif %}</h1>
+    <p class="lead">
+      {% if current_user %}
+        Pick up right where you left off across {{ dashboard.total_problems }} curated problems, daily challenges, and structured DSA &amp; SQL roadmaps.
+      {% else %}
+        Practice Lab combines a 5-star difficulty ladder, browser-based code execution, automated sample &amp; hidden grading, daily challenges, and structured learning paths across 15 languages.
+      {% endif %}
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('problems_page') }}">Browse Problems ({{ catalog_summary.total }})</a>
+      {% if recommended %}
+        <a class="btn btn-dark" href="{{ url_for('problem_workspace', problem_id=recommended[0].id) }}">Continue Solving &rarr;</a>
+      {% endif %}
+      {% if not current_user %}
+        <a class="btn btn-outline" href="{{ url_for('register') }}">Create Free Account</a>
+        <a class="btn btn-ghost" href="{{ url_for('login') }}">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-stats-grid">
+    <div class="stat-tile">
+      <span class="stat-label">Problems Solved</span>
+      <strong class="stat-value">{{ dashboard.solved_count }} <small>/ {{ dashboard.total_problems }}</small></strong>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">Current Streak</span>
+      <strong class="stat-value">{{ dashboard.current_streak }} <small>days</small></strong>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">Acceptance Rate</span>
+      <strong class="stat-value">{{ dashboard.acceptance_rate }}%</strong>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">Languages</span>
+      <strong class="stat-value">{{ capabilities | length }} <small>({{ executable_count }} live)</small></strong>
+    </div>
+  </div>
+</section>
+
+{% set dp = daily_state.problem %}
+<section class="section-block">
+  <div class="daily-banner">
+    <div>
+      <p class="eyebrow">DAILY CHALLENGE &middot; {{ daily_state.today_label }} &middot; STREAK: {{ daily_state.daily_streak }} DAY{{ '' if daily_state.daily_streak == 1 else 'S' }}</p>
+      <div class="ws-badges">
+        <span class="stars-badge stars-{{ dp.stars }}">{{ dp.star_display }} {{ dp.difficulty }}</span>
+        <span class="lang-pill lang-{{ dp.language }}">{{ dp.language_name }}</span>
+        <span class="tag">{{ dp.topic }}</span>
+        {% if daily_state.completed_today %}
+          <span class="badge badge-ok">Completed Today</span>
+        {% endif %}
+      </div>
+      <h2>{{ dp.title }}</h2>
+      <p>{{ dp.prompt[:180] }}{% if dp.prompt | length > 180 %}...{% endif %}</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('problem_workspace', problem_id=dp.id) }}">
+        {{ 'Review Challenge' if daily_state.completed_today else 'Solve Daily Challenge' }}
+      </a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('daily_challenge_page') }}">14-Day Archive</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>5-Star Difficulty Progress</h2>
+    <a class="text-link" href="{{ url_for('problems_page') }}">Filter by stars &rarr;</a>
+  </div>
+  <div class="star-grid">
+    {% for row in dashboard.difficulty_breakdown %}
+      <a class="star-card" href="{{ url_for('problems_page', stars=row.stars) }}">
+        <div class="star-row">
+          <span class="stars-badge stars-{{ row.stars }}" aria-label="{{ row.stars }} out of 5 stars">{{ row.display }}</span>
+          <span class="star-label">{{ row.label }}</span>
+        </div>
+        <div class="star-count"><strong>{{ row.solved }}</strong> / {{ row.total }} solved</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill stars-fill-{{ row.stars }}" style="width: {{ row.pct }}%"></div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Recommended Next Problems</h2>
+    <a class="text-link" href="{{ url_for('problems_page', status='unsolved') }}">View all unsolved &rarr;</a>
+  </div>
+  <div class="problem-grid">
+    {% for p in recommended %}
+      {% set cap = capabilities.get(p.language, {}) %}
+      <article class="problem-card">
+        <div class="card-top">
+          <span class="lang-pill lang-{{ p.language }}">{{ p.language_name }}</span>
+          <span class="stars-badge stars-{{ p.stars }}" title="{{ p.difficulty }}">{{ p.star_display }} {{ p.difficulty }}</span>
+        </div>
+        <h3><a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a></h3>
+        <p class="card-topic">{{ p.topic }}</p>
+        <div class="card-meta">
+          <span class="exec-dot {{ 'exec-yes' if cap.executable else 'exec-no' }}">
+            {{ 'Live Judge' if cap.executable else 'Study Mode' }}
+          </span>
+          <a class="btn btn-sm btn-primary" href="{{ url_for('problem_workspace', problem_id=p.id) }}">Solve</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% if current_user and (dashboard.recently_attempted or dashboard.bookmarked_problems) %}
+<div class="two-col-grid section-block">
+  <section class="panel">
+    <div class="section-head">
+      <h2>Recently Attempted</h2>
+      <a class="text-link" href="{{ url_for('problems_page', status='attempted') }}">All attempted &rarr;</a>
+    </div>
+    {% if dashboard.recently_attempted %}
+      <ul class="simple-list">
+        {% for p in dashboard.recently_attempted %}
+          <li>
+            <a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a>
+            <span class="stars-badge stars-{{ p.stars }}">{{ p.star_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">Submit a solution in the coding workspace to see your recent attempts here.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>Bookmarked Problems</h2>
+      <a class="text-link" href="{{ url_for('problems_page', status='bookmarked') }}">All bookmarks &rarr;</a>
+    </div>
+    {% if dashboard.bookmarked_problems %}
+      <ul class="simple-list">
+        {% for p in dashboard.bookmarked_problems[:4] %}
+          <li>
+            <a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a>
+            <span class="stars-badge stars-{{ p.stars }}">{{ p.star_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">Bookmark any problem with the ☆ button to keep a quick study list here.</p>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Structured Learning Paths</h2>
+    <a class="text-link" href="{{ url_for('learning_paths_page') }}">All {{ learning_paths | length }} roadmaps &rarr;</a>
+  </div>
+  <div class="path-grid">
+    {% for lp in learning_paths[:6] %}
+      <article class="path-card">
+        <div class="card-top">
+          <span class="tag">{{ lp.difficulty_label }}</span>
+          <span class="small muted">{{ lp.solved }}/{{ lp.total }} solved</span>
+        </div>
+        <h3><a href="{{ url_for('learning_path_detail', path_id=lp.id) }}">{{ lp.title }}</a></h3>
+        <p>{{ lp.description }}</p>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ lp.pct }}%"></div></div>
+        <div class="card-meta">
+          <span class="small muted">{{ lp.pct }}% complete</span>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('learning_path_detail', path_id=lp.id) }}">{{ 'Continue' if lp.solved > 0 else 'Explore' }}</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Supported Languages ({{ capabilities | length }})</h2>
+    <span class="muted small">{{ executable_count }} executable live right now &middot; remaining languages ready for study or hosted Piston execution</span>
+  </div>
+  <div class="lang-grid">
+    {% for lang_id, cap in capabilities.items() %}
+      <a class="lang-tile" href="{{ url_for('problems_page', language=lang_id) }}">
+        <div class="lang-tile-head">
+          <strong>{{ cap.name }}</strong>
+          <span class="badge {{ 'badge-ok' if cap.executable else 'badge-muted' }}">
+            {{ 'Live' if cap.executable else 'Study' }}
+          </span>
+        </div>
+        <span class="muted small">{{ catalog_summary.by_language.get(lang_id, 0) }} problems</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

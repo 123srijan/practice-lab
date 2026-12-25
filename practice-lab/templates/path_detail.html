@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ path_item.title }} — Learning Path — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <a class="text-link small" href="{{ url_for('learning_paths_page') }}">&larr; All Learning Paths</a>
+    <h1>{{ path_item.title }}</h1>
+    <p class="muted">{{ path_item.description }}</p>
+  </div>
+  {% if path_item.next_problem %}
+    <a class="btn btn-primary" href="{{ url_for('problem_workspace', problem_id=path_item.next_problem.id) }}">
+      {{ 'Continue Learning' if path_item.solved > 0 else 'Start Learning Path' }} &rarr;
+    </a>
+  {% endif %}
+</section>
+
+<section class="kpi-grid">
+  <div class="stat-tile"><span class="stat-label">Difficulty Span</span><strong class="stat-value" style="font-size:1.1rem">{{ path_item.difficulty_label }}</strong></div>
+  <div class="stat-tile"><span class="stat-label">Completion</span><strong class="stat-value">{{ path_item.pct }}%</strong></div>
+  <div class="stat-tile"><span class="stat-label">Solved</span><strong class="stat-value">{{ path_item.solved }} <small>/ {{ path_item.total }}</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Remaining</span><strong class="stat-value">{{ path_item.remaining }}</strong></div>
+</section>
+
+<div class="table-wrap panel section-block">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Problem</th>
+        <th>Language</th>
+        <th>Topic</th>
+        <th>Difficulty</th>
+        <th>Execution</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in path_item.problems %}
+      {% set solved = p.id in dashboard.solved_ids %}
+      {% set cap = capabilities.get(p.language, {}) %}
+      <tr>
+        <td class="mono muted">#{{ loop.index }}</td>
+        <td><a href="{{ url_for('problem_workspace', problem_id=p.id) }}"><strong>{{ p.title }}</strong></a></td>
+        <td><span class="lang-pill lang-{{ p.language }}">{{ p.language_name }}</span></td>
+        <td class="small muted">{{ p.topic }}</td>
+        <td><span class="stars-badge stars-{{ p.stars }}">{{ p.star_display }} {{ p.difficulty }}</span></td>
+        <td><span class="exec-dot {{ 'exec-yes' if cap.executable else 'exec-no' }}">{{ 'Live' if cap.executable else 'Study' }}</span></td>
+        <td>{% if solved %}<span class="badge badge-ok">Solved</span>{% else %}<span class="badge badge-muted">Todo</span>{% endif %}</td>
+        <td><a class="btn btn-primary btn-sm" href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ 'Review' if solved else 'Solve' }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

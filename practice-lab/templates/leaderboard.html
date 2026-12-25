@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">OPTIONAL COMMUNITY RANKINGS</p>
+    <h1>{{ 'Weekly' if period == 'weekly' else 'All-Time' }} Leaderboard</h1>
+    <p class="muted">Friendly, opt-in rankings based on unique problems solved. Repeated submissions of the same problem never add duplicate points.</p>
+  </div>
+  <div class="path-pills" role="tablist" aria-label="Leaderboard timeframe">
+    <a class="pill {{ 'active' if period == 'weekly' else '' }}" href="{{ url_for('leaderboard_page', period='weekly') }}">Weekly (7 Days)</a>
+    <a class="pill {{ 'active' if period == 'all-time' else '' }}" href="{{ url_for('leaderboard_page', period='all-time') }}">All-Time</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>Scoring Rules</h2>
+    <span class="small muted">Unique solved problems only &middot; Tie-breaker: Points &rarr; Unique Solved &rarr; Hard/Expert &rarr; Streak</span>
+  </div>
+  <div class="tag-row">
+    <span class="stars-badge stars-1">★☆☆☆☆ Beginner: 10 pts</span>
+    <span class="stars-badge stars-2">★★☆☆☆ Easy: 20 pts</span>
+    <span class="stars-badge stars-3">★★★☆☆ Intermediate: 35 pts</span>
+    <span class="stars-badge stars-4">★★★★☆ Hard: 55 pts</span>
+    <span class="stars-badge stars-5">★★★★★ Expert: 80 pts</span>
+  </div>
+</section>
+
+{% if current_user %}
+<section class="panel section-block">
+  <form method="post" action="{{ url_for('leaderboard_page', period=period) }}" class="filter-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="checkbox-row">
+      <input type="checkbox" name="leaderboard_opt_in" value="1" {% if current_user.leaderboard_opt_in %}checked{% endif %}>
+      <span>Show me on the public leaderboard</span>
+    </label>
+    <input type="text" name="public_handle" value="{{ current_user.public_handle or current_user.display_name }}" placeholder="Public display name" maxlength="40" aria-label="Public display name" style="max-width:220px">
+    <button type="submit" class="btn btn-primary btn-sm">Save Visibility</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="section-block">
+  {% if entries %}
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Student</th>
+          <th>Score</th>
+          <th>Unique Solved</th>
+          <th>Hard / Expert</th>
+          <th>Current Streak</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in entries %}
+        <tr>
+          <td><span class="rank-badge {{ 'rank-' ~ row.rank if row.rank <= 3 else '' }}">#{{ row.rank }}</span></td>
+          <td>
+            <strong>{{ row.public_name }}</strong>
+            {% if current_user and row.user_id == current_user.id %}<span class="badge badge-ok">You</span>{% endif %}
+          </td>
+          <td><strong>{{ row.points }}</strong> pts</td>
+          <td>{{ row.solved_count }}</td>
+          <td>{{ row.hard_plus }}</td>
+          <td>{{ row.current_streak }} days</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No public leaderboard participants yet</h3>
+    <p class="muted">The leaderboard is 100% opt-in to protect student privacy. {% if current_user %}Enable the toggle above to join with your chosen public display name.{% else %}<a href="{{ url_for('login') }}">Sign in</a> and opt in from your Profile or this page.{% endif %}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

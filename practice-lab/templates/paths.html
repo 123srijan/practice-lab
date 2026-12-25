@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Learning Paths — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">STRUCTURED ROADMAPS</p>
+    <h1>Learning Paths</h1>
+    <p class="muted">Follow beginner-to-advanced problem sequences designed to build fluency in DSA, SQL, and core languages.</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('problems_page') }}">Browse All {{ catalog_summary.total }} Problems</a>
+</section>
+
+<div class="path-grid">
+  {% for lp in learning_paths %}
+    <article class="path-card">
+      <div class="card-top">
+        <span class="tag">{{ lp.difficulty_label }}</span>
+        {% if lp.completed %}
+          <span class="badge badge-ok">Completed</span>
+        {% else %}
+          <span class="small muted">{{ lp.solved }} / {{ lp.total }} solved</span>
+        {% endif %}
+      </div>
+      <h3><a href="{{ url_for('learning_path_detail', path_id=lp.id) }}">{{ lp.title }}</a></h3>
+      <p>{{ lp.description }}</p>
+      <div class="progress-track" aria-label="{{ lp.pct }}% complete">
+        <div class="progress-fill" style="width: {{ lp.pct }}%"></div>
+      </div>
+      <div class="card-meta">
+        <span class="small muted">{{ lp.pct }}% &middot; {{ lp.remaining }} remaining</span>
+        <div class="card-actions">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('learning_path_detail', path_id=lp.id) }}">Roadmap</a>
+          {% if lp.next_problem %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('problem_workspace', problem_id=lp.next_problem.id) }}">
+              {{ 'Continue' if lp.solved > 0 else 'Start' }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

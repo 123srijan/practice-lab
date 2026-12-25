@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Daily Coding Challenge — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">DAILY CODING CHALLENGE &middot; {{ daily_state.today_label }}</p>
+    <h1>Today's Featured Challenge</h1>
+    <p class="muted">Every student receives the same curated daily problem. Solve it before midnight UTC to extend your daily streak.</p>
+  </div>
+  <div class="hero-actions">
+    <div class="stat-tile">
+      <span class="stat-label">Daily Streak</span>
+      <strong class="stat-value">{{ daily_state.daily_streak }} <small>days</small></strong>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">Total Completed</span>
+      <strong class="stat-value">{{ daily_state.total_daily_completed }}</strong>
+    </div>
+  </div>
+</section>
+
+{% set dp = daily_state.problem %}
+{% set cap = capabilities.get(dp.language, {}) %}
+<section class="daily-banner">
+  <div>
+    <div class="ws-badges">
+      <span class="stars-badge stars-{{ dp.stars }}">{{ dp.star_display }} {{ dp.difficulty }}</span>
+      <span class="lang-pill lang-{{ dp.language }}">{{ dp.language_name }}</span>
+      <span class="tag">{{ dp.topic }}</span>
+      {% if daily_state.completed_today %}
+        <span class="badge badge-ok">Completed Today</span>
+      {% else %}
+        <span class="badge badge-muted">Pending</span>
+      {% endif %}
+      <span class="exec-dot {{ 'exec-yes' if cap.executable else 'exec-no' }}">{{ 'Live Judge' if cap.executable else 'Study Mode' }}</span>
+    </div>
+    <h2>{{ dp.title }}</h2>
+    <p>{{ dp.prompt }}</p>
+  </div>
+  <div>
+    <a class="btn btn-primary" href="{{ url_for('problem_workspace', problem_id=dp.id) }}">
+      {{ 'Review Solution' if daily_state.completed_today else 'Solve Today\'s Challenge' }} &rarr;
+    </a>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Daily Challenge Archive (Last 14 Days)</h2>
+    <span class="muted small">Deterministic UTC schedule — same problem for all students each day</span>
+  </div>
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date (UTC)</th>
+          <th>Challenge</th>
+          <th>Language</th>
+          <th>Topic</th>
+          <th>Difficulty</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in daily_state.archive %}
+        <tr>
+          <td><strong>{{ item.label }}</strong> <span class="muted small">({{ item.date }})</span></td>
+          <td><a href="{{ url_for('problem_workspace', problem_id=item.problem.id) }}">{{ item.problem.title }}</a></td>
+          <td><span class="lang-pill lang-{{ item.problem.language }}">{{ item.problem.language_name }}</span></td>
+          <td class="small muted">{{ item.problem.topic }}</td>
+          <td><span class="stars-badge stars-{{ item.problem.stars }}">{{ item.problem.star_display }} {{ item.problem.difficulty }}</span></td>
+          <td>
+            {% if item.completed %}
+              <span class="badge badge-ok">Completed</span>
+            {% else %}
+              <span class="badge badge-muted">{{ 'Active' if item.is_today else 'Missed' }}</span>
+            {% endif %}
+          </td>
+          <td><a class="btn btn-outline btn-sm" href="{{ url_for('problem_workspace', problem_id=item.problem.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

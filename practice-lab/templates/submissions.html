@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Submission History — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">SUBMISSION LOG</p>
+    <h1>Submission History</h1>
+    <p class="muted">{{ total }} matching submission{{ '' if total == 1 else 's' }}.</p>
+  </div>
+  <form method="get" action="{{ url_for('submissions_page') }}" class="filter-inline" role="search">
+    <input type="search" name="q" value="{{ q_filter or '' }}" placeholder="Search problem title..." aria-label="Search submissions by problem title">
+    <select name="status" aria-label="Filter by result">
+      <option value="">All Verdicts</option>
+      {% for st in ['Accepted', 'Wrong Answer', 'Compilation Error', 'Runtime Error', 'Time Limit Exceeded'] %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <select name="language" aria-label="Filter by language">
+      <option value="">All Languages</option>
+      {% for lid, meta in language_meta.items() %}
+        <option value="{{ lid }}" {% if lang_filter == lid %}selected{% endif %}>{{ meta.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('submissions_page') }}">Clear</a>
+  </form>
+</section>
+
+{% if submissions %}
+<div class="table-wrap panel">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Problem</th>
+        <th>Language</th>
+        <th>Difficulty</th>
+        <th>Verdict</th>
+        <th>Tests</th>
+        <th>Runtime</th>
+        <th>Memory</th>
+        <th>Date (UTC)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sub in submissions %}
+      <tr>
+        <td><a href="{{ url_for('problem_workspace', problem_id=sub.problem_id) }}"><strong>{{ sub.problem_title }}</strong></a></td>
+        <td><span class="lang-pill lang-{{ sub.language }}">{{ sub.language_name }}</span></td>
+        <td><span class="stars-badge stars-{{ sub.stars }}" title="{{ sub.difficulty }}">{{ sub.star_display }}</span></td>
+        <td><span class="verdict verdict-{{ sub.status | lower | replace(' ', '-') }}">{{ sub.status }}</span></td>
+        <td>{{ sub.passed_count }} / {{ sub.total_count }}</td>
+        <td>{{ sub.runtime_ms }} ms</td>
+        <td>{% if sub.memory_kb %}{{ sub.memory_kb }} KB{% else %}&mdash;{% endif %}</td>
+        <td class="small muted">{{ sub.created_at[:16].replace('T', ' ') }}</td>
+        <td><a class="btn btn-outline btn-sm" href="{{ url_for('submission_detail', sub_id=sub.id) }}">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Submission pages">
+  {% if page > 1 %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('submissions_page', page=page-1, q=q_filter, status=status_filter, language=lang_filter) }}">&larr; Previous</a>
+  {% endif %}
+  <span class="muted">Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('submissions_page', page=page+1, q=q_filter, status=status_filter, language=lang_filter) }}">Next &rarr;</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <h3>No submissions match your filters</h3>
+  <p class="muted">Solve a problem in the coding workspace and click Submit Solution to track your history here.</p>
+  <a class="btn btn-primary" href="{{ url_for('problems_page') }}">Explore Problems</a>
+</div>
+{% endif %}
+{% endblock %}

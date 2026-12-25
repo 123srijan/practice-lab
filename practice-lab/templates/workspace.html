@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.title }} — Practice Lab{% endblock %}
+
+{% block content %}
+<div class="workspace-header">
+  <div class="ws-title-group">
+    <a class="text-link small" href="{{ url_for('problems_page') }}">&larr; Back to Problems</a>
+    <h1>{{ problem.title }}</h1>
+    <div class="ws-badges">
+      <span class="stars-badge stars-{{ problem.stars }}">{{ problem.star_display }} {{ problem.difficulty }}</span>
+      <span class="lang-pill lang-{{ problem.language }}">{{ problem.language_name }}</span>
+      <span class="tag">{{ problem.topic }}</span>
+      {% if is_solved %}<span class="badge badge-ok" id="solved-badge">Solved</span>{% endif %}
+      <span class="badge {{ 'badge-ok' if lang_cap.executable else 'badge-muted' }}" title="{{ lang_cap.note }}">
+        {{ 'Live Compiler Ready' if lang_cap.executable else 'Study / Editor Mode' }}
+      </span>
+    </div>
+  </div>
+  <div class="ws-header-actions">
+    <button type="button" id="expand-editor-btn" class="btn btn-outline btn-sm" aria-pressed="false">Expand Editor</button>
+    {% if current_user %}
+      <button type="button" id="bookmark-btn" class="btn btn-outline btn-sm" data-bookmarked="{{ '1' if is_bookmarked else '0' }}">
+        {{ '★ Bookmarked' if is_bookmarked else '☆ Bookmark' }}
+      </button>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Mobile Workspace Tabs -->
+<div class="mobile-ws-tabs" role="tablist" aria-label="Workspace panels">
+  <button type="button" class="mobile-ws-tab active" data-tab="problem" role="tab" aria-selected="true">Problem</button>
+  <button type="button" class="mobile-ws-tab" data-tab="editor" role="tab" aria-selected="false">Editor</button>
+  <button type="button" class="mobile-ws-tab" data-tab="results" role="tab" aria-selected="false">Results</button>
+</div>
+
+<div id="workspace-grid" class="workspace-grid">
+  <!-- LEFT PANE: PROBLEM STATEMENT, PROGRESSIVE HINTS & EXPLANATION -->
+  <section id="problem-pane" class="panel problem-pane" aria-label="Problem statement">
+    <div class="prose-block">
+      <h2>Problem Statement</h2>
+      <p>{{ problem.prompt }}</p>
+    </div>
+
+    {% if problem.input_format or problem.output_format %}
+    <div class="io-grid">
+      <div class="sub-box">
+        <h3>Input Format</h3>
+        <p>{{ problem.input_format }}</p>
+      </div>
+      <div class="sub-box">
+        <h3>Output Format</h3>
+        <p>{{ problem.output_format }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if problem.constraints %}
+    <div class="prose-block">
+      <h3>Constraints</h3>
+      <ul>
+        {% for c in problem.constraints %}<li><code>{{ c }}</code></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if problem.examples %}
+    <div class="prose-block">
+      <h3>Examples</h3>
+      {% for ex in problem.examples %}
+      <div class="example-box">
+        <div><strong>Input:</strong> <code>{{ ex.input }}</code></div>
+        <div><strong>Output:</strong> <code>{{ ex.output }}</code></div>
+        {% if ex.explanation %}<div class="muted small"><strong>Explanation:</strong> {{ ex.explanation }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if sql_schema_preview %}
+    <div class="prose-block">
+      <h3>Practice Database Tables (Read-Only SQLite)</h3>
+      {% for tbl, rows in sql_schema_preview.items() %}
+      <details class="accordion" open>
+        <summary>Table <code>{{ tbl }}</code> (sample rows)</summary>
+        <pre class="code-preview">{% for r in rows %}{{ r }}
+{% endfor %}</pre>
+      </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if problem.edge_cases %}
+    <div class="prose-block">
+      <h3>Edge Cases &amp; Common Pitfalls</h3>
+      <ul>
+        {% for ec in problem.edge_cases %}<li>{{ ec }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if problem.hints %}
+    <div class="prose-block">
+      <h3>Progressive Hints</h3>
+      <p class="small muted">Try solving independently first, then reveal one hint at a time.</p>
+      {% for h in problem.hints %}
+      <details class="accordion">
+        <summary>Hint {{ loop.index }}{% if loop.index == 1 %} — Conceptual Nudge{% elif loop.index == 2 %} — Technique / Data Structure{% else %} — Algorithmic Approach{% endif %}</summary>
+        <p class="mt-sm small">{{ h }}</p>
+      </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <details class="accordion">
+      <summary>Reference Solution &amp; Complexity Analysis</summary>
+      <p class="small muted mt-sm">
+        Time Complexity: <strong>{{ problem.complexity.time }}</strong> &middot;
+        Space Complexity: <strong>{{ problem.complexity.space }}</strong>
+      </p>
+      <pre class="code-preview"><code>{{ problem.solution }}</code></pre>
+    </details>
+
+    {% if past_submissions %}
+    <details class="accordion">
+      <summary>Your Recent Submissions ({{ past_submissions | length }})</summary>
+      <ul class="mini-sub-list">
+        {% for s in past_submissions %}
+        <li>
+          <a href="{{ url_for('submission_detail', sub_id=s.id) }}">
+            <span class="verdict verdict-{{ s.status | lower | replace(' ', '-') }}">{{ s.status }}</span>
+            <span>{{ s.runtime_ms }} ms</span>
+            <span class="muted small">{{ s.created_at[:16].replace('T', ' ') }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </section>
+
+  <!-- RIGHT PANE: ONLINE CODING EDITOR & TEST RUNNER -->
+  <section id="editor-pane" class="panel editor-pane" aria-label="Code editor and runner">
+    <div class="editor-toolbar">
+      <div class="toolbar-left">
+        <label for="lang-select" class="sr-only">Language</label>
+        <select id="lang-select" class="select-sm">
+          {% for lid, cap in capabilities.items() %}
+            <option value="{{ lid }}" {% if lid == problem.language %}selected{% endif %}>
+              {{ cap.name }} {{ '✓ Live' if cap.executable else '(Study)' }}
+            </option>
+          {% endfor %}
+        </select>
+        <span id="draft-status" class="muted small" role="status" aria-live="polite">Draft ready</span>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" id="save-draft-btn" class="btn btn-ghost btn-sm">Save Draft</button>
+        <button type="button" id="reset-code-btn" class="btn btn-ghost btn-sm">Reset Code</button>
+      </div>
+    </div>
+
+    {% if not lang_cap.executable %}
+    <div class="notice-banner" role="note">
+      <strong>Study-Only Language on This Server:</strong> {{ lang_cap.note }} You can still write code, save drafts, reveal hints, and compare with the reference solution.
+    </div>
+    {% endif %}
+
+    <div class="code-editor-shell">
+      <pre id="line-numbers" class="line-numbers" aria-hidden="true">1</pre>
+      <div class="editor-overlay-wrap">
+        <pre id="code-highlight" class="code-highlight" aria-hidden="true"></pre>
+        <textarea id="code-editor" class="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Solution code editor">{{ draft_code }}</textarea>
+      </div>
+    </div>
+
+    {% if problem.language != 'sql' %}
+    <div class="stdin-box">
+      <label for="custom-stdin" class="small"><strong>Custom Input (stdin)</strong> <span class="muted">— used when clicking Run Code</span></label>
+      <textarea id="custom-stdin" rows="2" placeholder="Optional standard input for custom runs..."></textarea>
+    </div>
+    {% endif %}
+
+    <div class="run-actions">
+      <button type="button" id="run-custom-btn" class="btn btn-outline">Run Code</button>
+      <button type="button" id="run-sample-btn" class="btn btn-outline">Run Sample Tests</button>
+      <button type="button" id="submit-btn" class="btn btn-primary">Submit Solution</button>
+      <button type="button" id="copy-output-btn" class="btn btn-ghost btn-sm" style="margin-left:auto">Copy Output</button>
+      <button type="button" id="clear-output-btn" class="btn btn-ghost btn-sm">Clear Output</button>
+    </div>
+    <div class="shortcut-bar" aria-label="Keyboard shortcuts">
+      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Sample Tests</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> Submit</span>
+      <span><kbd>Ctrl</kbd>+<kbd>S</kbd> Save Draft</span>
+    </div>
+
+    <div id="result-panel" class="result-panel" aria-live="polite">
+      <div class="result-placeholder muted small">Run sample tests or submit your solution to see per-test pass/fail results, sample vs hidden status, runtime, and errors.</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var problemId = {{ problem.id | tojson }};
+  var starterCode = {{ problem.starter | tojson }};
+  var isLoggedIn = {{ 'true' if current_user else 'false' }};
+  var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+  var grid = document.getElementById('workspace-grid');
+  var problemPane = document.getElementById('problem-pane');
+  var editorPane = document.getElementById('editor-pane');
+  var editor = document.getElementById('code-editor');
+  var highlight = document.getElementById('code-highlight');
+  var lineNums = document.getElementById('line-numbers');
+  var langSelect = document.getElementById('lang-select');
+  var stdinEl = document.getElementById('custom-stdin');
+  var resultPanel = document.getElementById('result-panel');
+  var draftStatus = document.getElementById('draft-status');
+  var expandBtn = document.getElementById('expand-editor-btn');
+  var autosaveTimer = null;
+
+  // Mobile tab switching
+  var mobileTabs = document.querySelectorAll('.mobile-ws-tab');
+  function applyMobileTab(tab) {
+    if (window.innerWidth > 960) {
+      problemPane.classList.remove('mobile-panel-hidden');
+      editorPane.classList.remove('mobile-panel-hidden');
+      return;
+    }
+    mobileTabs.forEach(function (t) {
+      var active = t.getAttribute('data-tab') === tab;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (tab === 'problem') {
+      problemPane.classList.remove('mobile-panel-hidden');
+      editorPane.classList.add('mobile-panel-hidden');
+    } else {
+      problemPane.classList.add('mobile-panel-hidden');
+      editorPane.classList.remove('mobile-panel-hidden');
+      if (tab === 'results') {
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  }
+  mobileTabs.forEach(function (t) {
+    t.addEventListener('click', function () { applyMobileTab(t.getAttribute('data-tab')); });
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 960) {
+      problemPane.classList.remove('mobile-panel-hidden');
+      editorPane.classList.remove('mobile-panel-hidden');
+    }
+  });
+  applyMobileTab('problem');
+
+  if (expandBtn) {
+    expandBtn.addEventListener('click', function () {
+      var expanded = grid.classList.toggle('editor-expanded');
+      expandBtn.textContent = expanded ? 'Split View' : 'Expand Editor';
+      expandBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+    });
+  }
+
+  var KEYWORDS = /\b(def|return|class|import|from|if|elif|else|for|while|in|not|and|or|True|False|None|try|except|with|as|pass|break|continue|SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|ON|GROUP|BY|ORDER|ASC|DESC|HAVING|LIMIT|AS|AND|OR|NOT|NULL|IS|OVER|PARTITION|WITH|CASE|WHEN|THEN|ELSE|END|DISTINCT|function|const|let|var|public|private|static|void|int|long|double|boolean|String|new|using|namespace|fn|mut|pub|func|package|struct)\b/g;
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderHighlight() {
+    var code = editor.value;
+    var lines = code.split('\n').length;
+    var nums = [];
+    for (var i = 1; i <= lines; i++) nums.push(i);
+    lineNums.textContent = nums.join('\n');
+
+    var escaped = escapeHtml(code)
+      .replace(/(#[^\n]*|--[^\n]*|\/\/[^\n]*)/g, '<span class="hl-comment">$1</span>')
+      .replace(/('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")/g, '<span class="hl-string">$1</span>')
+      .replace(KEYWORDS, '<span class="hl-kw">$1</span>');
+    highlight.innerHTML = escaped + '\n';
+  }
+
+  async function saveDraft(silent) {
+    if (!isLoggedIn) {
+      localStorage.setItem('pl_draft_' + problemId, editor.value);
+      draftStatus.textContent = 'Saved locally at ' + new Date().toLocaleTimeString();
+      return;
+    }
+    if (!silent) draftStatus.textContent = 'Saving...';
+    try {
+      var res = await fetch('/api/problem/' + encodeURIComponent(problemId) + '/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify({ code: editor.value, language: langSelect.value })
+      });
+      var data = await res.json();
+      draftStatus.textContent = data.ok ? ('Saved at ' + new Date().toLocaleTimeString()) : 'Could not save draft';
+    } catch (_) {
+      draftStatus.textContent = 'Draft save failed';
+    }
+  }
+
+  if (!isLoggedIn) {
+    var localDraft = localStorage.getItem('pl_draft_' + problemId);
+    if (localDraft && localDraft !== starterCode && editor.value === starterCode) {
+      editor.value = localDraft;
+      draftStatus.textContent = 'Resumed local draft';
+    }
+  }
+
+  editor.addEventListener('input', function () {
+    renderHighlight();
+    draftStatus.textContent = 'Unsaved changes...';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(function () { saveDraft(true); }, 2000);
+  });
+  editor.addEventListener('scroll', function () {
+    highlight.scrollTop = editor.scrollTop;
+    highlight.scrollLeft = editor.scrollLeft;
+    lineNums.scrollTop = editor.scrollTop;
+  });
+  editor.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var start = editor.selectionStart, end = editor.selectionEnd;
+      editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start + 4;
+      renderHighlight();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveDraft(false);
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('submit-btn').click();
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('run-sample-btn').click();
+    }
+  });
+  renderHighlight();
+
+  document.getElementById('save-draft-btn').addEventListener('click', function () { saveDraft(false); });
+  document.getElementById('reset-code-btn').addEventListener('click', function () {
+    editor.value = starterCode;
+    renderHighlight();
+    draftStatus.textContent = 'Reset to starter code';
+  });
+  document.getElementById('clear-output-btn').addEventListener('click', function () {
+    resultPanel.innerHTML = '<div class="result-placeholder muted small">Output cleared.</div>';
+  });
+  document.getElementById('copy-output-btn').addEventListener('click', function () {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(resultPanel.innerText || '').then(function () {
+        draftStatus.textContent = 'Output copied to clipboard';
+      });
+    }
+  });
+
+  var bmBtn = document.getElementById('bookmark-btn');
+  if (bmBtn) {
+    bmBtn.addEventListener('click', async function () {
+      var res = await fetch('/bookmark/' + encodeURIComponent(problemId), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: '{}'
+      });
+      var data = await res.json();
+      if (data.ok) bmBtn.textContent = data.bookmarked ? '★ Bookmarked' : '☆ Bookmark';
+    });
+  }
+
+  function setLoading(isLoading, label) {
+    ['run-custom-btn', 'run-sample-btn', 'submit-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) { b.disabled = isLoading; b.setAttribute('aria-busy', isLoading ? 'true' : 'false'); }
+    });
+    if (isLoading) {
+      resultPanel.innerHTML = '<div class="loading-row">' + escapeHtml(label || 'Running...') + '</div>';
+    }
+  }
+
+  function renderResult(data, isSubmit) {
+    var status = data.status || (data.ok ? 'Accepted' : 'Runtime Error');
+    var slug = status.toLowerCase().replace(/\s+/g, '-');
+    var html = '<div class="result-head"><div class="result-meta">';
+    html += '<span class="verdict verdict-' + slug + '">' + escapeHtml(status) + '</span>';
+    if (typeof data.passed_count === 'number' && data.total_count > 0) {
+      html += '<span class="muted small">' + data.passed_count + ' / ' + data.total_count + ' tests passed</span>';
+    }
+    if (typeof data.runtime_ms === 'number') {
+      html += '<span class="muted small">' + data.runtime_ms + ' ms</span>';
+    }
+    if (data.memory_kb) {
+      html += '<span class="muted small">' + data.memory_kb + ' KB</span>';
+    }
+    html += '</div></div>';
+
+    if (data.message) {
+      html += '<p class="small">' + escapeHtml(data.message) + '</p>';
+    }
+    if (isSubmit && data.newly_solved) {
+      html += '<div class="flash flash-success">Solved! Your profile progress and streak have been updated.</div>';
+    }
+    if (isSubmit && data.daily_completed) {
+      html += '<div class="flash flash-success">Daily Coding Challenge completed! Your daily streak has been updated.</div>';
+    }
+    if (data.test_results && data.test_results.length) {
+      html += '<div class="test-list">';
+      data.test_results.forEach(function (t) {
+        var badge = t.hidden ? '<span class="tag">Hidden Test</span>' : '<span class="tag">Sample Test</span>';
+        html += '<div class="test-row ' + (t.passed ? 'test-pass' : 'test-fail') + '">';
+        html += '<div class="card-top"><strong>' + (t.passed ? '✓ ' : '✗ ') + escapeHtml(t.name || t.expression) + '</strong>' + badge + '</div>';
+        if (!t.hidden) {
+          html += '<div class="small muted mt-sm">Expected: <code>' + escapeHtml(String(t.expected)) + '</code> &middot; Actual: <code>' + escapeHtml(String(t.actual !== undefined ? t.actual : (t.error || ''))) + '</code></div>';
+        } else if (t.error) {
+          html += '<div class="small muted mt-sm">' + escapeHtml(t.error) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    if (data.output && (!data.test_results || !data.test_results.length || data.columns)) {
+      html += '<pre class="code-preview">' + escapeHtml(data.output) + '</pre>';
+    }
+    if (data.stdout) {
+      html += '<div class="small muted mt-sm"><strong>stdout:</strong></div><pre class="code-preview">' + escapeHtml(data.stdout) + '</pre>';
+    }
+    resultPanel.innerHTML = html;
+    if (window.innerWidth <= 960) applyMobileTab('results');
+  }
+
+  async function callApi(endpoint, payload, label, isSubmit) {
+    setLoading(true, label);
+    try {
+      var res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+      renderResult(data, isSubmit);
+    } catch (_) {
+      resultPanel.innerHTML = '<div class="flash flash-error">Network error while running code.</div>';
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  document.getElementById('run-custom-btn').addEventListener('click', function () {
+    callApi('/api/problem/' + encodeURIComponent(problemId) + '/run', {
+      code: editor.value, language: langSelect.value, mode: 'custom', stdin: stdinEl ? stdinEl.value : ''
+    }, 'Running custom input...', false);
+  });
+  document.getElementById('run-sample-btn').addEventListener('click', function () {
+    callApi('/api/problem/' + encodeURIComponent(problemId) + '/run', {
+      code: editor.value, language: langSelect.value, mode: 'sample'
+    }, 'Running sample tests...', false);
+  });
+  document.getElementById('submit-btn').addEventListener('click', function () {
+    callApi('/api/problem/' + encodeURIComponent(problemId) + '/submit', {
+      code: editor.value, language: langSelect.value
+    }, 'Grading sample & hidden tests...', true);
+  });
+})();
+</script>
+{% endblock %}

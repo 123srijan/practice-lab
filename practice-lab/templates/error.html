@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title or 'Error' }} — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="empty-state panel">
+  <p class="eyebrow">HTTP {{ code or 404 }}</p>
+  <h1>{{ title or 'Something went wrong' }}</h1>
+  <p class="muted">{{ message or 'The requested resource could not be loaded.' }}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Return to Dashboard</a>
+    <a class="btn btn-outline" href="{{ url_for('problems_page') }}">Browse Problems</a>
+  </div>
+</section>
+{% endblock %}
