@@ -1,6 +1,6 @@
 # Practice Lab
 
-A local-first coding practice app for Python fundamentals, data structures, algorithms, SQL, and language exploration. It uses Flask and SQLite.
+A local-first coding practice app for Python fundamentals, data structures, algorithms, SQL, and language exploration. It uses Python 3.10+, Flask, and SQLite.
 
 ## Run locally
 
@@ -12,51 +12,49 @@ A local-first coding practice app for Python fundamentals, data structures, algo
    .\.venv\Scripts\Activate.ps1
    ```
 
-3. Install Flask and start the app:
+3. Install dependencies and start the app:
 
    ```powershell
    pip install -r requirements.txt
    python app.py
    ```
 
-4. Open http://127.0.0.1:5001 in your regular browser. The app prints the source path and language count when it starts.
+4. Open `http://127.0.0.1:5001` in your browser. The app prints the source path and language count when it starts.
 
-The SQLite database is created as `practice.db` the first time the app starts.
+The SQLite database is created as `practice.db` on first start and automatically migrates existing tables when new columns are added.
+
+## Run tests
+
+Run the regression test suite with Python's built-in `unittest` module:
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 ## What's included
 
-- Student registration and login by login ID or email
-- Passwords stored as salted hashes and account-scoped challenge progress and credits
-- Forgot-password links with configurable SMTP delivery
-- Seven Python DSA exercises with sample test cases
-- Five SQL exercises backed by a seeded `employees` table
-- Rule-based hints
-- Local attempt and solved tracking
-- Responsive interface
-- Local coding studio with a code runner and a separate PowerShell terminal tab
-- Runtime discovery for common local compilers and interpreters
-- Three practice problems per language track, with reference solutions and tips
+- **Student accounts & recovery**: Registration and login by login ID or email, salted password hashes, CSRF protection on forms and JSON endpoints, per-account progress/bookmarks/credits, and configurable SMTP password recovery.
+- **Auto-graded Python DSA (7 exercises)**: Examples, constraints, edge cases, progressive hints, complexity notes, clearly labeled reference solutions, saved draft code with reset, and per-test expected-vs-actual feedback with a 5-second timeout.
+- **Auto-graded SQL (5 exercises)**: Seeded `employees` table schema and sample rows shown inline, progressive hints, returned-row previews, and a shared read-only `SELECT` validator backed by an isolated in-memory SQLite database.
+- **Dashboard discovery**: Contextual continue/next-up action, recently practiced strip, bookmarks, and search/difficulty/status/topic filters (functional with or without JavaScript).
+- **19 Language tracks**: Prompt-only study tracks (3 fundamentals problems each with reference solutions and learning tips) that show live local runtime availability and link directly to the Coding Studio.
+- **Local Coding Studio (`/studio`)**: Code editor with stdin, SQL read-only schema view, PowerShell terminal tab, runtime detection, distinct compile/runtime/timeout/validation statuses, draft persistence in `localStorage`, and one-click output copy.
 
-## Accounts and email recovery
+## Accounts, credits, and email recovery
 
-Students create their own login ID, email address, and password at `/register`. Use at least 8 characters for a password. Every account has its own challenge progress and credit score. Existing anonymous progress is assigned to the first account created after this upgrade.
+Students create their own login ID, email address, and password (minimum 8 characters) at `/register`. Progress, saved code, bookmarks, and credits are private to each account. Credits are awarded once per solved exercise (+10) and once per language successfully run in the Studio (+2) to prevent repeated-run credit farming.
 
-Password recovery sends a one-time link valid for 30 minutes. Configure these environment variables before launching the app: `PRACTICE_LAB_SMTP_HOST`, `PRACTICE_LAB_SMTP_PORT` (default `587`), `PRACTICE_LAB_SMTP_FROM`, `PRACTICE_LAB_SMTP_USER`, and `PRACTICE_LAB_SMTP_PASSWORD`. TLS is enabled by default; set `PRACTICE_LAB_SMTP_STARTTLS=0` only when your mail provider requires it. Without SMTP settings, students must ask the app owner to configure email recovery.
+Password recovery sends a one-time link valid for 30 minutes. Configure these environment variables before launching the app: `PRACTICE_LAB_SMTP_HOST`, `PRACTICE_LAB_SMTP_PORT` (default `587`), `PRACTICE_LAB_SMTP_FROM`, `PRACTICE_LAB_SMTP_USER`, and `PRACTICE_LAB_SMTP_PASSWORD`. TLS is enabled by default (`PRACTICE_LAB_SMTP_STARTTLS=0` disables it). Optionally set `PRACTICE_LAB_BASE_URL` if running on a custom local port, and set a stable random `PRACTICE_LAB_SECRET` if login sessions should survive restarts.
 
-Set a stable random `PRACTICE_LAB_SECRET` environment variable if login sessions should survive app restarts.
+## Important safety boundary
 
-## Important safety note
+The Coding Studio executes programs and PowerShell commands directly under your Windows user account. They can read or modify any files your account can access. Timeouts (8 seconds for Studio code, 12 seconds for PowerShell, 5 seconds for Python DSA) and temporary working directories are **convenience limits, not a security sandbox**.
 
-The Studio runs programs and PowerShell commands as your Windows account. They can read or change files that your account can access. The runner applies a short time limit and uses a temporary working folder, but it is **not a security sandbox**. Run only code and commands you trust. Keep Flask bound to localhost and do not expose this app to your LAN or the internet.
+- Run only code and commands you trust.
+- Keep Flask bound to `127.0.0.1` (`localhost`) and **do not expose this app to your LAN or the internet**.
+- Both `/api/run` and `/api/terminal` require an authenticated session, a valid CSRF token, and a loopback client address (`127.0.0.1` / `::1`).
+- Both SQL exercises and Studio SQL enforce a shared read-only single-`SELECT` policy (blocking mutations, `ATTACH`, `PRAGMA`, multiple statements, and comment tricks) and execute against an isolated in-memory `employees` database with a SQLite authorizer—never against `practice.db`.
 
-The available language menu depends on what runtimes are installed and available on `PATH`. Python and SQLite are ready with the current setup. Other terminal choices include JavaScript, C, C++, Java, C#, TypeScript, Go, Rust, PHP, Ruby, Swift, Kotlin, Dart, R, MATLAB/Octave, Scala, Perl, and Lua. Install the compiler/interpreter for a language and restart the app to detect it.
+## Runtime detection
 
-## Next improvements
-
-- Add custom test cases and explanations for complexity
-- Add more exercises and topic filters
-- Add a small dataset-backed ML feature only after collecting suitable practice data
-
-## Language tracks
-
-The dashboard currently lists 19 language tracks: Python, JavaScript, Java, C++, C, C#, TypeScript, Go, Rust, PHP, Ruby, Swift, Kotlin, Dart, R, MATLAB, Scala, Perl, and Lua. The practice tracks provide three questions each with solutions and tips. The terminal can run only languages whose runtime is installed locally.
+Available Studio languages depend on compilers and interpreters detected on `PATH` (plus common Windows LLVM paths for `clang`/`clang++`, verified with standard C/C++ header probes). Python and SQLite work out of the box. Install a language's runtime/compiler and restart Practice Lab to enable execution in the Studio.

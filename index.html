@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Practice Lab · Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon" aria-hidden="true">{ }</span> Practice Lab</a>
+    <nav class="header-actions" aria-label="Primary navigation">
+      <span class="tag">{{ dsa_total }} DSA · {{ sql_total }} SQL · {{ languages|length }} TRACKS</span>
+      <a class="terminal-button" href="{{ url_for('studio') }}">⌘ Coding Studio</a>
+      <span class="user-chip" title="Signed in as {{ current_username }}">{{ current_username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="logout-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main id="main-content" class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL WORKBENCH</p>
+        <h1>Build problem-solving<br>muscle, one challenge at a time.</h1>
+        <p class="subhead">Practice automatically graded Python DSA and SQL exercises, experiment in the local Coding Studio, and study syntax across 19 language tracks.</p>
+        <div class="hero-actions">
+          {% if next_challenge %}
+          <a class="primary" href="{{ next_challenge.url }}">{{ next_challenge.label }} <span aria-hidden="true">→</span></a>
+          <a class="secondary-btn" href="#challenges">Browse all challenges</a>
+          {% else %}
+          <a class="primary" href="{{ url_for('studio') }}">All challenges solved · Open Studio <span aria-hidden="true">→</span></a>
+          <a class="secondary-btn" href="#challenges">Review challenges</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="code-card">
+          <span class="dots">● ● ●</span>
+          <code><i>def</i> solve(problem):<br>&nbsp;&nbsp;ideas = <b>break_down</b>(problem)<br>&nbsp;&nbsp;<i>return</i> keep_learning(ideas)</code>
+          <div class="cursor"></div>
+        </div>
+        <div class="spark spark-a">✳</div>
+        <div class="spark spark-b">✦</div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Your practice progress">
+      <div>
+        <span class="stat-number">{{ solved_count }}/{{ total }}</span>
+        <span class="stat-label">SOLVED</span>
+      </div>
+      <div title="{{ total_attempts }} total submission{{ '' if total_attempts == 1 else 's' }}">
+        <span class="stat-number">{{ attempted_count }}</span>
+        <span class="stat-label">ATTEMPTED</span>
+      </div>
+      <div>
+        <span class="stat-number">{{ bookmarked_count }}</span>
+        <span class="stat-label">BOOKMARKED</span>
+      </div>
+      <div class="credit-stat">
+        <span class="stat-number" id="credit-score">{{ credit_score }}</span>
+        <span class="stat-label">CREDITS</span>
+      </div>
+      <div class="stat-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Saved locally for <strong>{{ current_username }}</strong></span>
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if total_attempts == 0 %}
+    <section class="welcome-banner" aria-label="Getting started">
+      <div>
+        <p class="eyebrow">GETTING STARTED</p>
+        <h2>New to Practice Lab? Here is how the three areas work.</h2>
+        <p>Start with an <strong>Easy</strong> Python DSA or SQL exercise for instant automated test feedback, use the <strong>Coding Studio</strong> to run free-form code with locally installed runtimes ({{ installed_runtime_count }} detected), or browse the <strong>19 language tracks</strong> for prompts and reference solutions.</p>
+      </div>
+      {% if next_challenge %}
+      <a class="primary" href="{{ next_challenge.url }}">Try {{ next_challenge.problem.title }} <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if recent_exercises %}
+    <section class="recent-strip" aria-label="Recently practiced">
+      <div class="recent-head">
+        <p class="eyebrow">RECENTLY PRACTICED</p>
+        <span>Pick up where you left off — your latest code is saved.</span>
+      </div>
+      <div class="recent-grid">
+        {% for entry in recent_exercises %}
+        <a class="recent-card" href="{{ entry.url }}">
+          <span class="recent-kind">{{ entry.kind_label }}</span>
+          <strong>{{ entry.problem.title }}</strong>
+          <span class="recent-status">
+            {% if entry.item.solved %}<span class="solved">✓ Solved</span>{% else %}{{ entry.item.attempts }} attempt{{ '' if entry.item.attempts == 1 else 's' }}{% endif %}
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="challenges" class="filter-bar" aria-label="Filter challenges">
+      <form class="filter-form" method="get" action="{{ url_for('index') }}#challenges">
+        <div class="filter-field filter-search">
+          <label for="filter-q">Search exercises</label>
+          <input id="filter-q" name="q" type="search" value="{{ filters.q }}" placeholder="Search title, topic, or prompt…">
+        </div>
+        <div class="filter-field">
+          <label for="filter-difficulty">Difficulty</label>
+          <select id="filter-difficulty" name="difficulty">
+            <option value="">All levels</option>
+            <option value="Easy" {% if filters.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+            <option value="Medium" {% if filters.difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="status">
+            <option value="">All statuses</option>
+            <option value="unsolved" {% if filters.status == 'unsolved' %}selected{% endif %}>Unsolved</option>
+            <option value="attempted" {% if filters.status == 'attempted' %}selected{% endif %}>In progress</option>
+            <option value="solved" {% if filters.status == 'solved' %}selected{% endif %}>Solved</option>
+            <option value="bookmarked" {% if filters.status == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-topic">Topic</label>
+          <select id="filter-topic" name="topic">
+            <option value="">All topics</option>
+            {% for topic in all_topics %}
+            <option value="{{ topic }}" {% if filters.topic == topic %}selected{% endif %}>{{ topic }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="primary filter-submit" type="submit">Apply</button>
+          {% if has_active_filters %}
+          <a class="secondary-btn" href="{{ url_for('index') }}#challenges">Clear</a>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+
+    {% if has_active_filters and not dsa and not sql %}
+    <section class="empty-state" role="status">
+      <h2>No exercises match those filters</h2>
+      <p>Try widening your search or clearing the active difficulty, status, or topic filters.</p>
+      <a class="primary" href="{{ url_for('index') }}#challenges">Show all {{ total }} exercises</a>
+    </section>
+    {% endif %}
+
+    {% if dsa or not has_active_filters %}
+    <section id="dsa" class="section-head">
+      <div>
+        <p class="eyebrow">01 / AUTO-GRADED PYTHON</p>
+        <h2>Python &amp; DSA</h2>
+      </div>
+      <p>{{ dsa|length }} of {{ dsa_total }} runnable challenges · Instant test feedback</p>
+    </section>
+    <section class="cards">
+      {% for p in dsa %}
+      {% set item = progress.get(p.id) %}
+      <a class="challenge-card" href="{{ url_for('dsa', problem_id=p.id) }}">
+        <div class="card-top">
+          <div class="card-chips">
+            <span class="chip">{{ p.difficulty }}</span>
+            {% if item and item.bookmarked %}<span class="bookmark-tag" title="Bookmarked" aria-label="Bookmarked">★ Saved</span>{% endif %}
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.topic }}</p>
+        <div class="card-bottom">
+          <span>
+            {% if item and item.solved %}
+              <span class="solved">✓ Solved</span>
+            {% elif item and item.attempts > 0 %}
+              {{ item.attempts }} attempt{{ '' if item.attempts == 1 else 's' }}
+            {% else %}
+              Start challenge
+            {% endif %}
+          </span>
+          <span class="mini-bar" aria-hidden="true">
+            <i class="{% if item and item.solved %}bar-done{% elif item and item.attempts > 0 %}bar-progress{% else %}bar-empty{% endif %}"></i>
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if sql or not has_active_filters %}
+    <section id="sql" class="section-head sql-head">
+      <div>
+        <p class="eyebrow">02 / AUTO-GRADED SQL</p>
+        <h2>SQL Practice</h2>
+      </div>
+      <p>{{ sql|length }} of {{ sql_total }} runnable queries · Read-only SELECT on <code>employees</code></p>
+    </section>
+    <section class="cards">
+      {% for p in sql %}
+      {% set item = progress.get(p.id) %}
+      <a class="challenge-card sql-card" href="{{ url_for('sql', problem_id=p.id) }}">
+        <div class="card-top">
+          <div class="card-chips">
+            <span class="chip">{{ p.difficulty }}</span>
+            {% if item and item.bookmarked %}<span class="bookmark-tag" title="Bookmarked" aria-label="Bookmarked">★ Saved</span>{% endif %}
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.topic }} · employees</p>
+        <div class="card-bottom">
+          <span>
+            {% if item and item.solved %}
+              <span class="solved">✓ Solved</span>
+            {% elif item and item.attempts > 0 %}
+              {{ item.attempts }} attempt{{ '' if item.attempts == 1 else 's' }}
+            {% else %}
+              Start query
+            {% endif %}
+          </span>
+          <span class="mini-bar" aria-hidden="true">
+            <i class="{% if item and item.solved %}bar-done{% elif item and item.attempts > 0 %}bar-progress{% else %}bar-empty{% endif %}"></i>
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section id="languages" class="section-head sql-head">
+      <div>
+        <p class="eyebrow">03 / PROMPT-BASED LANGUAGE TRACKS</p>
+        <h2>Language practice</h2>
+      </div>
+      <p>Reference prompts &amp; solutions across {{ languages|length }} languages · {{ installed_runtime_count }} local Studio runtime{{ '' if installed_runtime_count == 1 else 's' }} detected</p>
+    </section>
+    <div class="language-grid">
+      {% for language in languages %}
+      <a class="language-card {{ language.tone }}" href="{{ url_for('language_practice', slug=language.slug) }}">
+        <span class="language-mark" aria-hidden="true">{{ language.name[:2] }}</span>
+        <span class="language-name">{{ language.name }}</span>
+        <span class="language-group">{{ language.group }}</span>
+        <span class="language-status {% if language.runtime_available %}status-ready{% else %}status-prompt{% endif %}">{{ language.status }}</span>
+        <span class="language-arrow" aria-hidden="true">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <footer>Practice Lab · Local-first coding practice. Keep showing up.</footer>
+  </main>
+</body>
+</html>

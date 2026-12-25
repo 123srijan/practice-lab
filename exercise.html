@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ problem.title }} · Practice Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon" aria-hidden="true">{ }</span> Practice Lab</a>
+    <nav class="header-actions" aria-label="Primary navigation">
+      <a class="back-link" href="{{ url_for('index') }}#challenges">← All challenges</a>
+      <a class="terminal-button" href="{{ url_for('studio', lang='sql' if exercise_type == 'sql' else 'python') }}">⌘ Coding Studio</a>
+      <span class="user-chip" title="Signed in as {{ current_username }}">{{ current_username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="logout-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main id="main-content" class="shell exercise-shell">
+    <div class="exercise-top">
+      <div>
+        <p class="eyebrow">{{ kind }} / {{ problem.topic if problem.topic else 'Query fundamentals' }}</p>
+        <div class="meta-badges">
+          <span class="chip">{{ problem.difficulty }}</span>
+          {% if item_progress and item_progress.solved %}
+            <span class="chip chip-ready">✓ Solved</span>
+          {% elif item_progress and item_progress.attempts > 0 %}
+            <span class="chip chip-muted">{{ item_progress.attempts }} attempt{{ '' if item_progress.attempts == 1 else 's' }}</span>
+          {% else %}
+            <span class="chip chip-muted">Not started</span>
+          {% endif %}
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('bookmark_exercise', exercise_type=exercise_type, problem_id=problem.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="secondary-btn bookmark-btn {% if item_progress and item_progress.bookmarked %}is-bookmarked{% endif %}" type="submit" aria-pressed="{{ 'true' if item_progress and item_progress.bookmarked else 'false' }}">
+          {% if item_progress and item_progress.bookmarked %}★ Bookmarked{% else %}☆ Bookmark{% endif %}
+        </button>
+      </form>
+    </div>
+
+    <h1 class="exercise-title">{{ problem.title }}</h1>
+    <p class="exercise-prompt">{{ problem.prompt }}</p>
+
+    {% if problem.examples %}
+    <section class="spec-grid" aria-label="Examples and constraints">
+      <div class="spec-card">
+        <h2>Examples</h2>
+        {% for ex in problem.examples %}
+        <div class="example-block">
+          <div><strong>Input:</strong> <code>{{ ex.input }}</code></div>
+          <div><strong>Output:</strong> <code>{{ ex.output }}</code></div>
+          {% if ex.explanation %}<p class="example-note">{{ ex.explanation }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if problem.constraints %}
+      <div class="spec-card">
+        <h2>Constraints &amp; edge cases</h2>
+        <ul class="constraint-list">
+          {% for c in problem.constraints %}<li>{{ c }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+    {% elif problem.constraints %}
+    <section class="spec-card spec-single" aria-label="Query requirements">
+      <h2>Requirements</h2>
+      <ul class="constraint-list">
+        {% for c in problem.constraints %}<li>{{ c }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if seed_employees %}
+    <details class="schema-details" open>
+      <summary>Table schema &amp; sample data: <code>employees (id, name, department, salary)</code></summary>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>id</th><th>name</th><th>department</th><th>salary</th></tr>
+          </thead>
+          <tbody>
+            {% for row in seed_employees %}
+            <tr><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td><td>{{ row[3] }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if result %}
+    <section class="result {% if result.solved %}success{% else %}failure{% endif %}" role="status" aria-live="polite">
+      <div class="result-header">
+        <strong>{% if result.solved %}Nice work!{% else %}Not quite yet{% endif %}</strong>
+        <span>
+          {{ result.message }}
+          {% if result.credits_awarded %}
+            <b class="credit-award">+{{ result.credits_awarded }} credits</b>
+          {% elif result.already_solved %}
+            <span class="already-note">(Already solved — great review!)</span>
+          {% endif %}
+        </span>
+      </div>
+
+      {% if result.test_results %}
+      <div class="table-wrap feedback-table-wrap">
+        <table class="data-table feedback-table">
+          <thead>
+            <tr><th>Test case</th><th>Expected</th><th>Actual</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for tr in result.test_results %}
+            <tr class="{% if tr.passed %}row-pass{% else %}row-fail{% endif %}">
+              <td><code>{{ tr.expression }}</code></td>
+              <td><code>{{ tr.expected }}</code></td>
+              <td><code>{{ tr.error if tr.error else tr.actual }}</code></td>
+              <td>{% if tr.passed %}<span class="solved">✓ Pass</span>{% else %}<span class="failed-label">✗ Fail</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if result.stdout %}
+      <div class="stdout-box">
+        <span class="stdout-label">Printed output</span>
+        <pre>{{ result.stdout }}</pre>
+      </div>
+      {% endif %}
+
+      {% if exercise_type == 'sql' and result.columns %}
+      <div class="table-wrap feedback-table-wrap">
+        <p class="feedback-caption">Your query output ({{ result.rows|length }} row{{ '' if result.rows|length == 1 else 's' }})</p>
+        <table class="data-table feedback-table">
+          <thead>
+            <tr>{% for col in result.columns %}<th>{{ col }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% if result.rows %}
+              {% for row in result.rows[:20] %}
+              <tr>{% for cell in row %}<td>{{ 'NULL' if cell is none else cell }}</td>{% endfor %}</tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="{{ result.columns|length }}">(0 rows returned)</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <form method="post" class="editor-form" id="exercise-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="editor-label-row">
+        <label for="code">Your {{ 'Python' if exercise_type == 'dsa' else 'SQL' }} solution</label>
+        <span class="shortcut-hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
+      </div>
+      <textarea id="code" name="code" spellcheck="false" autocapitalize="off" autocomplete="off">{{ code }}</textarea>
+      <div class="editor-actions">
+        <button class="secondary-btn" type="submit" name="action" value="reset">Reset starter code</button>
+        <button class="primary" type="submit" name="action" value="run">Run solution <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+
+    <section class="help-stack" aria-label="Progressive hints and reference solution">
+      {% for h in problem.hints %}
+      <details class="help-details">
+        <summary>✦ Hint {{ loop.index }}: {{ 'Approach' if loop.index == 1 else 'Step-by-step' }}</summary>
+        <p>{{ h }}</p>
+      </details>
+      {% endfor %}
+
+      {% if problem.complexity %}
+      <details class="help-details">
+        <summary>⏱ Complexity target</summary>
+        <p><strong>Time:</strong> {{ problem.complexity.time }} · <strong>Space:</strong> {{ problem.complexity.space }}. {{ problem.complexity.note }}</p>
+      </details>
+      {% endif %}
+
+      <details class="help-details solution-details">
+        <summary>Reference solution (try solving first)</summary>
+        <div class="solution-inner">
+          <p class="solution-warning">Reference answer — compare with your own approach after testing your ideas.</p>
+          <pre><code>{{ problem.solution }}</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <nav class="exercise-pager" aria-label="Exercise navigation">
+      {% if prev_problem %}
+      <a class="secondary-btn" href="{{ url_for(exercise_type, problem_id=prev_problem.id) }}">← {{ prev_problem.title }}</a>
+      {% else %}
+      <span></span>
+      {% endif %}
+      {% if next_problem %}
+      <a class="primary" href="{{ url_for(exercise_type, problem_id=next_problem.id) }}">Next: {{ next_problem.title }} <span aria-hidden="true">→</span></a>
+      {% else %}
+      <a class="primary" href="{{ url_for('index') }}#challenges">Back to all challenges <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </nav>
+  </main>
+
+  <script>
+    const codeBox = document.getElementById('code');
+    const form = document.getElementById('exercise-form');
+    if (codeBox && form) {
+      codeBox.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

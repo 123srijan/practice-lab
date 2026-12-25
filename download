@@ -1,0 +1,29 @@
+# Local database and student records
+practice.db
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Runtime output and generated files
+.runtime_tmp/
+__pycache__/
+*.py[cod]
+*.log
+*.exe
+*.class
+*.o
+
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Common editor and operating-system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
