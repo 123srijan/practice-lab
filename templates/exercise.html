@@ -168,12 +168,12 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div class="editor-label-row">
         <label for="code">Your {{ 'Python' if exercise_type == 'dsa' else 'SQL' }} solution</label>
-        <span class="shortcut-hint">{% if public_demo and exercise_type == 'dsa' %}Python execution is disabled in this public demo.{% else %}Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run{% endif %}</span>
+        <span class="shortcut-hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
       </div>
       <textarea id="code" name="code" spellcheck="false" autocapitalize="off" autocomplete="off">{{ code }}</textarea>
       <div class="editor-actions">
         <button class="secondary-btn" type="submit" name="action" value="reset">Reset starter code</button>
-        {% if not (public_demo and exercise_type == 'dsa') %}<button class="primary" type="submit" name="action" value="run">Run solution <span aria-hidden="true">→</span></button>{% endif %}
+        <button class="primary" type="submit" name="action" value="run">Run solution <span aria-hidden="true">→</span></button>
       </div>
     </form>
 

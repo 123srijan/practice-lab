@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Problem Library — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Problem Library</h1>
+    <p class="muted">{{ total_filtered }} matching problem{{ '' if total_filtered == 1 else 's' }} out of {{ catalog_summary.total }} total across 15 languages and 5 star levels.</p>
+  </div>
+  <div class="path-pills">
+    <a class="pill {{ 'active' if not active_path else '' }}" href="{{ url_for('problems_page') }}">All Problems</a>
+    {% for lp in learning_paths %}
+      <a class="pill {{ 'active' if active_path and active_path.id == lp.id else '' }}" href="{{ url_for('problems_page', path=lp.id) }}">{{ lp.title }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<form method="get" action="{{ url_for('problems_page') }}" class="filter-bar" role="search" aria-label="Filter problems">
+  {% if filters.path %}<input type="hidden" name="path" value="{{ filters.path }}">{% endif %}
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Search title, topic, or tag..." aria-label="Search problems">
+  <select name="language" aria-label="Filter by language">
+    <option value="">All Languages</option>
+    {% for lid, meta in language_meta.items() %}
+      <option value="{{ lid }}" {% if filters.language == lid %}selected{% endif %}>{{ meta.name }} ({{ catalog_summary.by_language.get(lid, 0) }})</option>
+    {% endfor %}
+  </select>
+  <select name="stars" aria-label="Filter by 5-star difficulty">
+    <option value="">All Difficulties</option>
+    {% for s, info in difficulty_levels.items() %}
+      <option value="{{ s }}" {% if filters.stars == (s|string) %}selected{% endif %}>{{ info.display }} {{ info.label }}</option>
+    {% endfor %}
+  </select>
+  <select name="topic" aria-label="Filter by topic">
+    <option value="">All Topics</option>
+    {% for t in topics %}
+      <option value="{{ t }}" {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <select name="status" aria-label="Filter by solved status">
+    <option value="all" {% if filters.status == 'all' %}selected{% endif %}>All Status</option>
+    <option value="unsolved" {% if filters.status == 'unsolved' %}selected{% endif %}>Unsolved</option>
+    <option value="solved" {% if filters.status == 'solved' %}selected{% endif %}>Solved</option>
+    <option value="bookmarked" {% if filters.status == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn btn-ghost" href="{{ url_for('problems_page') }}">Reset</a>
+</form>
+
+{% if problems %}
+<div class="problem-grid">
+  {% for p in problems %}
+    {% set solved = p.id in dashboard.solved_ids %}
+    {% set bookmarked = p.id in dashboard.bookmarked_ids %}
+    {% set cap = capabilities.get(p.language, {}) %}
+    <article class="problem-card {{ 'is-solved' if solved else '' }}">
+      <div class="card-top">
+        <span class="lang-pill lang-{{ p.language }}">{{ p.language_name }}</span>
+        <span class="stars-badge stars-{{ p.stars }}" title="{{ p.difficulty }}">{{ p.star_display }} {{ p.difficulty }}</span>
+      </div>
+      <h3>
+        <a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a>
+      </h3>
+      <p class="card-topic">{{ p.topic }}</p>
+      <div class="tag-row">
+        {% for tag in p.tags[:3] %}
+          <span class="tag">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      <div class="card-meta">
+        <div class="status-badges">
+          {% if solved %}<span class="badge badge-ok">Solved</span>{% endif %}
+          <span class="exec-dot {{ 'exec-yes' if cap.executable else 'exec-no' }}">{{ 'Executable' if cap.executable else 'Study' }}</span>
+        </div>
+        <div class="card-actions">
+          {% if current_user %}
+            <form method="post" action="{{ url_for('toggle_bookmark', problem_id=p.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-ghost btn-sm" aria-label="{{ 'Remove bookmark' if bookmarked else 'Bookmark problem' }}" title="Bookmark">
+                {{ '★' if bookmarked else '☆' }}
+              </button>
+            </form>
+          {% endif %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('problem_workspace', problem_id=p.id) }}">Open</a>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Problem pages">
+  {% if page > 1 %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('problems_page', page=page-1, q=filters.q, language=filters.language, stars=filters.stars, topic=filters.topic, status=filters.status, path=filters.path) }}">&larr; Previous</a>
+  {% endif %}
+  <span class="muted">Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('problems_page', page=page+1, q=filters.q, language=filters.language, stars=filters.stars, topic=filters.topic, status=filters.status, path=filters.path) }}">Next &rarr;</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <h3>No problems match your filters</h3>
+  <p class="muted">Try clearing your search query or switching language/difficulty filters.</p>
+  <a class="btn btn-primary" href="{{ url_for('problems_page') }}">Show All Problems</a>
+</div>
+{% endif %}
+{% endblock %}

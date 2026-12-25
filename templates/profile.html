@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+  <div class="profile-identity">
+    <div class="avatar-lg" aria-hidden="true">{{ profile_user.display_name[:1] | upper }}</div>
+    <div>
+      <h1>{{ profile_user.display_name }}</h1>
+      <p class="muted">{{ profile_user.email }} &middot; Joined {{ profile_user.created_at[:10] }}{% if profile_user.google_sub %} &middot; Google Connected{% endif %}</p>
+      {% if profile_user.bio %}<p class="bio-text">{{ profile_user.bio }}</p>{% endif %}
+    </div>
+  </div>
+  <details class="accordion profile-edit">
+    <summary>Edit Profile</summary>
+    <form method="post" action="{{ url_for('profile_page') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Display Name <input type="text" name="display_name" value="{{ profile_user.display_name }}" maxlength="60"></label>
+      <label>Short Bio <textarea name="bio" rows="2" maxlength="240" placeholder="Learning Python DSA and SQL...">{{ profile_user.bio }}</textarea></label>
+      <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+    </form>
+  </details>
+</section>
+
+<section class="kpi-grid">
+  <div class="stat-tile"><span class="stat-label">Total Solved</span><strong class="stat-value">{{ dashboard.solved_count }} <small>/ {{ dashboard.total_problems }}</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Problems Attempted</span><strong class="stat-value">{{ dashboard.attempted_count }}</strong></div>
+  <div class="stat-tile"><span class="stat-label">Acceptance Rate</span><strong class="stat-value">{{ dashboard.acceptance_rate }}%</strong></div>
+  <div class="stat-tile"><span class="stat-label">Current Streak</span><strong class="stat-value">{{ dashboard.current_streak }} <small>days</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Longest Streak</span><strong class="stat-value">{{ dashboard.longest_streak }} <small>days</small></strong></div>
+  <div class="stat-tile"><span class="stat-label">Badges Earned</span><strong class="stat-value">{{ dashboard.earned_badges_count }} <small>/ {{ dashboard.badges | length }}</small></strong></div>
+</section>
+
+<div class="two-col-grid">
+  <section class="panel">
+    <h2>5-Star Difficulty Breakdown</h2>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 360 155" class="progress-svg" role="img" aria-label="Solved problems by 5-star difficulty">
+        {% for row in dashboard.difficulty_breakdown %}
+          {% set y = (loop.index0 * 30) + 8 %}
+          <text x="0" y="{{ y + 14 }}" class="svg-label">{{ row.label }}</text>
+          <rect x="95" y="{{ y + 2 }}" width="205" height="14" rx="7" class="svg-track"></rect>
+          <rect x="95" y="{{ y + 2 }}" width="{{ (row.pct * 2.05) | round(1) }}" height="14" rx="7" class="svg-bar bar-{{ row.stars }}"></rect>
+          <text x="308" y="{{ y + 14 }}" class="svg-val">{{ row.solved }}/{{ row.total }}</text>
+        {% endfor %}
+      </svg>
+    </div>
+    <ul class="diff-list">
+      {% for row in dashboard.difficulty_breakdown %}
+        <li>
+          <span class="stars-badge stars-{{ row.stars }}">{{ row.display }}</span>
+          <span>{{ row.label }}</span>
+          <strong>{{ row.solved }} solved</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Daily Activity Calendar (Last 12 Weeks)</h2>
+    <p class="muted small">Each square represents daily submissions recorded on your account.</p>
+    <div class="heatmap-grid" role="list" aria-label="12-week daily coding activity">
+      {% for cell in dashboard.calendar_cells %}
+        <div class="heat-cell heat-{{ cell.level }}" role="listitem" title="{{ cell.label }}: {{ cell.count }} submission(s)"></div>
+      {% endfor %}
+    </div>
+    <div class="heat-legend small muted">
+      <span>Less</span>
+      <span class="heat-cell heat-0"></span>
+      <span class="heat-cell heat-1"></span>
+      <span class="heat-cell heat-2"></span>
+      <span class="heat-cell heat-3"></span>
+      <span class="heat-cell heat-4"></span>
+      <span>More</span>
+    </div>
+
+    <h3 class="mt-lg">Languages Practiced</h3>
+    {% if dashboard.languages_practiced %}
+      <div class="tag-row">
+        {% for item in dashboard.languages_practiced %}
+          <span class="lang-pill lang-{{ item.id }}">{{ item.name }}: {{ item.solved }} solved</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted small">Submit your first solution to track languages practiced.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel section-block">
+  <h2>Badges &amp; Achievements</h2>
+  <div class="badge-grid">
+    {% for b in dashboard.badges %}
+      <div class="achievement-card {{ 'earned' if b.earned else 'locked' }}">
+        <div class="ach-icon" aria-hidden="true">{{ '★' if b.earned else '☆' }}</div>
+        <div>
+          <strong>{{ b.title }}</strong>
+          <p class="small muted">{{ b.desc }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="two-col-grid section-block">
+  <section class="panel">
+    <h2>Topic-Wise Progress</h2>
+    <div class="topic-list">
+      {% for t in dashboard.topic_progress %}
+        <div class="topic-row">
+          <div class="topic-head">
+            <a href="{{ url_for('problems_page', topic=t.topic) }}">{{ t.topic }}</a>
+            <span class="small muted">{{ t.solved }} / {{ t.total }}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: {{ t.pct }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Saved &amp; Bookmarked Problems</h2>
+    {% if dashboard.bookmarked_problems %}
+      <ul class="simple-list">
+        {% for p in dashboard.bookmarked_problems %}
+          <li>
+            <a href="{{ url_for('problem_workspace', problem_id=p.id) }}">{{ p.title }}</a>
+            <span class="stars-badge stars-{{ p.stars }}">{{ p.star_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">No bookmarked problems yet. Use the ☆ button in the Problem Library or Workspace to save problems for later.</p>
+    {% endif %}
+
+    <h2 class="mt-lg">Recent Submissions</h2>
+    {% if dashboard.recent_submissions %}
+      <ul class="mini-sub-list">
+        {% for s in dashboard.recent_submissions[:6] %}
+          <li>
+            <a href="{{ url_for('submission_detail', sub_id=s.id) }}">
+              <span>{{ s.problem_title }}</span>
+              <span class="verdict verdict-{{ s.status | lower | replace(' ', '-') }}">{{ s.status }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="text-link small" href="{{ url_for('submissions_page') }}">View all submissions &rarr;</a>
+    {% else %}
+      <p class="muted small">No submissions yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

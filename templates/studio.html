@@ -26,19 +26,19 @@
     <div class="studio-heading">
       <div>
         <p class="eyebrow">CODE · RUN · LEARN</p>
-        <h1>{{ 'Practice Studio demo' if public_demo else 'Local coding studio' }}</h1>
-        <p>{% if public_demo %}This hosted demo supports read-only SQL practice. Program execution and the PowerShell terminal are disabled.{% else %}Write a program in a detected local runtime, query the practice SQL table, or run a PowerShell command.{% endif %}</p>
+        <h1>Local coding studio</h1>
+        <p>Write a program in a detected local runtime, query the practice SQL table, or run a PowerShell command.</p>
       </div>
       <a class="back-link" href="{{ url_for('index') }}">← Dashboard</a>
     </div>
 
-    {% if not public_demo %}<div class="runtime-notice" role="note">
+    <div class="runtime-notice" role="note">
       <span class="notice-icon" aria-hidden="true">!</span>
       <div>
         <strong>Only run code and commands you trust.</strong>
         <span>Code and PowerShell commands run directly under your Windows user account and can read or modify files your account can access. Timeouts and temporary folders are convenience limits, <strong>not a security sandbox</strong>. Keep Practice Lab bound to localhost.</span>
       </div>
-    </div>{% endif %}
+    </div>
 
     <noscript>
       <div class="flash error">JavaScript is required to run code interactively in the Coding Studio. You can still practice graded Python DSA and SQL exercises from the <a href="{{ url_for('index') }}">Dashboard</a> without JavaScript.</div>
@@ -48,7 +48,7 @@
       <div class="workbench-toolbar">
         <div class="mode-tabs" role="tablist" aria-label="Studio mode">
           <button id="code-mode-button" class="mode-tab active" type="button" role="tab" aria-selected="true" aria-controls="code-panel">Code</button>
-          {% if not public_demo %}<button id="terminal-mode-button" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="terminal-editor">Terminal</button>{% else %}<button id="terminal-mode-button" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="terminal-editor" disabled hidden>Terminal disabled</button>{% endif %}
+          <button id="terminal-mode-button" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="terminal-editor">Terminal</button>
         </div>
         <div class="language-select-wrap">
           <label for="language">LANGUAGE</label>
@@ -176,7 +176,6 @@
       sql: 'SELECT name, department, salary\nFROM employees\nORDER BY salary DESC;'
     };
 
-    const publicDemo = {{ 'true' if public_demo else 'false' }};
     const language = document.querySelector('#language');
     const source = document.querySelector('#source');
     const stdinBox = document.querySelector('#stdin');
@@ -246,7 +245,7 @@
       modeButtons.terminal.classList.toggle('active', terminal);
       modeButtons.code.setAttribute('aria-selected', String(!terminal));
       modeButtons.terminal.setAttribute('aria-selected', String(terminal));
-      button.disabled = !terminal && (!runtimeMap[language.value]?.available || (publicDemo && language.value !== 'sql'));
+      button.disabled = !terminal && !runtimeMap[language.value]?.available;
       button.innerHTML = terminal ? '<span>›_</span> Run command <kbd>Ctrl ↵</kbd>' : '<span>▶</span> Run code <kbd>Ctrl ↵</kbd>';
       button.title = terminal ? 'Run the PowerShell command under your Windows account' : 'Run the current program using the selected local runtime';
       updateSidePane();
@@ -254,11 +253,11 @@
     }
 
     modeButtons.code.addEventListener('click', () => setMode('code'));
-    modeButtons.terminal.addEventListener('click', () => { if (!publicDemo) setMode('terminal'); });
+    modeButtons.terminal.addEventListener('click', () => setMode('terminal'));
     document.querySelector('.mode-tabs').addEventListener('keydown', (event) => {
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
         event.preventDefault();
-        const next = publicDemo ? 'code' : (mode === 'code' ? 'terminal' : 'code');
+        const next = mode === 'code' ? 'terminal' : 'code';
         setMode(next);
         modeButtons[next].focus();
       }
@@ -364,7 +363,7 @@
         status.textContent = 'RUNNER ERROR';
       } finally {
         button.innerHTML = '<span>▶</span> Run code <kbd>Ctrl ↵</kbd>';
-        button.disabled = !runtimeMap[language.value]?.available || (publicDemo && language.value !== 'sql');
+        button.disabled = !runtimeMap[language.value]?.available;
       }
     }
 
