@@ -1,5 +1,7 @@
 # Practice Lab — Coding Education Platform
 
+**Live website:** [Open Practice Lab](https://pasta-dental-deer.abasthan.app/)
+
 A Flask + SQLite coding education platform with a LeetCode-style learning experience and Practice Lab's original green-and-cream visual identity (`https://pasta-dental-deer.abasthan.app/`).
 
 ## Key Features
