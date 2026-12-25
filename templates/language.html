@@ -1,8 +1,94 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ track.name }} · Practice Lab</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261029-accounts4') }}"></head>
-<body><header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">{ }</span> Practice Lab</a><div class="header-actions"><span class="user-chip">{{ current_username }}</span><form method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">Log out</button></form><a class="terminal-button" href="{{ url_for('studio') }}">⌘ Terminal</a><a class="back-link" href="{{ url_for('index') }}#languages">← All languages</a></div></header>
-<main class="shell exercise-shell"><p class="eyebrow">{{ track.group }} LANGUAGE TRACK · {{ track.name }}</p><span class="chip">{{ track.status }}</span><h1 class="exercise-title">{{ track.name }} practice</h1><p class="exercise-prompt">Work through these short programming problems. Try each one before opening its solution, then study the tip.</p>
-<div class="question-list">{% for question in questions %}<article class="question-card"><div class="question-number">0{{ loop.index }}</div><div class="question-content"><h2>{{ question.title }}</h2><p>{{ question.prompt }}</p><details class="answer-details"><summary>Show solution and tip <span>＋</span></summary><div class="answer-body"><label>Solution · {{ track.name }}</label><pre><code>{{ question.solution }}</code></pre><p class="answer-tip"><strong>Tip</strong> {{ question.hint }}</p></div></details></div></article>{% endfor %}</div>
-<aside class="note"><strong>Try it yourself</strong><p>Write your answer in the Terminal or a local editor. The Terminal button is at the top of the dashboard. Some languages need a compiler or runtime installed first.</p></aside>
-</main></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ track.name }} · Practice Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon" aria-hidden="true">{ }</span> Practice Lab</a>
+    <nav class="header-actions" aria-label="Primary navigation">
+      <a class="back-link" href="{{ url_for('index') }}#languages">← All languages</a>
+      <a class="terminal-button" href="{{ url_for('studio', lang=track.slug) }}">⌘ Coding Studio</a>
+      <span class="user-chip" title="Signed in as {{ current_username }}">{{ current_username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="logout-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+  <main id="main-content" class="shell exercise-shell">
+    <p class="eyebrow">{{ track.group }} LANGUAGE TRACK · {{ track.name }}</p>
+    <div class="meta-badges">
+      <span class="chip">{{ track.status }}</span>
+      <span class="chip {% if track.runtime_available %}chip-ready{% else %}chip-muted{% endif %}">
+        {% if track.runtime_available %}Studio runtime ready{% else %}Prompts only · runtime not installed{% endif %}
+      </span>
+    </div>
+    <h1 class="exercise-title">{{ track.name }} practice</h1>
+    <p class="exercise-prompt">
+      Work through these short fundamentals prompts in {{ track.name }}. Try writing your own answer first before opening the reference solution, then study the learning tip.
+    </p>
+
+    <div class="track-callout">
+      <div>
+        <strong>{% if track.runtime_available %}Ready to run in Coding Studio{% else %}Local runtime not detected{% endif %}</strong>
+        <p>{{ track.runtime_note }}</p>
+      </div>
+      <div class="track-callout-actions">
+        {% if track.slug == 'python' %}
+        <a class="primary" href="{{ url_for('index') }}#dsa">Graded Python DSA <span aria-hidden="true">→</span></a>
+        {% endif %}
+        <a class="{% if track.slug == 'python' %}secondary-btn{% else %}primary{% endif %}" href="{{ url_for('studio', lang=track.slug) }}">
+          Open {{ track.name }} in Studio <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="question-list">
+      {% for question in questions %}
+      <article class="question-card">
+        <div class="question-number" aria-hidden="true">0{{ loop.index }}</div>
+        <div class="question-content">
+          <h2>{{ question.title }}</h2>
+          <p>{{ question.prompt }}</p>
+          <details class="answer-details">
+            <summary>Show reference solution and tip <span aria-hidden="true">＋</span></summary>
+            <div class="answer-body">
+              <div class="answer-head">
+                <span class="answer-label">REFERENCE SOLUTION · {{ track.name }}</span>
+                <button class="copy-btn" type="button" data-copy-target="sol-{{ loop.index }}">Copy code</button>
+              </div>
+              <pre><code id="sol-{{ loop.index }}">{{ question.solution }}</code></pre>
+              <p class="answer-tip"><strong>Tip:</strong> {{ question.hint }}</p>
+            </div>
+          </details>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <aside class="note">
+      <strong>About language tracks</strong>
+      <p>Language tracks provide guided prompts, reference answers, and tips without automatic grading. For automatically graded exercises with test feedback, practice in <a href="{{ url_for('index') }}#dsa">Python DSA</a> or <a href="{{ url_for('index') }}#sql">SQL Practice</a>, or experiment freely in the <a href="{{ url_for('studio', lang=track.slug) }}">Coding Studio</a>.</p>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (!target || !navigator.clipboard) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          const original = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = original; }, 1600);
+        } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }} · Practice Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') if session.get('user_id') else url_for('login') }}">
+      <span class="brand-icon" aria-hidden="true">{ }</span> Practice Lab
+    </a>
+    <span class="tag">ERROR {{ code }}</span>
+  </header>
+  <main id="main-content" class="auth-shell">
+    <section class="auth-card">
+      <p class="eyebrow">HTTP {{ code }}</p>
+      <h1>{{ title }}</h1>
+      <p class="auth-intro">{{ message }}</p>
+      <div class="error-actions">
+        {% if session.get('user_id') %}
+        <a class="primary" href="{{ url_for('index') }}">Back to dashboard <span aria-hidden="true">→</span></a>
+        <a class="secondary-btn" href="{{ url_for('studio') }}">Open Coding Studio</a>
+        {% else %}
+        <a class="primary" href="{{ url_for('login') }}">Go to login <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

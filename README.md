@@ -48,7 +48,7 @@ Password recovery sends a one-time link valid for 30 minutes. Configure these en
 
 ## Important safety boundary
 
-The Coding Studio executes programs and PowerShell commands directly under your Windows user account. They can read or modify any files your account can access. Timeouts (8 seconds for Studio code, 12 seconds for PowerShell, 5 seconds for Python DSA) and temporary working directories are **convenience limits, not a security sandbox**.
+In local mode, the Coding Studio executes programs and PowerShell commands directly under your Windows user account. Python DSA submissions also execute as a subprocess under that same account; restricted built-ins and timeouts are not a sandbox. These programs can read or modify files your account can access. Timeouts (8 seconds for Studio code, 12 seconds for PowerShell, 5 seconds for Python DSA) and temporary working directories are **convenience limits, not a security sandbox**.
 
 - Run only code and commands you trust.
 - Keep Flask bound to `127.0.0.1` (`localhost`) and **do not expose this app to your LAN or the internet**.
@@ -58,3 +58,7 @@ The Coding Studio executes programs and PowerShell commands directly under your 
 ## Runtime detection
 
 Available Studio languages depend on compilers and interpreters detected on `PATH` (plus common Windows LLVM paths for `clang`/`clang++`, verified with standard C/C++ header probes). Python and SQLite work out of the box. Install a language's runtime/compiler and restart Practice Lab to enable execution in the Studio.
+
+## Hosted public demo
+
+For a hosted demo, use the `wsgi:app` entry point (or the included `Procfile`). This entry point sets public-demo mode, initializes the SQLite schema, disables arbitrary Python execution and the PowerShell terminal, and leaves read-only SQL practice available. Add `PRACTICE_LAB_SECRET` as a strong random environment variable in the host so sessions survive worker restarts. The demo SQLite database may be ephemeral on free hosting; do not rely on it for durable student records. Never deploy `app:app` directly to a public host because that is local mode and permits code execution.

@@ -673,6 +673,7 @@ def inject_template_globals():
         "current_username": session.get("username", "Student"),
         "csrf_token": get_csrf_token(),
         "asset_version": ASSET_VERSION,
+        "public_demo": bool(app.config.get("PUBLIC_DEMO", False)),
     }
 
 
@@ -1176,6 +1177,8 @@ def run_code():
     if not isinstance(payload, dict):
         return jsonify({"ok": False, "phase": "validation", "output": "Send a JSON request body."}), 400
     language = str(payload.get("language", "python")).strip().lower()
+    if app.config.get("PUBLIC_DEMO") and language != "sql":
+        return jsonify({"ok": False, "phase": "unavailable", "output": "Code execution is disabled in this public demo."}), 403
     result = execute(language, payload.get("source", ""), payload.get("stdin", ""))
     credits_awarded = 0
     if result.get("ok"):
@@ -1191,6 +1194,8 @@ def run_code():
 def run_terminal_command():
     if not _is_loopback():
         abort(403)
+    if app.config.get("PUBLIC_DEMO"):
+        return jsonify({"ok": False, "phase": "unavailable", "output": "The terminal is disabled in this public demo."}), 403
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"ok": False, "phase": "validation", "output": "Send a JSON request body."}), 400
@@ -1241,6 +1246,9 @@ def dsa(problem_id):
         if action == "reset":
             clear_saved_code(user_id, problem_id)
             flash("Editor reset to starter code.", "hint")
+            return redirect(url_for("dsa", problem_id=problem_id))
+        if app.config.get("PUBLIC_DEMO"):
+            flash("Python execution is disabled in this public demo. You can still read the exercise and reference solution.", "error")
             return redirect(url_for("dsa", problem_id=problem_id))
         code = request.form.get("code", "")
         eval_result = run_python_submission(code, problem)
