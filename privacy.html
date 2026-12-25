@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Privacy &amp; Analytics — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="panel prose-page">
+  <h1>Privacy &amp; Analytics Notice</h1>
+  <p>Practice Lab respects student privacy and collects only the minimum information needed to run your coding account and measure public website traffic.</p>
+
+  <h2>1. Google Analytics 4 ({{ ga4_id }})</h2>
+  <ul>
+    <li>Analytics is loaded only after you choose <strong>Accept Analytics</strong> in the consent banner (Google Consent Mode v2 defaults to <code>analytics_storage: denied</code>).</li>
+    <li>Only public page paths and aggregate visit metrics are recorded. Query strings and private profile/submission IDs are stripped before sending page views.</li>
+    <li><strong>Never sent to analytics:</strong> student source code, custom stdin, compiler outputs, email addresses, passwords, OAuth tokens, or private profile bios.</li>
+  </ul>
+
+  <h2>2. Account &amp; Progress Storage</h2>
+  <p>When you create an account (via email/password or Google Sign-In), Practice Lab stores your display name, email address, solved problem records, bookmarks, code drafts, and submission history in the platform database so your progress persists across sessions and devices.</p>
+
+  <h2>3. Manage Your Consent</h2>
+  <p>You can update your analytics preference at any time:</p>
+  <div class="hero-actions">
+    <button type="button" class="btn btn-primary btn-sm" id="privacy-accept">Accept Analytics</button>
+    <button type="button" class="btn btn-outline btn-sm" id="privacy-decline">Decline Analytics</button>
+  </div>
+  <p id="privacy-status" class="small muted mt-md"></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var statusEl = document.getElementById('privacy-status');
+  function showStatus() {
+    var val = localStorage.getItem('pl_analytics_consent') || 'unset (denied by default)';
+    statusEl.textContent = 'Current analytics consent status: ' + val + '.';
+  }
+  showStatus();
+  document.getElementById('privacy-accept').addEventListener('click', function () {
+    localStorage.setItem('pl_analytics_consent', 'granted');
+    if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: 'granted' });
+    if (typeof loadPracticeLabGA === 'function') loadPracticeLabGA();
+    showStatus();
+  });
+  document.getElementById('privacy-decline').addEventListener('click', function () {
+    localStorage.setItem('pl_analytics_consent', 'denied');
+    if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: 'denied' });
+    showStatus();
+  });
+})();
+</script>
+{% endblock %}

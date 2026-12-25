@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ sub.id }} — Practice Lab{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <a class="text-link small" href="{{ url_for('submissions_page') }}">&larr; Back to Submission History</a>
+    <h1>{{ sub.problem_title }}</h1>
+    <div class="ws-badges">
+      <span class="verdict verdict-{{ sub.status | lower | replace(' ', '-') }}">{{ sub.status }}</span>
+      <span class="lang-pill lang-{{ sub.language }}">{{ sub.language_name }}</span>
+      <span class="stars-badge stars-{{ sub.stars }}">{{ sub.star_display }} {{ sub.difficulty }}</span>
+      <span class="muted small">{{ sub.passed_count }} / {{ sub.total_count }} tests &middot; {{ sub.runtime_ms }} ms{% if sub.memory_kb %} &middot; {{ sub.memory_kb }} KB{% endif %} &middot; {{ sub.created_at[:16].replace('T', ' ') }} UTC</span>
+    </div>
+  </div>
+  {% if problem %}
+    <a class="btn btn-primary" href="{{ url_for('problem_workspace', problem_id=problem.id) }}">Open Problem Workspace</a>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Submitted Code</h2>
+  <pre class="code-preview"><code>{{ sub.code }}</code></pre>
+</section>
+
+{% if sub.output %}
+<section class="panel section-block">
+  <h2>Judge Output</h2>
+  <pre class="code-preview">{{ sub.output }}</pre>
+</section>
+{% endif %}
+{% endblock %}

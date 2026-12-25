@@ -1,141 +1,81 @@
-# Practice Lab
+# Practice Lab — Coding Education Platform
 
-### A coding practice platform for learners
-
-🌐 **[Visit Practice Lab](https://pasta-dental-deer.abasthan.app/)**  
-💻 **[GitHub Repository](https://github.com/123srijan/practice-lab)**
-
----
-
-## Overview
-
-Practice Lab is a Flask and SQLite based learning platform designed to help students strengthen their programming fundamentals, data structures, algorithms, and SQL skills.
-
-It provides structured exercises, guided hints, reference solutions, progress tracking, and language exploration in a responsive interface.
+A Flask + SQLite coding education platform designed for both local study and hosted web deployment (`https://pasta-dental-deer.abasthan.app/`).
 
 ## Key Features
 
-- **Student Accounts** — Registration, login, and personalized progress.
-- **Python DSA** — 7 exercises covering fundamental algorithms and data structures.
-- **SQL Practice** — 5 exercises using a sample employee database.
-- **Language Tracks** — 19 programming language tracks with practice questions and solutions.
-- **Learning Assistance** — Progressive hints, examples, and complexity explanations.
-- **Progress Dashboard** — Bookmarks, practice history, credits, and exercise filters.
-- **Coding Studio** — Local code execution and runtime detection.
+- **5-Star Difficulty System** across every problem card, workspace, profile, and submission:
+  - `★☆☆☆☆` Beginner (44) · `★★☆☆☆` Easy (63) · `★★★☆☆` Intermediate (58) · `★★★★☆` Hard (41) · `★★★★★` Expert (19)
+- **Problem Library (`problems_catalog.py` + `data/problem_packs/*.json`)**:
+  - **225 genuinely distinct problems** across all **15 languages** and **20 topics**:
+    - Python (80), SQL (40), Java (26), C++ (26), JavaScript (8), C (6), C# (6), TypeScript (6), Go (6), Rust (6), PHP (3), Ruby (3), Kotlin (3), Swift (3), Dart (3).
+  - Every problem includes a unique ID and title, problem statement, I/O format, constraints, examples with explanations, edge cases, progressive hints, reference solution, time/space complexity, and sample + hidden test cases.
+  - **Modular scaling to 1,000+ problems**: drop additional validated JSON packs into `data/problem_packs/*.json` and `load_all_problems()` merges them automatically with zero code changes.
+- **Browser-Based Coding Workspace (`/problem/<id>`)**:
+  - Syntax-highlighted editor with line numbers, custom `stdin` runner, `Run Sample Tests`, `Submit Solution` (sample + hidden auto-grading), reset starter code, persistent drafts, bookmarks, and clear verdict badges (`Accepted`, `Wrong Answer`, `Compilation Error`, `Runtime Error`, `Time Limit Exceeded`).
+  - Built-in cross-platform execution for **Python** (isolated `-I` subprocess judge with `tracemalloc` memory KB & runtime ms) and **SQL** (isolated in-memory SQLite 4-table dataset: `departments`, `employees`, `customers`, `orders`, enforced by shared read-only SQL validation + SQLite `set_authorizer`).
+  - Optional hosted execution for all 14 non-SQL languages via any Piston v2 compatible service (`PRACTICE_LAB_EXECUTOR_URL`).
+- **Student Profiles & Submission History (`/profile`, `/submissions`)**:
+  - Total solved (counted once per problem even on repeat submissions), attempted count, acceptance rate, current & longest coding streaks, 5-star difficulty breakdown, visual SVG progress chart, 12-week daily activity calendar, topic-wise progress, languages practiced, badges, bookmarks, and revisit-able submission history.
+- **Authentication (`/login`, `/register`, `/auth/google`)**:
+  - Email/password accounts plus **Continue with Google** (OAuth 2.0) integrated with student profiles and progress.
+- **Google Analytics 4 (`G-3PDSP0NMM3`) & Privacy (`/privacy`)**:
+  - Google Consent Mode v2 (`analytics_storage: denied` until accepted), strips query parameters and private IDs, and never sends student code, credentials, or private profile details.
+- **Local-Only Studio Separation (`/studio`)**:
+  - Local Studio runs code and PowerShell commands directly as the OS user (**not a security sandbox**). It is strictly limited to loopback requests and automatically disabled when `PRACTICE_LAB_PUBLIC_MODE=1`.
 
-## Online Demo
-
-The hosted demo provides access to learning content and read-only SQL practice.
-
-Python execution and the PowerShell terminal are available only in the local version. Hosted progress may be temporary.
-
-**[Open the Online Demo](https://pasta-dental-deer.abasthan.app/)**
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend and application logic |
-| Flask | Web framework |
-| SQLite | Data storage |
-| HTML & CSS | Interface and responsive design |
-| JavaScript | Interactive features |
-| Gunicorn | Hosted application server |
-
-## Local Installation
-
-### Requirements
-
-- Python 3.10 or newer
-- pip
-
-### 1. Clone the repository
+## Local Quick Start
 
 ```bash
-git clone https://github.com/123srijan/practice-lab.git
-cd practice-lab
-```
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+source .venv/bin/activate
 
-### 2. Create a virtual environment
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
 pip install -r requirements.txt
-```
-
-### 4. Start the application
-
-```bash
 python app.py
 ```
 
-### 5. Open Practice Lab
+Open `http://127.0.0.1:5000` in your browser.
 
-[http://127.0.0.1:5001](http://127.0.0.1:5001)
-
-The SQLite database is initialized automatically on first startup.
-
-## Run Tests
+Run the test suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Project Structure
+## Production / Hosted Deployment
 
-```text
-practice-lab/
-├── app.py
-├── runner.py
-├── wsgi.py
-├── requirements.txt
-├── Procfile
-├── README.md
-├── static/
-│   └── style.css
-├── templates/
-│   ├── auth.html
-│   ├── error.html
-│   ├── exercise.html
-│   ├── index.html
-│   ├── language.html
-│   └── studio.html
-└── tests/
-    └── test_practice_lab.py
+Start with Gunicorn (Linux/container hosting):
+
+```bash
+export PRACTICE_LAB_PUBLIC_MODE=1
+export PRACTICE_LAB_SECRET_KEY="<generate-a-long-random-hex-key>"
+export PRACTICE_LAB_DB_PATH="/data/practice.db"
+gunicorn -w 2 -b 0.0.0.0:${PORT:-5000} app:app
 ```
 
-## Hosted Deployment
+### Environment Variables
 
-The hosted demo uses the `wsgi.py` entry point.
+| Variable | Purpose |
+| --- | --- |
+| `PRACTICE_LAB_PUBLIC_MODE` | Set to `1` in production to disable local Studio and PowerShell routes. |
+| `PRACTICE_LAB_SECRET_KEY` | Strong secret key for signed Flask sessions & CSRF tokens. |
+| `PRACTICE_LAB_DB_PATH` | Path to SQLite DB on a **persistent volume** (containers wipe ephemeral disks on redeploy). |
+| `PRACTICE_LAB_EXECUTOR_URL` | Optional Piston v2 endpoint (e.g. `https://your-piston-host/api/v2/execute`) to execute Java, C++, JS, C, C#, TS, Go, Rust, PHP, Ruby, Kotlin, Swift, and Dart in isolated containers. |
+| `PRACTICE_LAB_EXECUTOR_KEY` | Optional Bearer token for your hosted executor service. |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth 2.0 Web Client ID for **Continue with Google**. |
+| `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth 2.0 Web Client Secret. |
+| `GOOGLE_REDIRECT_URI` | Optional explicit callback URL (`https://pasta-dental-deer.abasthan.app/auth/google/callback`). |
+| `PRACTICE_LAB_GA4_ID` | Defaults to `G-3PDSP0NMM3`. |
 
-**Build command**
+### Setting Up "Continue with Google"
 
-```text
-pip install -r requirements.txt
-```
-
-**Start command**
-
-```text
-gunicorn wsgi:app --bind 0.0.0.0:8080
-```
-
-## Development Notes
-
-The local Coding Studio runs programs and PowerShell commands with the local user's permissions. Use it only with trusted code and keep the local application bound to localhost.
-
-## Author
-
-**123srijan**
-
-[GitHub Profile](https://github.com/123srijan)
-
----
-
-**[Visit Practice Lab](https://pasta-dental-deer.abasthan.app/)** · [Source Code](https://github.com/123srijan/practice-lab)
+1. Open **Google Cloud Console → APIs & Services → Credentials**.
+2. Configure the **OAuth consent screen** (External, add scopes `openid`, `email`, `profile`).
+3. Create an **OAuth client ID** of type **Web application**.
+4. Add Authorized Redirect URIs:
+   - `https://pasta-dental-deer.abasthan.app/auth/google/callback`
+   - `http://127.0.0.1:5000/auth/google/callback` (for local testing)
+5. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in your hosting environment and restart the app.

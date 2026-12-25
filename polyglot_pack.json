@@ -1,0 +1,1693 @@
+[
+  {
+    "id": "js-two-sum",
+    "title": "Two Sum Indices (JS)",
+    "language": "javascript",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "javascript",
+      "map"
+    ],
+    "prompt": "Read JSON `{\"nums\": [...], \"target\": k}` and print JSON `[i, j]` (`i < j`) or `[]`.",
+    "input_format": "JSON object on stdin.",
+    "output_format": "JSON array.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"nums\":[2,7,11,15],\"target\":9}",
+        "output": "[0,1]",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "const fs = require('fs');\nconst { nums, target } = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"nums\":[2,7,11,15],\"target\":9}\n",
+        "[0,1]"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"nums\":[1,2],\"target\":9}\n",
+        "[]"
+      ]
+    ],
+    "hints": [
+      "Use a `Map` storing `value -> index`."
+    ],
+    "solution": "const fs = require('fs');\nconst { nums, target } = JSON.parse(fs.readFileSync(0, 'utf8'));\nconst m = new Map();\nfor (let i = 0; i < nums.length; i++) { if (m.has(target - nums[i])) { console.log(JSON.stringify([m.get(target - nums[i]), i])); process.exit(0); } m.set(nums[i], i); }\nconsole.log('[]');\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "js-valid-brackets",
+    "title": "Balanced Brackets (JS)",
+    "language": "javascript",
+    "stars": 2,
+    "topic": "Stacks and queues",
+    "tags": [
+      "javascript",
+      "stack"
+    ],
+    "prompt": "Read a bracket string and print `true` if balanced, else `false`.",
+    "input_format": "Single line string.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "({[]})",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "const fs = require('fs');\nconst s = fs.readFileSync(0, 'utf8').trim();\n",
+    "sample_tests": [
+      [
+        "({[]})\n",
+        "true"
+      ],
+      [
+        "([)]\n",
+        "false"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "\n",
+        "true"
+      ]
+    ],
+    "hints": [
+      "Push openers onto an array stack and verify matching pairs."
+    ],
+    "solution": "const fs = require('fs');\nconst s = fs.readFileSync(0, 'utf8').trim();\nconst pairs = {')':'(',']':'[','}':'{'}, st = [];\nfor (const c of s) { if (c in pairs) { if (st.pop() !== pairs[c]) { console.log('false'); process.exit(0); } } else st.push(c); }\nconsole.log(String(st.length === 0));\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "js-group-by-key",
+    "title": "Group Records by Property",
+    "language": "javascript",
+    "stars": 3,
+    "topic": "Hash maps",
+    "tags": [
+      "javascript",
+      "objects"
+    ],
+    "prompt": "Read a JSON array of `{dept, amount}` objects and print JSON object mapping each sorted `dept` to its summed `amount`.",
+    "input_format": "JSON array of objects.",
+    "output_format": "JSON object with sorted keys.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "[{\"dept\":\"eng\",\"amount\":10},{\"dept\":\"eng\",\"amount\":5}]",
+        "output": "{\"eng\":15}",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "const fs = require('fs');\nconst rows = JSON.parse(fs.readFileSync(0, 'utf8') || '[]');\n",
+    "sample_tests": [
+      [
+        "[{\"dept\":\"eng\",\"amount\":10},{\"dept\":\"eng\",\"amount\":5}]\n",
+        "{\"eng\":15}"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "[]\n",
+        "{}"
+      ]
+    ],
+    "hints": [
+      "Accumulate sums into an object, then rebuild with `Object.keys(...).sort()`."
+    ],
+    "solution": "const fs = require('fs');\nconst rows = JSON.parse(fs.readFileSync(0, 'utf8') || '[]');\nconst acc = {}; for (const r of rows) acc[r.dept] = (acc[r.dept] || 0) + r.amount;\nconst out = {}; for (const k of Object.keys(acc).sort()) out[k] = acc[k];\nconsole.log(JSON.stringify(out));\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "js-bfs-shortest-path",
+    "title": "Shortest Path in Unweighted Graph (JS)",
+    "language": "javascript",
+    "stars": 4,
+    "topic": "Graphs",
+    "tags": [
+      "javascript",
+      "bfs",
+      "graphs"
+    ],
+    "prompt": "Read JSON `{\"graph\": {...}, \"start\": \"A\", \"goal\": \"D\"}` and print minimum edge count or `-1`.",
+    "input_format": "JSON object.",
+    "output_format": "Integer distance or `-1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"graph\":{\"A\":[\"B\"],\"B\":[\"C\"],\"C\":[]},\"start\":\"A\",\"goal\":\"C\"}",
+        "output": "2",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "const fs = require('fs');\nconst { graph, start, goal } = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"graph\":{\"A\":[\"B\"],\"B\":[\"C\"],\"C\":[]},\"start\":\"A\",\"goal\":\"C\"}\n",
+        "2"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"graph\":{\"A\":[]},\"start\":\"A\",\"goal\":\"Z\"}\n",
+        "-1"
+      ]
+    ],
+    "hints": [
+      "Standard BFS with a `Set` of visited nodes."
+    ],
+    "solution": "const fs = require('fs');\nconst { graph, start, goal } = JSON.parse(fs.readFileSync(0, 'utf8'));\nif (start === goal) { console.log(0); process.exit(0); }\nconst seen = new Set([start]), q = [[start, 0]];\nfor (let i = 0; i < q.length; i++) { const [u, d] = q[i]; for (const v of (graph[u] || [])) { if (v === goal) { console.log(d + 1); process.exit(0); } if (!seen.has(v)) { seen.add(v); q.push([v, d + 1]); } } }\nconsole.log(-1);\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "js-coin-change-dp",
+    "title": "Minimum Coins DP (JS)",
+    "language": "javascript",
+    "stars": 5,
+    "topic": "Dynamic programming",
+    "tags": [
+      "javascript",
+      "dp"
+    ],
+    "prompt": "Read JSON `{\"coins\":[...],\"amount\":k}` and print minimum coins to make `amount` or `-1`.",
+    "input_format": "JSON object.",
+    "output_format": "Integer count or `-1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"coins\":[1,2,5],\"amount\":11}",
+        "output": "3",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "const fs = require('fs');\nconst { coins, amount } = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"coins\":[1,2,5],\"amount\":11}\n",
+        "3"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"coins\":[2],\"amount\":3}\n",
+        "-1"
+      ]
+    ],
+    "hints": [
+      "Bottom-up `dp[a] = Math.min(dp[a], dp[a - c] + 1)`."
+    ],
+    "solution": "const fs = require('fs');\nconst { coins, amount } = JSON.parse(fs.readFileSync(0, 'utf8'));\nconst dp = Array(amount + 1).fill(amount + 1); dp[0] = 0;\nfor (let a = 1; a <= amount; a++) for (const c of coins) if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\nconsole.log(dp[amount] > amount ? -1 : dp[amount]);\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "ts-palindrome",
+    "title": "Typed Palindrome Check",
+    "language": "typescript",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "typescript",
+      "strings"
+    ],
+    "prompt": "Read a line and print `true` if case-insensitive alphanumeric palindrome, else `false`.",
+    "input_format": "Single line.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "Madam",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import * as fs from 'fs';\nconst s: string = fs.readFileSync(0, 'utf8');\n",
+    "sample_tests": [
+      [
+        "Madam\n",
+        "true"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "Hello\n",
+        "false"
+      ]
+    ],
+    "hints": [
+      "Strip non-alphanumeric chars with `.replace(/[^a-z0-9]/gi, '').toLowerCase()`."
+    ],
+    "solution": "import * as fs from 'fs';\nconst clean: string = fs.readFileSync(0, 'utf8').replace(/[^a-z0-9]/gi, '').toLowerCase();\nconsole.log(clean === [...clean].reverse().join(''));\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "ts-binary-search",
+    "title": "Generic Binary Search",
+    "language": "typescript",
+    "stars": 2,
+    "topic": "Sorting and searching",
+    "tags": [
+      "typescript",
+      "generics",
+      "binary-search"
+    ],
+    "prompt": "Read JSON `{\"nums\":[...],\"target\":x}` and print target index or `-1`.",
+    "input_format": "JSON object.",
+    "output_format": "Integer index or `-1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"nums\":[1,3,5,7],\"target\":5}",
+        "output": "2",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import * as fs from 'fs';\nconst data: { nums: number[]; target: number } = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"nums\":[1,3,5,7],\"target\":5}\n",
+        "2"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"nums\":[1,3,5],\"target\":4}\n",
+        "-1"
+      ]
+    ],
+    "hints": [
+      "Standard inclusive `[lo, hi]` binary search."
+    ],
+    "solution": "import * as fs from 'fs';\nconst { nums, target }: { nums: number[]; target: number } = JSON.parse(fs.readFileSync(0, 'utf8'));\nlet lo = 0, hi = nums.length - 1, ans = -1;\nwhile (lo <= hi) { const m = (lo + hi) >> 1; if (nums[m] === target) { ans = m; break; } if (nums[m] < target) lo = m + 1; else hi = m - 1; }\nconsole.log(ans);\n",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    }
+  },
+  {
+    "id": "ts-lru-typed",
+    "title": "Typed LRU Cache Simulation",
+    "language": "typescript",
+    "stars": 4,
+    "topic": "Object-oriented programming",
+    "tags": [
+      "typescript",
+      "oop",
+      "map"
+    ],
+    "prompt": "Read JSON `{\"cap\":2,\"ops\":[[\"put\",1,1],[\"get\",1]]}` and print JSON array of `get` outputs.",
+    "input_format": "JSON object.",
+    "output_format": "JSON array of numbers.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"cap\":2,\"ops\":[[\"put\",1,1],[\"put\",2,2],[\"get\",1],[\"put\",3,3],[\"get\",2]]}",
+        "output": "[1,-1]",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import * as fs from 'fs';\nconst input = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"cap\":2,\"ops\":[[\"put\",1,1],[\"put\",2,2],[\"get\",1],[\"put\",3,3],[\"get\",2]]}\n",
+        "[1,-1]"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"cap\":1,\"ops\":[[\"get\",9]]}\n",
+        "[-1]"
+      ]
+    ],
+    "hints": [
+      "JavaScript `Map` preserves insertion order; delete & re-insert on access."
+    ],
+    "solution": "import * as fs from 'fs';\nconst { cap, ops } = JSON.parse(fs.readFileSync(0, 'utf8'));\nconst cache = new Map<number, number>(); const out: number[] = [];\nfor (const op of ops) { if (op[0] === 'put') { const [, k, v] = op; cache.delete(k); cache.set(k, v); if (cache.size > cap) cache.delete(cache.keys().next().value!); } else { const k = op[1]; if (!cache.has(k)) out.push(-1); else { const v = cache.get(k)!; cache.delete(k); cache.set(k, v); out.push(v); } } }\nconsole.log(JSON.stringify(out));\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "ts-topo-sort",
+    "title": "Topological Course Order",
+    "language": "typescript",
+    "stars": 4,
+    "topic": "Graphs",
+    "tags": [
+      "typescript",
+      "graphs",
+      "topo"
+    ],
+    "prompt": "Read JSON `{\"n\":3,\"edges\":[[1,0],[2,1]]}` (take b before a) and print `true` if acyclic, else `false`.",
+    "input_format": "JSON object.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "{\"n\":3,\"edges\":[[1,0],[2,1]]}",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import * as fs from 'fs';\nconst data = JSON.parse(fs.readFileSync(0, 'utf8'));\n",
+    "sample_tests": [
+      [
+        "{\"n\":3,\"edges\":[[1,0],[2,1]]}\n",
+        "true"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "{\"n\":2,\"edges\":[[0,1],[1,0]]}\n",
+        "false"
+      ]
+    ],
+    "hints": [
+      "Kahn's BFS topological sort checking `visited === n`."
+    ],
+    "solution": "import * as fs from 'fs';\nconst { n, edges } = JSON.parse(fs.readFileSync(0, 'utf8'));\nconst adj: number[][] = Array.from({ length: n }, () => []); const ind = Array(n).fill(0);\nfor (const [a, b] of edges) { adj[b].push(a); ind[a]++; }\nconst q: number[] = []; for (let i = 0; i < n; i++) if (ind[i] === 0) q.push(i);\nlet seen = 0; for (let i = 0; i < q.length; i++) { seen++; for (const v of adj[q[i]]) if (--ind[v] === 0) q.push(v); }\nconsole.log(seen === n);\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "go-sum-evens",
+    "title": "Sum of Even Integers (Go)",
+    "language": "go",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "go",
+      "loops"
+    ],
+    "prompt": "Read `n` and `n` integers; print the sum of even values.",
+    "input_format": "Line 1: `n`. Line 2: `n` integers.",
+    "output_format": "64-bit integer sum.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4\n1 2 3 4",
+        "output": "6",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "package main\nimport \"fmt\"\nfunc main() {\n\tvar n int; fmt.Scan(&n)\n}\n",
+    "sample_tests": [
+      [
+        "4\n1 2 3 4\n",
+        "6"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "3\n1 3 5\n",
+        "0"
+      ]
+    ],
+    "hints": [
+      "Check `x%2 == 0` and accumulate into `int64`."
+    ],
+    "solution": "package main\nimport \"fmt\"\nfunc main() { var n int; fmt.Scan(&n); var s int64; for i:=0;i<n;i++ { var x int64; fmt.Scan(&x); if x%2==0 { s+=x } }; fmt.Println(s) }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  },
+  {
+    "id": "go-two-sum",
+    "title": "Two Sum Indices (Go)",
+    "language": "go",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "go",
+      "map"
+    ],
+    "prompt": "Read `n`, `target`, and `n` integers; print `i j` or `-1 -1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "`i j` or `-1 -1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "package main\nimport \"fmt\"\nfunc main() {}\n",
+    "sample_tests": [
+      [
+        "4 9\n2 7 11 15\n",
+        "0 1"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2 9\n1 2\n",
+        "-1 -1"
+      ]
+    ],
+    "hints": [
+      "Track seen values in `map[int]int`."
+    ],
+    "solution": "package main\nimport \"fmt\"\nfunc main() { var n,t int; fmt.Scan(&n,&t); m:=map[int]int{}; for i:=0;i<n;i++ { var x int; fmt.Scan(&x); if j,ok:=m[t-x]; ok { fmt.Println(j,i); return }; m[x]=i }; fmt.Println(-1,-1) }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "go-valid-anagram",
+    "title": "Valid Anagram (Go)",
+    "language": "go",
+    "stars": 3,
+    "topic": "Arrays and strings",
+    "tags": [
+      "go",
+      "strings"
+    ],
+    "prompt": "Read two words and print `true` if anagrams, else `false`.",
+    "input_format": "Two space-separated words.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "listen silent",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "package main\nimport \"fmt\"\nfunc main() {}\n",
+    "sample_tests": [
+      [
+        "listen silent\n",
+        "true"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "hello world\n",
+        "false"
+      ]
+    ],
+    "hints": [
+      "Count rune frequencies in a `map[rune]int`."
+    ],
+    "solution": "package main\nimport \"fmt\"\nfunc main() { var a,b string; fmt.Scan(&a,&b); if len(a)!=len(b){fmt.Println(false);return}; c:=map[rune]int{}; for _,r:=range a{c[r]++}; for _,r:=range b{c[r]--; if c[r]<0{fmt.Println(false);return}}; fmt.Println(true) }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "go-knapsack",
+    "title": "0/1 Knapsack (Go)",
+    "language": "go",
+    "stars": 5,
+    "topic": "Dynamic programming",
+    "tags": [
+      "go",
+      "dp"
+    ],
+    "prompt": "Read `n W` and `n` pairs `w v`; print maximum achievable value.",
+    "input_format": "Line 1: `n W`. Next `n` lines: `w v`.",
+    "output_format": "Maximum value.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "3 5\n2 3\n3 4\n4 5",
+        "output": "7",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "package main\nimport \"fmt\"\nfunc main() {}\n",
+    "sample_tests": [
+      [
+        "3 5\n2 3\n3 4\n4 5\n",
+        "7"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "1 2\n5 10\n",
+        "0"
+      ]
+    ],
+    "hints": [
+      "Iterate capacity downward in a 1D `[]int` slice."
+    ],
+    "solution": "package main\nimport \"fmt\"\nfunc main() { var n,W int; fmt.Scan(&n,&W); dp:=make([]int,W+1); for i:=0;i<n;i++ { var w,v int; fmt.Scan(&w,&v); for c:=W;c>=w;c-- { if dp[c-w]+v>dp[c] { dp[c]=dp[c-w]+v } } }; fmt.Println(dp[W]) }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "rust-reverse-string",
+    "title": "Reverse UTF-8 String (Rust)",
+    "language": "rust",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "rust",
+      "strings"
+    ],
+    "prompt": "Read a line and print its characters reversed.",
+    "input_format": "Single line.",
+    "output_format": "Reversed line.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "rustacean",
+        "output": "naecatsur",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "use std::io;\nfn main() {}\n",
+    "sample_tests": [
+      [
+        "rustacean\n",
+        "naecatsur"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "aba\n",
+        "aba"
+      ]
+    ],
+    "hints": [
+      "Use `s.trim().chars().rev().collect::<String>()`."
+    ],
+    "solution": "use std::io;\nfn main() { let mut s = String::new(); io::stdin().read_line(&mut s).unwrap(); let r: String = s.trim_end().chars().rev().collect(); println!(\"{}\", r); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "rust-two-sum",
+    "title": "Two Sum Indices (Rust)",
+    "language": "rust",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "rust",
+      "hashmap"
+    ],
+    "prompt": "Read `n target` and `n` integers; print `i j` or `-1 -1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "`i j` or `-1 -1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "use std::collections::HashMap;\nuse std::io::{self, Read};\nfn main() {}\n",
+    "sample_tests": [
+      [
+        "4 9\n2 7 11 15\n",
+        "0 1"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2 9\n1 2\n",
+        "-1 -1"
+      ]
+    ],
+    "hints": [
+      "Use `HashMap<i64, usize>` to look up `target - x`."
+    ],
+    "solution": "use std::collections::HashMap;\nuse std::io::{self, Read};\nfn main() { let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap(); let mut it = s.split_whitespace().map(|x| x.parse::<i64>().unwrap()); let n = it.next().unwrap() as usize; let t = it.next().unwrap(); let mut m = HashMap::new(); for i in 0..n { let x = it.next().unwrap(); if let Some(&j) = m.get(&(t - x)) { println!(\"{} {}\", j, i); return; } m.insert(x, i); } println!(\"-1 -1\"); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "rust-kadane",
+    "title": "Maximum Subarray Sum (Rust)",
+    "language": "rust",
+    "stars": 3,
+    "topic": "Dynamic programming",
+    "tags": [
+      "rust",
+      "kadane"
+    ],
+    "prompt": "Read `n` and `n` integers; print maximum contiguous subarray sum.",
+    "input_format": "Line 1: `n`. Line 2: `n` integers.",
+    "output_format": "64-bit max sum.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "5\n-2 1 -3 4 -1",
+        "output": "4",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "use std::io::{self, Read};\nfn main() {}\n",
+    "sample_tests": [
+      [
+        "5\n-2 1 -3 4 -1\n",
+        "4"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "3\n-5 -2 -8\n",
+        "-2"
+      ]
+    ],
+    "hints": [
+      "Track `curr = x.max(curr + x)` and `best = best.max(curr)`."
+    ],
+    "solution": "use std::io::{self, Read};\nfn main() { let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap(); let mut it = s.split_whitespace().map(|x| x.parse::<i64>().unwrap()); let n = it.next().unwrap() as usize; let first = it.next().unwrap(); let (mut cur, mut best) = (first, first); for _ in 1..n { let x = it.next().unwrap(); cur = x.max(cur + x); best = best.max(cur); } println!(\"{}\", best); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "rust-dijkstra",
+    "title": "Dijkstra Shortest Path (Rust)",
+    "language": "rust",
+    "stars": 4,
+    "topic": "Graphs",
+    "tags": [
+      "rust",
+      "graphs",
+      "dijkstra"
+    ],
+    "prompt": "Given `n m` and `m` weighted edges `u v w`, print shortest distance from `0` to `n-1`, or `-1`.",
+    "input_format": "Line 1: `n m`. Next `m` lines: `u v w`.",
+    "output_format": "Distance or `-1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "3 3\n0 1 4\n0 2 10\n1 2 3",
+        "output": "7",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "use std::collections::BinaryHeap;\nfn main() {}\n",
+    "sample_tests": [
+      [
+        "3 3\n0 1 4\n0 2 10\n1 2 3\n",
+        "7"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "3 1\n0 1 5\n",
+        "-1"
+      ]
+    ],
+    "hints": [
+      "Use `BinaryHeap<Reverse<(i64, usize)>>` as a min-heap."
+    ],
+    "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\nuse std::io::{self, Read};\nfn main() { let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap(); let mut it = s.split_whitespace().map(|x| x.parse::<usize>().unwrap()); let n = it.next().unwrap(); let m = it.next().unwrap(); let mut g = vec![vec![]; n]; for _ in 0..m { let (u,v,w) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap() as i64); g[u].push((v,w)); } let mut dist = vec![i64::MAX; n]; dist[0] = 0; let mut pq = BinaryHeap::new(); pq.push(Reverse((0i64, 0usize))); while let Some(Reverse((d,u))) = pq.pop() { if d > dist[u] { continue; } for &(v,w) in &g[u] { if d + w < dist[v] { dist[v] = d + w; pq.push(Reverse((dist[v], v))); } } } println!(\"{}\", if dist[n-1]==i64::MAX {-1} else {dist[n-1]}); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "c-gcd-euclid",
+    "title": "Euclidean GCD (C)",
+    "language": "c",
+    "stars": 1,
+    "topic": "Mathematical algorithms",
+    "tags": [
+      "c",
+      "math"
+    ],
+    "prompt": "Read two positive integers `a b` and print `gcd(a, b)`.",
+    "input_format": "Two integers `a b`.",
+    "output_format": "GCD integer.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "48 18",
+        "output": "6",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "#include <stdio.h>\nint main(void) { return 0; }\n",
+    "sample_tests": [
+      [
+        "48 18\n",
+        "6"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "7 13\n",
+        "1"
+      ]
+    ],
+    "hints": [
+      "Loop `while (b) { long long t = a % b; a = b; b = t; }`."
+    ],
+    "solution": "#include <stdio.h>\nint main(void){ long long a,b; if(scanf(\"%lld %lld\",&a,&b)==2){ while(b){ long long t=a%b; a=b; b=t; } printf(\"%lld\\n\",a); } return 0; }\n",
+    "complexity": {
+      "time": "O(log min(a,b))",
+      "space": "O(1)"
+    }
+  },
+  {
+    "id": "c-binary-search",
+    "title": "Binary Search (C)",
+    "language": "c",
+    "stars": 2,
+    "topic": "Sorting and searching",
+    "tags": [
+      "c",
+      "binary-search"
+    ],
+    "prompt": "Read `n target` and `n` sorted integers; print index or `-1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "Index or `-1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "5 7\n1 3 5 7 9",
+        "output": "3",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "#include <stdio.h>\nint main(void) { return 0; }\n",
+    "sample_tests": [
+      [
+        "5 7\n1 3 5 7 9\n",
+        "3"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "3 4\n1 3 5\n",
+        "-1"
+      ]
+    ],
+    "hints": [
+      "Standard binary search with `lo + (hi - lo) / 2`."
+    ],
+    "solution": "#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int n,t; if(scanf(\"%d %d\",&n,&t)!=2) return 0; int *a=malloc(n*sizeof(int)); for(int i=0;i<n;i++) scanf(\"%d\",&a[i]); int lo=0,hi=n-1,ans=-1; while(lo<=hi){ int m=lo+(hi-lo)/2; if(a[m]==t){ans=m;break;} if(a[m]<t) lo=m+1; else hi=m-1; } printf(\"%d\\n\",ans); free(a); return 0; }\n",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "c-kadane",
+    "title": "Maximum Subarray Sum (C)",
+    "language": "c",
+    "stars": 3,
+    "topic": "Dynamic programming",
+    "tags": [
+      "c",
+      "kadane"
+    ],
+    "prompt": "Read `n` and `n` integers; print maximum contiguous subarray sum.",
+    "input_format": "Line 1: `n`. Line 2: `n` integers.",
+    "output_format": "64-bit max sum.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "5\n-2 1 -3 4 -1",
+        "output": "4",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "#include <stdio.h>\nint main(void) { return 0; }\n",
+    "sample_tests": [
+      [
+        "5\n-2 1 -3 4 -1\n",
+        "4"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2\n-5 -2\n",
+        "-2"
+      ]
+    ],
+    "hints": [
+      "Update `cur = (cur + x > x) ? cur + x : x`."
+    ],
+    "solution": "#include <stdio.h>\nint main(void){ int n; if(scanf(\"%d\",&n)!=1) return 0; long long x; scanf(\"%lld\",&x); long long cur=x,best=x; for(int i=1;i<n;i++){ scanf(\"%lld\",&x); cur=(cur+x>x)?cur+x:x; if(cur>best) best=cur; } printf(\"%lld\\n\",best); return 0; }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  },
+  {
+    "id": "c-merge-sort",
+    "title": "Merge Sort Implementation (C)",
+    "language": "c",
+    "stars": 4,
+    "topic": "Sorting and searching",
+    "tags": [
+      "c",
+      "sorting",
+      "recursion"
+    ],
+    "prompt": "Read `n` and `n` integers; sort ascending using Merge Sort and print them space-separated.",
+    "input_format": "Line 1: `n`. Line 2: `n` integers.",
+    "output_format": "Sorted integers.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "5\n5 1 4 2 8",
+        "output": "1 2 4 5 8",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "#include <stdio.h>\nint main(void) { return 0; }\n",
+    "sample_tests": [
+      [
+        "5\n5 1 4 2 8\n",
+        "1 2 4 5 8"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "1\n9\n",
+        "9"
+      ]
+    ],
+    "hints": [
+      "Recursively sort `[l..mid]` and `[mid+1..r]` then merge with a temporary buffer."
+    ],
+    "solution": "#include <stdio.h>\n#include <stdlib.h>\nvoid ms(int *a,int *tmp,int l,int r){ if(l>=r) return; int m=l+(r-l)/2; ms(a,tmp,l,m); ms(a,tmp,m+1,r); int i=l,j=m+1,k=l; while(i<=m&&j<=r) tmp[k++]=(a[i]<=a[j])?a[i++]:a[j++]; while(i<=m) tmp[k++]=a[i++]; while(j<=r) tmp[k++]=a[j++]; for(i=l;i<=r;i++) a[i]=tmp[i]; }\nint main(void){ int n; if(scanf(\"%d\",&n)!=1) return 0; int *a=malloc(n*sizeof(int)), *t=malloc(n*sizeof(int)); for(int i=0;i<n;i++) scanf(\"%d\",&a[i]); ms(a,t,0,n-1); for(int i=0;i<n;i++) printf(\"%s%d\",i?\" \":\"\",a[i]); printf(\"\\n\"); free(a); free(t); return 0; }\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "csharp-reverse-words",
+    "title": "Reverse Words (C#)",
+    "language": "csharp",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "csharp",
+      "strings"
+    ],
+    "prompt": "Read a line and print its words in reverse order separated by single spaces.",
+    "input_format": "Single line.",
+    "output_format": "Reversed words.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "hello csharp world",
+        "output": "world csharp hello",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "using System;\nclass Program { static void Main() {} }\n",
+    "sample_tests": [
+      [
+        "hello csharp world\n",
+        "world csharp hello"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "solo\n",
+        "solo"
+      ]
+    ],
+    "hints": [
+      "Split with `StringSplitOptions.RemoveEmptyEntries`, reverse, and join."
+    ],
+    "solution": "using System;\nusing System.Linq;\nclass Program { static void Main() { var w = (Console.ReadLine() ?? \"\").Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Reverse(); Console.WriteLine(string.Join(\" \", w)); } }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "csharp-two-sum",
+    "title": "Two Sum Indices (C#)",
+    "language": "csharp",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "csharp",
+      "dictionary"
+    ],
+    "prompt": "Read `n target` and `n` integers; print `i j` or `-1 -1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "`i j` or `-1 -1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() {} }\n",
+    "sample_tests": [
+      [
+        "4 9\n2 7 11 15\n",
+        "0 1"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2 9\n1 2\n",
+        "-1 -1"
+      ]
+    ],
+    "hints": [
+      "Store `value -> index` in `Dictionary<int, int>`."
+    ],
+    "solution": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() { var h = Console.ReadLine().Split(); int n = int.Parse(h[0]), t = int.Parse(h[1]); var a = Console.ReadLine().Split(); var m = new Dictionary<int,int>(); for(int i=0;i<n;i++){ int x = int.Parse(a[i]); if(m.TryGetValue(t-x, out int j)){ Console.WriteLine($\"{j} {i}\"); return; } m[x]=i; } Console.WriteLine(\"-1 -1\"); } }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "csharp-balanced-brackets",
+    "title": "Balanced Brackets (C#)",
+    "language": "csharp",
+    "stars": 3,
+    "topic": "Stacks and queues",
+    "tags": [
+      "csharp",
+      "stack"
+    ],
+    "prompt": "Read a bracket string and print `True` if balanced, else `False`.",
+    "input_format": "Single line string.",
+    "output_format": "`True` or `False`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "({[]})",
+        "output": "True",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() {} }\n",
+    "sample_tests": [
+      [
+        "({[]})\n",
+        "True"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "([)]\n",
+        "False"
+      ]
+    ],
+    "hints": [
+      "Use `Stack<char>` and match closing brackets."
+    ],
+    "solution": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() { var s = (Console.ReadLine() ?? \"\").Trim(); var st = new Stack<char>(); foreach(char c in s){ if(c=='('||c=='['||c=='{') st.Push(c); else if(st.Count==0||(c==')'&&st.Pop()!='(')||(c==']'&&st.Pop()!='[')||(c=='}'&&st.Pop()!='{')){ Console.WriteLine(false); return; } } Console.WriteLine(st.Count==0); } }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "csharp-lis-dp",
+    "title": "Longest Increasing Subsequence (C#)",
+    "language": "csharp",
+    "stars": 4,
+    "topic": "Dynamic programming",
+    "tags": [
+      "csharp",
+      "dp",
+      "binary-search"
+    ],
+    "prompt": "Read `n` and `n` integers; print the LIS length.",
+    "input_format": "Line 1: `n`. Line 2: `n` integers.",
+    "output_format": "Integer length.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "6\n10 9 2 5 3 7",
+        "output": "3",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() {} }\n",
+    "sample_tests": [
+      [
+        "6\n10 9 2 5 3 7\n",
+        "3"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "4\n5 5 5 5\n",
+        "1"
+      ]
+    ],
+    "hints": [
+      "Use `List<int> tails` and `BinarySearch`."
+    ],
+    "solution": "using System;\nusing System.Collections.Generic;\nclass Program { static void Main() { int n = int.Parse(Console.ReadLine()); var parts = Console.ReadLine().Split(); var tails = new List<int>(); for(int i=0;i<n;i++){ int x = int.Parse(parts[i]); int idx = tails.BinarySearch(x); if(idx < 0) idx = ~idx; if(idx == tails.Count) tails.Add(x); else tails[idx] = x; } Console.WriteLine(tails.Count); } }\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "php-word-count",
+    "title": "Top Word Frequency (PHP)",
+    "language": "php",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "php",
+      "arrays"
+    ],
+    "prompt": "Read a line of words and print `word:count` for the most frequent lowercase word (alphabetical tie-break).",
+    "input_format": "Single line.",
+    "output_format": "`word:count`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "php lab php",
+        "output": "php:2",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "<?php\n$line = trim(fgets(STDIN));\n",
+    "sample_tests": [
+      [
+        "php lab php\n",
+        "php:2"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "b a b a\n",
+        "a:2"
+      ]
+    ],
+    "hints": [
+      "Use `array_count_values` after splitting and lowercasing."
+    ],
+    "solution": "<?php\n$words = preg_split('/\\s+/', strtolower(trim(fgets(STDIN))), -1, PREG_SPLIT_NO_EMPTY);\n$cnt = array_count_values($words); ksort($cnt); arsort($cnt);\n$top = array_key_first($cnt); echo $top . ':' . $cnt[$top] . \"\\n\";\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "php-balanced-parens",
+    "title": "Balanced Brackets (PHP)",
+    "language": "php",
+    "stars": 3,
+    "topic": "Stacks and queues",
+    "tags": [
+      "php",
+      "stack"
+    ],
+    "prompt": "Read a bracket string and print `YES` if balanced, else `NO`.",
+    "input_format": "Single line.",
+    "output_format": "`YES` or `NO`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "([]){}",
+        "output": "YES",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "<?php\n$s = trim(fgets(STDIN));\n",
+    "sample_tests": [
+      [
+        "([]){}\n",
+        "YES"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "([)]\n",
+        "NO"
+      ]
+    ],
+    "hints": [
+      "Use a PHP array with `array_push` and `array_pop`."
+    ],
+    "solution": "<?php\n$s = trim(fgets(STDIN)); $pairs = [')'=>'(',']'=>'[','}'=>'{']; $st = [];\nfor($i=0;$i<strlen($s);$i++){ $c=$s[$i]; if(isset($pairs[$c])){ if(array_pop($st)!==$pairs[$c]){ echo \"NO\\n\"; exit; } } else { $st[]=$c; } }\necho (count($st)===0 ? \"YES\\n\" : \"NO\\n\");\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "ruby-palindrome",
+    "title": "Palindrome Check (Ruby)",
+    "language": "ruby",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "ruby",
+      "strings"
+    ],
+    "prompt": "Read a line and print `true` if case-insensitive alphanumeric palindrome, else `false`.",
+    "input_format": "Single line.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "RaceCar",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "s = (gets || '').chomp\n",
+    "sample_tests": [
+      [
+        "RaceCar\n",
+        "true"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "ruby\n",
+        "false"
+      ]
+    ],
+    "hints": [
+      "Filter with `s.downcase.gsub(/[^a-z0-9]/, '')` and compare to `.reverse`."
+    ],
+    "solution": "c = (gets || '').downcase.gsub(/[^a-z0-9]/, '')\nputs c == c.reverse\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "ruby-merge-intervals",
+    "title": "Merge Overlapping Intervals (Ruby)",
+    "language": "ruby",
+    "stars": 3,
+    "topic": "Sorting and searching",
+    "tags": [
+      "ruby",
+      "intervals"
+    ],
+    "prompt": "Read `n` lines of `l r` intervals and print merged intervals.",
+    "input_format": "Line 1: `n`. Next `n` lines: `l r`.",
+    "output_format": "Merged `l r` lines.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "3\n1 3\n2 6\n8 10",
+        "output": "1 6\n8 10",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "n = gets.to_i\n",
+    "sample_tests": [
+      [
+        "3\n1 3\n2 6\n8 10\n",
+        "1 6\n8 10"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2\n1 4\n4 5\n",
+        "1 5"
+      ]
+    ],
+    "hints": [
+      "Sort pairs by first element and fold into `merged`."
+    ],
+    "solution": "n = gets.to_i; ivs = n.times.map { gets.split.map(&:to_i) }.sort; out = []\nivs.each { |s, e| if out.empty? || s > out[-1][1] then out << [s, e] else out[-1][1] = [out[-1][1], e].max end }\nout.each { |s, e| puts \"#{s} #{e}\" }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "kotlin-two-sum",
+    "title": "Two Sum Indices (Kotlin)",
+    "language": "kotlin",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "kotlin",
+      "map"
+    ],
+    "prompt": "Read `n target` and `n` integers; print `i j` or `-1 -1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "`i j` or `-1 -1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "fun main() {\n}\n",
+    "sample_tests": [
+      [
+        "4 9\n2 7 11 15\n",
+        "0 1"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2 9\n1 2\n",
+        "-1 -1"
+      ]
+    ],
+    "hints": [
+      "Use `HashMap<Int, Int>()`."
+    ],
+    "solution": "fun main() { val (n, t) = readLine()!!.trim().split(Regex(\"\\\\s+\")).map { it.toInt() }; val a = readLine()!!.trim().split(Regex(\"\\\\s+\")).map { it.toInt() }; val m = HashMap<Int, Int>(); for (i in 0 until n) { val j = m[t - a[i]]; if (j != null) { println(\"$j $i\"); return }; m[a[i]] = i }; println(\"-1 -1\") }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "kotlin-house-robber",
+    "title": "House Robber DP (Kotlin)",
+    "language": "kotlin",
+    "stars": 4,
+    "topic": "Dynamic programming",
+    "tags": [
+      "kotlin",
+      "dp"
+    ],
+    "prompt": "Read space-separated non-negative integers and print the max non-adjacent sum.",
+    "input_format": "Single line of integers.",
+    "output_format": "Maximum sum.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "2 7 9 3 1",
+        "output": "12",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "fun main() {\n}\n",
+    "sample_tests": [
+      [
+        "2 7 9 3 1\n",
+        "12"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "5\n",
+        "5"
+      ]
+    ],
+    "hints": [
+      "Maintain `prev2` and `prev1` in a single loop."
+    ],
+    "solution": "fun main() { val nums = readLine()!!.trim().split(Regex(\"\\\\s+\")).map { it.toLong() }; var p2 = 0L; var p1 = 0L; for (x in nums) { val c = maxOf(p1, p2 + x); p2 = p1; p1 = c }; println(p1) }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "swift-two-sum",
+    "title": "Two Sum Indices (Swift)",
+    "language": "swift",
+    "stars": 2,
+    "topic": "Hash maps",
+    "tags": [
+      "swift",
+      "dictionary"
+    ],
+    "prompt": "Read `n target` and `n` integers; print `i j` or `-1 -1`.",
+    "input_format": "Line 1: `n target`. Line 2: `n` integers.",
+    "output_format": "`i j` or `-1 -1`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import Foundation\n",
+    "sample_tests": [
+      [
+        "4 9\n2 7 11 15\n",
+        "0 1"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "2 9\n1 2\n",
+        "-1 -1"
+      ]
+    ],
+    "hints": [
+      "Use `[Int: Int]` dictionary."
+    ],
+    "solution": "import Foundation\nlet h = (readLine() ?? \"\").split(separator: \" \").compactMap { Int($0) }; let a = (readLine() ?? \"\").split(separator: \" \").compactMap { Int($0) }; var m: [Int: Int] = [:]; var found = false\nfor (i, x) in a.enumerated() { if let j = m[h[1] - x] { print(\"\\(j) \\(i)\"); found = true; break }; m[x] = i }\nif !found { print(\"-1 -1\") }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "swift-max-profit",
+    "title": "Best Time to Buy & Sell Stock (Swift)",
+    "language": "swift",
+    "stars": 2,
+    "topic": "Greedy algorithms",
+    "tags": [
+      "swift",
+      "greedy"
+    ],
+    "prompt": "Read space-separated daily stock prices and print maximum single-transaction profit.",
+    "input_format": "Single line of integers.",
+    "output_format": "Maximum profit.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "7 1 5 3 6 4",
+        "output": "5",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import Foundation\n",
+    "sample_tests": [
+      [
+        "7 1 5 3 6 4\n",
+        "5"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "7 6 4 3 1\n",
+        "0"
+      ]
+    ],
+    "hints": [
+      "Track `minPrice` and `bestProfit` in one pass."
+    ],
+    "solution": "import Foundation\nlet p = (readLine() ?? \"\").split(separator: \" \").compactMap { Int($0) }; var mn = Int.max, best = 0; for x in p { mn = min(mn, x); best = max(best, x - mn) }; print(best)\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "dart-palindrome",
+    "title": "Palindrome Check (Dart)",
+    "language": "dart",
+    "stars": 1,
+    "topic": "Programming fundamentals",
+    "tags": [
+      "dart",
+      "strings"
+    ],
+    "prompt": "Read a line and print `true` if case-insensitive alphanumeric palindrome, else `false`.",
+    "input_format": "Single line.",
+    "output_format": "`true` or `false`.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "Level",
+        "output": "true",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import 'dart:io';\nvoid main() {}\n",
+    "sample_tests": [
+      [
+        "Level\n",
+        "true"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "dart\n",
+        "false"
+      ]
+    ],
+    "hints": [
+      "Clean with `RegExp(r'[^a-z0-9]')` after `.toLowerCase()`."
+    ],
+    "solution": "import 'dart:io';\nvoid main() { final s = (stdin.readLineSync() ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ''); print(s == s.split('').reversed.join()); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  },
+  {
+    "id": "dart-climb-stairs",
+    "title": "Climbing Stairs DP (Dart)",
+    "language": "dart",
+    "stars": 3,
+    "topic": "Dynamic programming",
+    "tags": [
+      "dart",
+      "dp"
+    ],
+    "prompt": "Read integer `n` and print the number of distinct ways to climb `n` steps taking 1 or 2 steps at a time.",
+    "input_format": "Integer `n`.",
+    "output_format": "Number of ways.",
+    "constraints": [
+      "Standard input/output; solve cleanly within 5 seconds."
+    ],
+    "examples": [
+      {
+        "input": "5",
+        "output": "8",
+        "explanation": "Sample input and expected output."
+      }
+    ],
+    "edge_cases": [
+      "Empty or minimal valid inputs."
+    ],
+    "starter": "import 'dart:io';\nvoid main() {}\n",
+    "sample_tests": [
+      [
+        "5\n",
+        "8"
+      ]
+    ],
+    "hidden_tests": [
+      [
+        "0\n",
+        "1"
+      ]
+    ],
+    "hints": [
+      "Iterate `a, b = b, a + b` `n` times starting from `1, 1`."
+    ],
+    "solution": "import 'dart:io';\nvoid main() { final n = int.parse((stdin.readLineSync() ?? '0').trim()); var a = 1, b = 1; for (var i = 0; i < n; i++) { final t = a + b; a = b; b = t; } print(a); }\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  }
+]

@@ -1,1379 +1,1251 @@
-"""Practice Lab: a local-first Python, SQL, and multi-language coding practice app."""
+"""Practice Lab — Coding Education Platform (Flask + SQLite).
 
+Supports:
+- 5-star difficulty problem library across 15 languages (with modular JSON pack loading)
+- Browser-based coding workspace with custom input, sample tests, hidden auto-grading, and drafts
+- Student profiles, streaks, activity calendar, visual charts, badges, and submission history
+- Email/password authentication + Google OAuth 2.0 ("Continue with Google")
+- Privacy-respecting GA4 integration (G-3PDSP0NMM3) with Consent Mode v2
+- Separate local-only Studio (disabled in public/hosted mode)
+"""
 from __future__ import annotations
 
-import hashlib
+import hmac
+import json
+import math
 import os
-import re
 import secrets
-import smtplib
 import sqlite3
-from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from functools import wraps
 from pathlib import Path
-from urllib.parse import urlparse
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from runner import (
-    SEED_EMPLOYEES,
-    available_runtimes,
-    execute,
-    execute_terminal_command,
-    run_python_dsa,
-    run_readonly_sql,
+import runner
+from problems_catalog import (
+    DIFFICULTY_LEVELS,
+    LANGUAGE_META,
+    LEARNING_PATHS,
+    SQL_SEED_DATA,
+    catalog_summary,
+    load_all_problems,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "practice.db"
-ASSET_VERSION = "20261225-v2"
+DB_PATH = Path(os.environ.get("PRACTICE_LAB_DB_PATH", str(BASE_DIR / "practice.db")))
+SECRET_FILE = BASE_DIR / ".secret_key"
+GA4_MEASUREMENT_ID = os.environ.get("PRACTICE_LAB_GA4_ID", "G-3PDSP0NMM3").strip()
+PUBLIC_SITE_URL = os.environ.get("PRACTICE_LAB_PUBLIC_URL", "https://pasta-dental-deer.abasthan.app").rstrip("/")
+
+
+def _is_truthy(val: str) -> bool:
+    return val.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _load_secret_key() -> str:
+    env_key = os.environ.get("PRACTICE_LAB_SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+    try:
+        if SECRET_FILE.is_file():
+            existing = SECRET_FILE.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
+        generated = secrets.token_hex(32)
+        SECRET_FILE.write_text(generated, encoding="utf-8")
+        return generated
+    except OSError:
+        return secrets.token_hex(32)
+
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("PRACTICE_LAB_SECRET") or secrets.token_hex(32)
-app.config.update(
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_NAME="practice_lab_session",
-    MAX_CONTENT_LENGTH=256 * 1024,
+app.config["SECRET_KEY"] = _load_secret_key()
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["PUBLIC_MODE"] = _is_truthy(os.environ.get("PRACTICE_LAB_PUBLIC_MODE", ""))
+app.config["LOCAL_STUDIO_ENABLED"] = (not app.config["PUBLIC_MODE"]) and (
+    os.environ.get("PRACTICE_LAB_ENABLE_LOCAL_STUDIO", "1").strip().lower() not in {"0", "false", "no"}
 )
+app.config["GA4_MEASUREMENT_ID"] = GA4_MEASUREMENT_ID
+app.config["DB_PATH"] = str(DB_PATH)
 
-DSA_PROBLEMS = [
-    {
-        "id": "two-sum",
-        "title": "Two Sum",
-        "difficulty": "Easy",
-        "topic": "Arrays and hash maps",
-        "function": "two_sum",
-        "prompt": "Return the indices of two values in nums that add up to target. Assume exactly one solution and do not reuse the same element twice.",
-        "starter": "def two_sum(nums, target):\n    # Return a pair of indices [i, j]\n    pass\n",
-        "examples": [
-            {"input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]", "explanation": "nums[0] + nums[1] = 2 + 7 = 9."},
-            {"input": "nums = [3, 2, 4], target = 6", "output": "[1, 2]", "explanation": "Avoid reusing index 0 (3 + 3); indices 1 and 2 sum to 6."},
-        ],
-        "constraints": [
-            "Return a list of two distinct indices in ascending order.",
-            "Numbers may be negative or duplicated (e.g., [3, 3] with target 6).",
-        ],
-        "tests": [
-            ("two_sum([2, 7, 11, 15], 9)", [0, 1]),
-            ("two_sum([3, 2, 4], 6)", [1, 2]),
-            ("two_sum([3, 3], 6)", [0, 1]),
-            ("two_sum([-4, 1, 7, 10], 6)", [0, 3]),
-        ],
-        "hints": [
-            "Instead of checking every pair in O(n^2), think about what value you need to pair with the current number.",
-            "Store each seen number's index in a dictionary: `seen[value] = index`. Before inserting, check if `target - value` is already in `seen`.",
-        ],
-        "hint": "Store each number's index in a dictionary. For each number, look for target minus that number.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(n)",
-            "note": "One pass through the list with constant-time dictionary lookups.",
-        },
-        "solution": (
-            "def two_sum(nums, target):\n"
-            "    seen = {}\n"
-            "    for index, value in enumerate(nums):\n"
-            "        complement = target - value\n"
-            "        if complement in seen:\n"
-            "            return [seen[complement], index]\n"
-            "        seen[value] = index\n"
-            "    return []\n"
-        ),
-    },
-    {
-        "id": "valid-palindrome",
-        "title": "Valid Palindrome",
-        "difficulty": "Easy",
-        "topic": "Strings and two pointers",
-        "function": "is_palindrome",
-        "prompt": "Return True when text reads the same forwards and backwards after ignoring spaces, punctuation, and letter case.",
-        "starter": "def is_palindrome(text):\n    # Return True or False\n    pass\n",
-        "examples": [
-            {"input": "text = 'A man, a plan, a canal: Panama'", "output": "True", "explanation": "Cleaned text is 'amanaplanacanalpanama'."},
-            {"input": "text = 'hello'", "output": "False", "explanation": "'hello' reversed is 'olleh'."},
-        ],
-        "constraints": [
-            "Keep only letters and digits (`char.isalnum()`), compared case-insensitively.",
-            "An empty string or string with only punctuation is considered a palindrome (True).",
-        ],
-        "tests": [
-            ("is_palindrome('A man, a plan, a canal: Panama')", True),
-            ("is_palindrome('hello')", False),
-            ("is_palindrome('   !!!  ')", True),
-            ("is_palindrome('0P')", False),
-        ],
-        "hints": [
-            "First decide which characters count: letters and digits only, ignoring case.",
-            "Build a cleaned lowercase string (or move left/right pointers while skipping non-alphanumeric characters) and compare mirrored characters.",
-        ],
-        "hint": "Normalize to lowercase alphanumeric characters, then compare with the reversed string or use two pointers.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(1) with two pointers, or O(n) with a cleaned copy",
-            "note": "Each character is inspected at most once.",
-        },
-        "solution": (
-            "def is_palindrome(text):\n"
-            "    left, right = 0, len(text) - 1\n"
-            "    while left < right:\n"
-            "        while left < right and not text[left].isalnum():\n"
-            "            left += 1\n"
-            "        while left < right and not text[right].isalnum():\n"
-            "            right -= 1\n"
-            "        if text[left].lower() != text[right].lower():\n"
-            "            return False\n"
-            "        left += 1\n"
-            "        right -= 1\n"
-            "    return True\n"
-        ),
-    },
-    {
-        "id": "binary-search",
-        "title": "Binary Search",
-        "difficulty": "Easy",
-        "topic": "Searching",
-        "function": "binary_search",
-        "prompt": "Given a sorted list nums (ascending) and a target, return its index or -1 if it is not present. Aim for O(log n).",
-        "starter": "def binary_search(nums, target):\n    # Return the target index or -1\n    pass\n",
-        "examples": [
-            {"input": "nums = [-3, 0, 4, 9, 12], target = 9", "output": "3", "explanation": "9 is at index 3."},
-            {"input": "nums = [1, 2, 5], target = 3", "output": "-1", "explanation": "3 is not in nums."},
-        ],
-        "constraints": [
-            "nums is sorted in ascending order and may be empty.",
-            "Avoid off-by-one loops by updating left = mid + 1 and right = mid - 1.",
-        ],
-        "tests": [
-            ("binary_search([-3, 0, 4, 9, 12], 9)", 3),
-            ("binary_search([1, 2, 5], 3)", -1),
-            ("binary_search([], 5)", -1),
-            ("binary_search([7], 7)", 0),
-        ],
-        "hints": [
-            "Track the active search interval with `left = 0` and `right = len(nums) - 1`.",
-            "While `left <= right`, check `mid = (left + right) // 2`. Move `left` or `right` past `mid` when it does not match.",
-        ],
-        "hint": "Keep left and right bounds. Check the middle element and discard half the remaining range each iteration.",
-        "complexity": {
-            "time": "O(log n)",
-            "space": "O(1)",
-            "note": "Halving the search range each step keeps work logarithmic.",
-        },
-        "solution": (
-            "def binary_search(nums, target):\n"
-            "    left, right = 0, len(nums) - 1\n"
-            "    while left <= right:\n"
-            "        mid = (left + right) // 2\n"
-            "        if nums[mid] == target:\n"
-            "            return mid\n"
-            "        if nums[mid] < target:\n"
-            "            left = mid + 1\n"
-            "        else:\n"
-            "            right = mid - 1\n"
-            "    return -1\n"
-        ),
-    },
-    {
-        "id": "reverse-string",
-        "title": "Reverse a String",
-        "difficulty": "Easy",
-        "topic": "Strings",
-        "function": "reverse_string",
-        "prompt": "Return a new string with the characters in reverse order.",
-        "starter": "def reverse_string(text):\n    # Return the reversed text\n    pass\n",
-        "examples": [
-            {"input": "text = 'hello'", "output": "'olleh'", "explanation": "Characters appear from last to first."},
-            {"input": "text = ''", "output": "''", "explanation": "Reversing an empty string returns an empty string."},
-        ],
-        "constraints": [
-            "Preserve case, spaces, and punctuation.",
-            "Handle empty and single-character strings cleanly.",
-        ],
-        "tests": [
-            ("reverse_string('hello')", "olleh"),
-            ("reverse_string('')", ""),
-            ("reverse_string('a')", "a"),
-            ("reverse_string('Practice Lab')", "baL ecitcarP"),
-        ],
-        "hints": [
-            "Python strings are immutable, so build and return a new string rather than mutating in place.",
-            "Use slicing `text[::-1]` or join characters iterated with `reversed(text)`.",
-        ],
-        "hint": "Use slicing with a step of -1, or build the result from the end to the beginning.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(n)",
-            "note": "Creating a reversed copy visits and allocates all n characters once.",
-        },
-        "solution": (
-            "def reverse_string(text):\n"
-            "    return text[::-1]\n"
-        ),
-    },
-    {
-        "id": "contains-duplicate",
-        "title": "Contains Duplicate",
-        "difficulty": "Easy",
-        "topic": "Arrays and sets",
-        "function": "contains_duplicate",
-        "prompt": "Return True if any value appears more than once in the list, and False if all values are distinct.",
-        "starter": "def contains_duplicate(numbers):\n    # Return True when a value repeats\n    pass\n",
-        "examples": [
-            {"input": "numbers = [1, 2, 3, 1]", "output": "True", "explanation": "1 appears twice."},
-            {"input": "numbers = [1, 2, 3]", "output": "False", "explanation": "Every element is unique."},
-        ],
-        "constraints": [
-            "An empty list or single-element list has no duplicates (False).",
-            "Aim for better than O(n^2) nested loops.",
-        ],
-        "tests": [
-            ("contains_duplicate([1, 2, 3, 1])", True),
-            ("contains_duplicate([1, 2, 3])", False),
-            ("contains_duplicate([])", False),
-            ("contains_duplicate([0, -1, -1])", True),
-        ],
-        "hints": [
-            "A set stores only unique items and supports O(1) average membership checks.",
-            "Either compare `len(numbers) != len(set(numbers))` or add items to a `seen` set and return `True` as soon as a repeat appears.",
-        ],
-        "hint": "Compare the list length with the number of unique values in a set.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(n)",
-            "note": "Tracking seen values in a hash set avoids pairwise comparisons.",
-        },
-        "solution": (
-            "def contains_duplicate(numbers):\n"
-            "    seen = set()\n"
-            "    for number in numbers:\n"
-            "        if number in seen:\n"
-            "            return True\n"
-            "        seen.add(number)\n"
-            "    return False\n"
-        ),
-    },
-    {
-        "id": "max-subarray",
-        "title": "Maximum Subarray",
-        "difficulty": "Medium",
-        "topic": "Arrays and dynamic programming",
-        "function": "max_subarray",
-        "prompt": "Return the largest sum from any non-empty contiguous subarray of numbers.",
-        "starter": "def max_subarray(numbers):\n    # Return the largest contiguous sum\n    pass\n",
-        "examples": [
-            {"input": "numbers = [-2, 1, -3, 4, -1, 2, 1, -5, 4]", "output": "6", "explanation": "The subarray [4, -1, 2, 1] has the largest sum: 6."},
-            {"input": "numbers = [-3, -1, -2]", "output": "-1", "explanation": "All values are negative, so the best non-empty subarray is [-1]."},
-        ],
-        "constraints": [
-            "numbers always contains at least one integer.",
-            "Do not initialize the running best to 0, or all-negative inputs will fail.",
-        ],
-        "tests": [
-            ("max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4])", 6),
-            ("max_subarray([-3, -1, -2])", -1),
-            ("max_subarray([5])", 5),
-            ("max_subarray([1, 2, 3, 4])", 10),
-        ],
-        "hints": [
-            "At each index, you have two choices: extend the previous subarray or start fresh at the current element.",
-            "Use Kadane's algorithm: initialize `current = best = numbers[0]`, then for each remaining `num`, set `current = max(num, current + num)` and `best = max(best, current)`.",
-        ],
-        "hint": "Keep the best sum ending at the current position and the best sum seen overall.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(1)",
-            "note": "Kadane's algorithm finds the optimal contiguous sum in one linear pass.",
-        },
-        "solution": (
-            "def max_subarray(numbers):\n"
-            "    current = best = numbers[0]\n"
-            "    for number in numbers[1:]:\n"
-            "        current = max(number, current + number)\n"
-            "        best = max(best, current)\n"
-            "    return best\n"
-        ),
-    },
-    {
-        "id": "first-unique-character",
-        "title": "First Unique Character",
-        "difficulty": "Easy",
-        "topic": "Strings and hash maps",
-        "function": "first_unique_character",
-        "prompt": "Return the first character in text that occurs exactly once, or an empty string '' if every character repeats.",
-        "starter": "def first_unique_character(text):\n    # Return the first non-repeating character or ''\n    pass\n",
-        "examples": [
-            {"input": "text = 'leetcode'", "output": "'l'", "explanation": "'l' appears once and comes before 't', 'c', 'o', 'd'."},
-            {"input": "text = 'aabb'", "output": "''", "explanation": "No character has a frequency of 1."},
-        ],
-        "constraints": [
-            "Comparison is case-sensitive ('A' and 'a' are different characters).",
-            "Return '' for an empty string.",
-        ],
-        "tests": [
-            ("first_unique_character('leetcode')", "l"),
-            ("first_unique_character('aabb')", ""),
-            ("first_unique_character('')", ""),
-            ("first_unique_character('swiss')", "w"),
-        ],
-        "hints": [
-            "Knowing whether a character is unique requires counting its occurrences across the entire string first.",
-            "Do two passes: first count each character in a dictionary, then loop over `text` again and return the first character with count == 1.",
-        ],
-        "hint": "Count each character, then scan the text from left to right for a count of one.",
-        "complexity": {
-            "time": "O(n)",
-            "space": "O(k) where k is the number of distinct characters",
-            "note": "Two linear passes avoid O(n^2) repeated calls to text.count().",
-        },
-        "solution": (
-            "def first_unique_character(text):\n"
-            "    counts = {}\n"
-            "    for char in text:\n"
-            "        counts[char] = counts.get(char, 0) + 1\n"
-            "    for char in text:\n"
-            "        if counts[char] == 1:\n"
-            "            return char\n"
-            "    return ''\n"
-        ),
-    },
-]
+PROBLEMS = load_all_problems()
+PROBLEMS_BY_ID = {p["id"]: p for p in PROBLEMS}
+CATALOG_SUMMARY = catalog_summary(PROBLEMS)
+TOPICS_LIST = sorted({p["topic"] for p in PROBLEMS})
 
-SQL_PROBLEMS = [
-    {
-        "id": "engineering-salaries",
-        "title": "Engineering Salaries",
-        "difficulty": "Easy",
-        "topic": "Filtering & sorting",
-        "prompt": "Return the names and salaries of employees in the Engineering department, ordered by salary from highest to lowest.",
-        "starter": "SELECT name, salary\nFROM employees\n-- Add your filter and ordering\n",
-        "expected_columns": ["name", "salary"],
-        "expected": [("Asha", 120000), ("Mina", 105000), ("Ravi", 95000)],
-        "constraints": [
-            "Return columns in order: name, salary.",
-            "Sort from highest salary to lowest (DESC).",
-            "Submit a single read-only SELECT statement.",
-        ],
-        "hints": [
-            "Use a WHERE clause to keep only rows where department matches 'Engineering'.",
-            "Add `WHERE department = 'Engineering'` followed by `ORDER BY salary DESC`.",
-        ],
-        "hint": "Filter with WHERE department = 'Engineering', then sort with ORDER BY salary DESC.",
-        "solution": "SELECT name, salary\nFROM employees\nWHERE department = 'Engineering'\nORDER BY salary DESC;",
-    },
-    {
-        "id": "department-counts",
-        "title": "Employee Count by Department",
-        "difficulty": "Easy",
-        "topic": "Aggregation & grouping",
-        "prompt": "Return each department and its employee count, ordered alphabetically by department name.",
-        "starter": "SELECT department, COUNT(*) AS employee_count\nFROM employees\n-- Group and order the results\n",
-        "expected_columns": ["department", "employee_count"],
-        "expected": [("Engineering", 3), ("Marketing", 2), ("Sales", 2)],
-        "constraints": [
-            "Return columns in order: department, employee count.",
-            "Sort alphabetically by department (ASC).",
-        ],
-        "hints": [
-            "Aggregate functions like COUNT(*) need a GROUP BY clause when paired with a non-aggregated column.",
-            "Add `GROUP BY department ORDER BY department ASC`.",
-        ],
-        "hint": "Use GROUP BY department and ORDER BY department.",
-        "solution": "SELECT department, COUNT(*) AS employee_count\nFROM employees\nGROUP BY department\nORDER BY department;",
-    },
-    {
-        "id": "highest-salaries",
-        "title": "High Earners",
-        "difficulty": "Easy",
-        "topic": "Numeric filtering & sorting",
-        "prompt": "Return employee names and salaries of people earning at least 95000, from highest to lowest salary.",
-        "starter": "SELECT name, salary\nFROM employees\n-- Add the salary filter and sort\n",
-        "expected_columns": ["name", "salary"],
-        "expected": [("Asha", 120000), ("Mina", 105000), ("Zara", 97000), ("Ravi", 95000)],
-        "constraints": [
-            "'At least 95000' is inclusive (salary >= 95000).",
-            "Return columns in order: name, salary, sorted by salary DESC.",
-        ],
-        "hints": [
-            "Use `>=` rather than `>` so employees earning exactly 95000 are included.",
-            "Add `WHERE salary >= 95000 ORDER BY salary DESC`.",
-        ],
-        "hint": "Filter with WHERE salary >= 95000, then use ORDER BY salary DESC.",
-        "solution": "SELECT name, salary\nFROM employees\nWHERE salary >= 95000\nORDER BY salary DESC;",
-    },
-    {
-        "id": "sales-team",
-        "title": "Sales Team",
-        "difficulty": "Easy",
-        "topic": "Filtering & alphabetical sort",
-        "prompt": "Return the names of employees in Sales, ordered alphabetically.",
-        "starter": "SELECT name\nFROM employees\n-- Filter to Sales and sort by name\n",
-        "expected_columns": ["name"],
-        "expected": [("Leo",), ("Zara",)],
-        "constraints": [
-            "Return only the name column.",
-            "Sort alphabetically by name (ASC).",
-        ],
-        "hints": [
-            "Filter rows to the 'Sales' department first.",
-            "Add `WHERE department = 'Sales' ORDER BY name ASC`.",
-        ],
-        "hint": "Use WHERE department = 'Sales' and ORDER BY name.",
-        "solution": "SELECT name\nFROM employees\nWHERE department = 'Sales'\nORDER BY name;",
-    },
-    {
-        "id": "department-payroll",
-        "title": "Department Payroll",
-        "difficulty": "Medium",
-        "topic": "Aggregation & SUM",
-        "prompt": "Return each department and its total salary cost, ordered alphabetically by department name.",
-        "starter": "SELECT department, SUM(salary) AS payroll\nFROM employees\n-- Group and order the results\n",
-        "expected_columns": ["department", "payroll"],
-        "expected": [("Engineering", 320000), ("Marketing", 179000), ("Sales", 179000)],
-        "constraints": [
-            "Return columns in order: department, total salary.",
-            "Group rows by department and order alphabetically by department.",
-        ],
-        "hints": [
-            "SUM(salary) totals salaries within each group defined by GROUP BY.",
-            "Add `GROUP BY department ORDER BY department`.",
-        ],
-        "hint": "Group by department and calculate SUM(salary).",
-        "solution": "SELECT department, SUM(salary) AS payroll\nFROM employees\nGROUP BY department\nORDER BY department;",
-    },
-]
-
-LANGUAGE_TRACKS = [
-    {"slug": "python", "name": "Python", "group": "Popular", "tone": "python"},
-    {"slug": "javascript", "name": "JavaScript", "group": "Popular", "tone": "js"},
-    {"slug": "java", "name": "Java", "group": "Popular", "tone": "java"},
-    {"slug": "cpp", "name": "C++", "group": "Popular", "tone": "cpp"},
-    {"slug": "c", "name": "C", "group": "Popular", "tone": "c"},
-    {"slug": "csharp", "name": "C#", "group": "Popular", "tone": "csharp"},
-    {"slug": "typescript", "name": "TypeScript", "group": "Popular", "tone": "ts"},
-    {"slug": "go", "name": "Go", "group": "Popular", "tone": "go"},
-    {"slug": "rust", "name": "Rust", "group": "Popular", "tone": "rust"},
-    {"slug": "php", "name": "PHP", "group": "Web", "tone": "php"},
-    {"slug": "ruby", "name": "Ruby", "group": "Web", "tone": "ruby"},
-    {"slug": "swift", "name": "Swift", "group": "Mobile", "tone": "swift"},
-    {"slug": "kotlin", "name": "Kotlin", "group": "Mobile", "tone": "kotlin"},
-    {"slug": "dart", "name": "Dart", "group": "Mobile", "tone": "dart"},
-    {"slug": "r", "name": "R", "group": "Data", "tone": "r"},
-    {"slug": "matlab", "name": "MATLAB", "group": "Data", "tone": "matlab"},
-    {"slug": "scala", "name": "Scala", "group": "Data", "tone": "scala"},
-    {"slug": "perl", "name": "Perl", "group": "Other", "tone": "perl"},
-    {"slug": "lua", "name": "Lua", "group": "Other", "tone": "lua"},
-]
-
-LANGUAGE_CHALLENGES = {
-    "python": {"title": "Array Total", "prompt": "Write a function that returns the sum of the numbers in a list. Return 0 for an empty list.", "starter": "def array_total(numbers):\n    # return the total\n    pass\n", "hint": "Keep a running total, or use Python's built-in sum function."},
-    "javascript": {"title": "Array Total", "prompt": "Write a function that receives an array of numbers and returns their total. Handle an empty array.", "starter": "function arrayTotal(numbers) {\n  // return the sum\n}\n", "hint": "Start with an accumulator of 0 and visit each number once."},
-    "java": {"title": "Array Total", "prompt": "Write a method that receives an int array and returns the sum of its values.", "starter": "class Solution {\n    static int arrayTotal(int[] numbers) {\n        // return the sum\n        return 0;\n    }\n}\n", "hint": "Create an int accumulator, loop through the array, and add each value."},
-    "cpp": {"title": "Array Total", "prompt": "Write a function that receives a vector of integers and returns their sum.", "starter": "#include <vector>\nint arrayTotal(const std::vector<int>& numbers) {\n    // return the sum\n    return 0;\n}\n", "hint": "Use an integer accumulator and a range-based for loop."},
-    "c": {"title": "Array Total", "prompt": "Write a function that receives an integer array and its length, then returns the sum.", "starter": "int array_total(const int numbers[], int length) {\n    // return the sum\n    return 0;\n}\n", "hint": "Initialize a sum to zero and use a loop from index 0 to length - 1."},
-    "csharp": {"title": "Array Total", "prompt": "Write a method that receives an array of integers and returns their sum.", "starter": "static int ArrayTotal(int[] numbers)\n{\n    // return the sum\n    return 0;\n}\n", "hint": "Use a foreach loop and an integer accumulator."},
-    "typescript": {"title": "Array Total", "prompt": "Write a typed function that receives numbers and returns their total.", "starter": "function arrayTotal(numbers: number[]): number {\n  // return the sum\n  return 0;\n}\n", "hint": "Type the input as number[] and use reduce or a loop."},
-    "go": {"title": "Array Total", "prompt": "Write a function that receives a slice of integers and returns their sum.", "starter": "func arrayTotal(numbers []int) int {\n    // return the sum\n    return 0\n}\n", "hint": "Use a for range loop and keep an int accumulator."},
-    "rust": {"title": "Array Total", "prompt": "Write a function that receives a slice of i32 values and returns their sum.", "starter": "fn array_total(numbers: &[i32]) -> i32 {\n    // return the sum\n    0\n}\n", "hint": "Iterate over the slice and add each copied value to an i32 accumulator."},
-    "php": {"title": "Array Total", "prompt": "Write a function that receives an array of numbers and returns their sum.", "starter": "<?php\nfunction arrayTotal(array $numbers): int {\n    // return the sum\n    return 0;\n}\n", "hint": "Initialize a sum and loop through the array with foreach."},
-    "ruby": {"title": "Array Total", "prompt": "Write a method that receives an array of numbers and returns their sum.", "starter": "def array_total(numbers)\n  # return the sum\nend\n", "hint": "Ruby arrays provide a sum method; you can also use each with an accumulator."},
-    "swift": {"title": "Array Total", "prompt": "Write a function that receives an array of Int and returns their sum.", "starter": "func arrayTotal(_ numbers: [Int]) -> Int {\n    // return the sum\n    return 0;\n}\n", "hint": "Use reduce(into: 0) or loop over each Int."},
-    "kotlin": {"title": "Array Total", "prompt": "Write a function that receives a list of Int and returns their sum.", "starter": "fun arrayTotal(numbers: List<Int>): Int {\n    // return the sum\n    return 0\n}\n", "hint": "Kotlin collections provide sum(), or you can use a loop."},
-    "dart": {"title": "Array Total", "prompt": "Write a function that receives a list of integers and returns their sum.", "starter": "int arrayTotal(List<int> numbers) {\n  // return the sum\n  return 0;\n}\n", "hint": "Loop over the list and add each value to an int accumulator."},
-    "r": {"title": "Vector Total", "prompt": "Write an R function that receives a numeric vector and returns its sum.", "starter": "array_total <- function(numbers) {\n  # return the sum\n}\n", "hint": "R has a built-in sum() function that handles numeric vectors."},
-    "matlab": {"title": "Vector Total", "prompt": "Write a MATLAB function that receives a vector and returns its sum.", "starter": "function total = arrayTotal(numbers)\n    % return the sum\nend\n", "hint": "Use MATLAB's sum function for a vector."},
-    "scala": {"title": "Array Total", "prompt": "Write a Scala method that receives a sequence of Int and returns their sum.", "starter": "def arrayTotal(numbers: Seq[Int]): Int = {\n  // return the sum\n  0\n}\n", "hint": "Seq has a sum method; foldLeft is another useful option."},
-    "perl": {"title": "Array Total", "prompt": "Write a Perl subroutine that receives a list of numbers and returns their sum.", "starter": "sub array_total {\n    my @numbers = @_;\n    # return the sum\n}\n", "hint": "Loop through @numbers and accumulate into a scalar variable."},
-    "lua": {"title": "Array Total", "prompt": "Write a Lua function that receives a table of numbers and returns their sum.", "starter": "function array_total(numbers)\n    -- return the sum\nend\n", "hint": "Use ipairs(numbers) to visit each array value."},
+LEGACY_ID_MAP = {
+    "two-sum": "py-two-sum",
+    "valid-parentheses": "py-valid-parentheses",
+    "reverse-string": "py-reverse-string",
+    "binary-search": "py-binary-search",
+    "sales-team": "sql-sales-team",
+    "high-earners": "sql-high-earners",
+    "dept-headcount": "sql-dept-headcount",
 }
 
-LANGUAGE_ANSWER_SETS = {
-    "python": [
-        ("Array Total", "Return the sum of a list; return 0 when it is empty.", "def array_total(numbers):\n    return sum(numbers)", "sum() handles an empty list by returning 0."),
-        ("Reverse Text", "Return a string with its characters in reverse order.", "def reverse_text(text):\n    return text[::-1]", "Slicing with a step of -1 creates a reversed string."),
-        ("Count Evens", "Return how many numbers in a list are even.", "def count_evens(numbers):\n    return sum(number % 2 == 0 for number in numbers)", "A boolean is also an integer in Python: True counts as 1."),
-    ],
-    "javascript": [
-        ("Array Total", "Return the sum of an array; return 0 when it is empty.", "function arrayTotal(numbers) {\n  return numbers.reduce((total, number) => total + number, 0);\n}", "Give reduce an initial value of 0 so empty arrays work."),
-        ("Reverse Text", "Return a string with its characters in reverse order.", "function reverseText(text) {\n  return [...text].reverse().join('');\n}", "Spread into characters before reversing to handle Unicode code points better."),
-        ("Count Evens", "Return how many numbers in an array are even.", "function countEvens(numbers) {\n  return numbers.filter(number => number % 2 === 0).length;\n}", "filter keeps values matching a condition; length gives the count."),
-    ],
-    "typescript": [
-        ("Array Total", "Return the sum of a number array; return 0 when empty.", "function arrayTotal(numbers: number[]): number {\n  return numbers.reduce((total, number) => total + number, 0);\n}", "Annotate both the array and return value to make the contract clear."),
-        ("Reverse Text", "Return a string with its characters in reverse order.", "function reverseText(text: string): string {\n  return [...text].reverse().join('');\n}", "The spread operator turns the string into an iterable character array."),
-        ("Count Evens", "Count the even values in a number array.", "function countEvens(numbers: number[]): number {\n  return numbers.filter(number => number % 2 === 0).length;\n}", "filter returns a new array containing only values that pass the test."),
-    ],
-    "java": [
-        ("Array Total", "Return the sum of an int array; an empty array sums to 0.", "static int arrayTotal(int[] numbers) {\n    int total = 0;\n    for (int number : numbers) total += number;\n    return total;\n}", "Use an accumulator and an enhanced for loop."),
-        ("Reverse Text", "Return the input string with its characters reversed.", "static String reverseText(String text) {\n    return new StringBuilder(text).reverse().toString();\n}", "StringBuilder is mutable and provides a reverse operation."),
-        ("Count Evens", "Count even values in an int array.", "static int countEvens(int[] numbers) {\n    int count = 0;\n    for (int number : numbers) if (number % 2 == 0) count++;\n    return count;\n}", "The remainder operator identifies even numbers when it equals zero."),
-    ],
-    "cpp": [
-        ("Array Total", "Return the sum of an integer vector.", "int arrayTotal(const std::vector<int>& numbers) {\n    int total = 0;\n    for (int number : numbers) total += number;\n    return total;\n}", "Pass a vector by const reference to avoid copying it."),
-        ("Reverse Text", "Return a copy of a string in reverse order.", "std::string reverseText(std::string text) {\n    std::reverse(text.begin(), text.end());\n    return text;\n}", "Include <algorithm>; reverse works on iterator ranges."),
-        ("Count Evens", "Count even integers in a vector.", "int countEvens(const std::vector<int>& numbers) {\n    int count = 0;\n    for (int number : numbers) if (number % 2 == 0) ++count;\n    return count;\n}", "A range-based for loop visits each vector element once."),
-    ],
-    "c": [
-        ("Array Total", "Sum an integer array of the supplied length.", "int array_total(const int numbers[], int length) {\n    int total = 0;\n    for (int i = 0; i < length; ++i) total += numbers[i];\n    return total;\n}", "Treat length zero as a valid empty array."),
-        ("Reverse Text", "Reverse a null-terminated character array in place.", "#include <string.h>\nvoid reverse_text(char text[]) {\n    int left = 0, right = (int)strlen(text) - 1;\n    while (left < right) {\n        char temp = text[left]; text[left++] = text[right]; text[right--] = temp;\n    }\n}", "Swap the outside characters and move both indices toward the center."),
-        ("Count Evens", "Count even integers in an array of the supplied length.", "int count_evens(const int numbers[], int length) {\n    int count = 0;\n    for (int i = 0; i < length; ++i) if (numbers[i] % 2 == 0) ++count;\n    return count;\n}", "Check the remainder for each value; zero-length input returns zero."),
-    ],
-    "csharp": [
-        ("Array Total", "Sum an array of integers.", "static int ArrayTotal(int[] numbers) {\n    int total = 0;\n    foreach (int number in numbers) total += number;\n    return total;\n}", "Enumerable.Sum is another option when System.Linq is available."),
-        ("Reverse Text", "Return the input string in reverse order.", "static string ReverseText(string text) {\n    char[] chars = text.ToCharArray();\n    Array.Reverse(chars);\n    return new string(chars);\n}", "Strings are immutable, so reverse a character array and build a new string."),
-        ("Count Evens", "Count the even integers in an array.", "static int CountEvens(int[] numbers) {\n    int count = 0;\n    foreach (int number in numbers) if (number % 2 == 0) count++;\n    return count;\n}", "A foreach loop works with arrays and other enumerable collections."),
-    ],
-    "go": [
-        ("Array Total", "Sum a slice of integers.", "func arrayTotal(numbers []int) int {\n    total := 0\n    for _, number := range numbers { total += number }\n    return total\n}", "The zero value of int makes an empty slice sum to zero."),
-        ("Reverse Text", "Return the input text with its runes reversed.", "func reverseText(text string) string {\n    runes := []rune(text)\n    for left, right := 0, len(runes)-1; left < right; left, right = left+1, right-1 {\n        runes[left], runes[right] = runes[right], runes[left]\n    }\n    return string(runes)\n}", "Convert to runes so multibyte UTF-8 characters are handled as characters."),
-        ("Count Evens", "Count even integers in a slice.", "func countEvens(numbers []int) int {\n    count := 0\n    for _, number := range numbers { if number%2 == 0 { count++ } }\n    return count\n}", "Range gives both the index and value; use _ when the index is not needed."),
-    ],
-    "rust": [
-        ("Array Total", "Sum a slice of 32-bit integers.", "fn array_total(numbers: &[i32]) -> i32 {\n    numbers.iter().sum()\n}", "Iterator sum uses the integer zero as its starting value."),
-        ("Reverse Text", "Return the input string with its characters reversed.", "fn reverse_text(text: &str) -> String {\n    text.chars().rev().collect()\n}", "Iterate over chars, not bytes, to preserve Unicode characters."),
-        ("Count Evens", "Count even values in an integer slice.", "fn count_evens(numbers: &[i32]) -> usize {\n    numbers.iter().filter(|number| *number % 2 == 0).count()\n}", "filter borrows each item, so dereference it for the modulo check."),
-    ],
-    "php": [
-        ("Array Total", "Return the sum of an array of integers.", "function arrayTotal(array $numbers): int {\n    return array_sum($numbers);\n}", "array_sum returns zero for an empty array."),
-        ("Reverse Text", "Return a string with its characters reversed.", "function reverseText(string $text): string {\n    return strrev($text);\n}", "strrev is convenient for basic ASCII text; Unicode needs multibyte handling."),
-        ("Count Evens", "Count the even integers in an array.", "function countEvens(array $numbers): int {\n    return count(array_filter($numbers, fn($n) => $n % 2 === 0));\n}", "array_filter keeps values that satisfy the callback."),
-    ],
-    "ruby": [
-        ("Array Total", "Return the sum of an array of integers.", "def array_total(numbers)\n  numbers.sum\nend", "Array#sum returns zero for an empty array."),
-        ("Reverse Text", "Return the input string reversed.", "def reverse_text(text)\n  text.reverse\nend", "Strings provide reverse without changing the original."),
-        ("Count Evens", "Count the even integers in an array.", "def count_evens(numbers)\n  numbers.count(&:even?)\nend", "count accepts a predicate; even? reads clearly for this task."),
-    ],
-    "swift": [
-        ("Array Total", "Return the sum of an Int array.", "func arrayTotal(_ numbers: [Int]) -> Int {\n    numbers.reduce(0, +)\n}", "reduce combines values from an initial total of zero."),
-        ("Reverse Text", "Return the input string reversed.", "func reverseText(_ text: String) -> String {\n    String(text.reversed())\n}", "String(text.reversed()) creates a new String from the reversed view."),
-        ("Count Evens", "Count even integers in an array.", "func countEvens(_ numbers: [Int]) -> Int {\n    numbers.filter { $0.isMultiple(of: 2) }.count\n}", "isMultiple(of:) expresses divisibility directly."),
-    ],
-    "kotlin": [
-        ("Array Total", "Return the sum of a list of integers.", "fun arrayTotal(numbers: List<Int>): Int = numbers.sum()", "sum() returns zero for an empty list."),
-        ("Reverse Text", "Return the input string reversed.", "fun reverseText(text: String): String = text.reversed()", "Kotlin's reversed() returns a new string."),
-        ("Count Evens", "Count even integers in a list.", "fun countEvens(numbers: List<Int>): Int = numbers.count { it % 2 == 0 }", "count accepts a predicate and visits the list once."),
-    ],
-    "dart": [
-        ("Array Total", "Return the sum of a list of integers.", "int arrayTotal(List<int> numbers) => numbers.fold(0, (total, n) => total + n);", "fold combines values using a starting value."),
-        ("Reverse Text", "Return the input string reversed.", "String reverseText(String text) => String.fromCharCodes(text.runes.toList().reversed);", "Work with runes for Unicode, then rebuild the string."),
-        ("Count Evens", "Count even integers in a list.", "int countEvens(List<int> numbers) => numbers.where((n) => n.isEven).length;", "where filters the iterable; length reports the number of matches."),
-    ],
-    "r": [
-        ("Array Total", "Return the sum of a numeric vector.", "array_total <- function(numbers) {\n  sum(numbers)\n}", "sum(numeric(0)) returns zero."),
-        ("Reverse Text", "Return a string with its characters reversed.", "reverse_text <- function(text) {\n  paste(rev(strsplit(text, '')[[1]]), collapse = '')\n}", "Split into characters, reverse the vector, then collapse it."),
-        ("Count Evens", "Count even values in a numeric vector.", "count_evens <- function(numbers) {\n  sum(numbers %% 2 == 0)\n}", "The comparison produces logical values which sum as 1 and 0."),
-    ],
-    "matlab": [
-        ("Array Total", "Return the sum of a numeric vector.", "function total = arrayTotal(numbers)\n    total = sum(numbers);\nend", "sum returns zero for an empty numeric vector."),
-        ("Reverse Text", "Return the characters of a string in reverse order.", "function result = reverseText(text)\n    result = fliplr(text);\nend", "fliplr flips a row vector from left to right."),
-        ("Count Evens", "Count even values in a numeric vector.", "function count = countEvens(numbers)\n    count = sum(mod(numbers, 2) == 0);\nend", "mod computes remainders elementwise for a vector."),
-    ],
-    "scala": [
-        ("Array Total", "Return the sum of a sequence of integers.", "def arrayTotal(numbers: Seq[Int]): Int = numbers.sum", "Seq.sum handles the empty sequence."),
-        ("Reverse Text", "Return the input string reversed.", "def reverseText(text: String): String = text.reverse", "String reverse returns a new value."),
-        ("Count Evens", "Count even values in a sequence.", "def countEvens(numbers: Seq[Int]): Int = numbers.count(_ % 2 == 0)", "count takes a predicate and does not need an intermediate collection."),
-    ],
-    "perl": [
-        ("Array Total", "Return the sum of a list of integers.", "sub array_total {\n    my $total = 0;\n    $total += $_ for @_;\n    return $total;\n}", "Initialize to zero so an empty argument list works."),
-        ("Reverse Text", "Return a string with its characters reversed.", "sub reverse_text {\n    return scalar reverse($_[0]);\n}", "scalar forces reverse to operate on a string, not a list."),
-        ("Count Evens", "Count even integers in a list.", "sub count_evens {\n    my $count = 0;\n    $count++ for grep { $_ % 2 == 0 } @_;\n    return $count;\n}", "grep selects matching values; the loop counts them."),
-    ],
-    "lua": [
-        ("Array Total", "Return the sum of values in a Lua table.", "function array_total(numbers)\n    local total = 0\n    for _, number in ipairs(numbers) do total = total + number end\n    return total\nend", "ipairs iterates the sequence portion of a table."),
-        ("Reverse Text", "Return the input string reversed.", "function reverse_text(text)\n    return string.reverse(text)\nend", "string.reverse is the built-in byte-level reverse."),
-        ("Count Evens", "Count even values in an array-style table.", "function count_evens(numbers)\n    local count = 0\n    for _, number in ipairs(numbers) do\n        if number % 2 == 0 then count = count + 1 end\n    end\n    return count\nend", "Check the remainder and increment only when it is zero."),
-    ],
-}
 
-ALL_EXERCISES = [
-    *[("dsa", p) for p in DSA_PROBLEMS],
-    *[("sql", p) for p in SQL_PROBLEMS],
-]
-EXERCISE_IDS = {p["id"] for _, p in ALL_EXERCISES}
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def get_csrf_token() -> str:
-    token = session.get("csrf_token")
-    if not token:
-        token = secrets.token_urlsafe(32)
-        session["csrf_token"] = token
-    return token
+def get_db() -> sqlite3.Connection:
+    if "db" not in g:
+        db_file = Path(app.config.get("DB_PATH", str(DB_PATH)))
+        db_file.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(db_file))
+        conn.row_factory = sqlite3.Row
+        g.db = conn
+    return g.db
 
 
-def _is_safe_next_url(target: str | None) -> bool:
-    if not target or not isinstance(target, str):
-        return False
-    if not target.startswith("/") or target.startswith("//") or "\\" in target:
-        return False
-    parsed = urlparse(target)
-    return not parsed.scheme and not parsed.netloc
-
-
-def _is_api_request() -> bool:
-    return request.path.startswith("/api/")
-
-
-def _is_loopback() -> bool:
-    return request.remote_addr in {"127.0.0.1", "::1"}
-
-
-def _build_reset_url(token: str) -> str:
-    base = (os.environ.get("PRACTICE_LAB_BASE_URL") or "").strip().rstrip("/")
-    if not base:
-        port = int(os.environ.get("PRACTICE_LAB_PORT", "5001"))
-        base = f"http://127.0.0.1:{port}"
-    return f"{base}{url_for('reset_password', token=token)}"
-
-
-@app.before_request
-def enforce_auth_and_csrf():
-    public_endpoints = {"login", "register", "forgot_password", "reset_password", "static"}
-    get_csrf_token()
-
-    if request.endpoint not in public_endpoints and session.get("user_id") is None:
-        if _is_api_request():
-            return jsonify({
-                "ok": False,
-                "phase": "auth",
-                "output": "Your session expired. Log in again to use the local runner.",
-            }), 401
-        return redirect(url_for("login", next=request.path))
-
-    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-        expected = session.get("csrf_token", "")
-        provided = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token")
-        if not provided and request.is_json:
-            body = request.get_json(silent=True) or {}
-            if isinstance(body, dict):
-                provided = body.get("csrf_token")
-        if not expected or not isinstance(provided, str) or not secrets.compare_digest(expected, provided):
-            if _is_api_request():
-                return jsonify({
-                    "ok": False,
-                    "phase": "validation",
-                    "output": "Invalid or missing security token. Reload the page and try again.",
-                }), 403
-            abort(400, description="Your form session expired or the security token was invalid. Go back, refresh the page, and try again.")
-    return None
-
-
-@app.after_request
-def add_security_headers(response):
-    response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "same-origin")
-    return response
-
-
-@app.context_processor
-def inject_template_globals():
-    return {
-        "current_username": session.get("username", "Student"),
-        "csrf_token": get_csrf_token(),
-        "asset_version": ASSET_VERSION,
-    }
-
-
-@contextmanager
-def connect_db():
-    db = sqlite3.connect(DB_PATH)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    try:
-        yield db
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    finally:
+@app.teardown_appcontext
+def close_db(_exc=None):
+    db = g.pop("db", None)
+    if db is not None:
         db.close()
 
 
-def init_db():
-    with connect_db() as db:
-        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if "progress" in tables and "user_id" not in {row[1] for row in db.execute("PRAGMA table_info(progress)")} and "progress_legacy" not in tables:
-            db.execute("ALTER TABLE progress RENAME TO progress_legacy")
-        if "learner_stats" in tables and "user_id" not in {row[1] for row in db.execute("PRAGMA table_info(learner_stats)")} and "learner_stats_legacy" not in tables:
-            db.execute("ALTER TABLE learner_stats RENAME TO learner_stats_legacy")
+def _column_exists(db: sqlite3.Connection, table: str, column: str) -> bool:
+    rows = db.execute(f"PRAGMA table_info({table})").fetchall()
+    return any(r["name"] == column for r in rows)
+
+
+def init_db() -> None:
+    """Create or migrate SQLite tables while preserving all existing student records."""
+    db_file = Path(app.config.get("DB_PATH", str(DB_PATH)))
+    db_file.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(str(db_file))
+    db.row_factory = sqlite3.Row
+    try:
         db.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL COLLATE NOCASE UNIQUE,
-                email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                email TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
-                reset_token_hash TEXT,
-                reset_expires_at TEXT,
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-            CREATE TABLE IF NOT EXISTS employees (
-                id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                department TEXT NOT NULL,
-                salary INTEGER NOT NULL
+                display_name TEXT DEFAULT '',
+                google_sub TEXT DEFAULT '',
+                avatar_url TEXT DEFAULT '',
+                bio TEXT DEFAULT '',
+                created_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS progress (
-                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL,
                 exercise_id TEXT NOT NULL,
-                exercise_type TEXT NOT NULL,
-                attempts INTEGER NOT NULL DEFAULT 0,
                 solved INTEGER NOT NULL DEFAULT 0,
-                last_code TEXT,
-                last_attempted_at TEXT,
                 bookmarked INTEGER NOT NULL DEFAULT 0,
+                saved_code TEXT DEFAULT '',
+                solved_at TEXT DEFAULT '',
+                updated_at TEXT NOT NULL,
                 PRIMARY KEY (user_id, exercise_id)
             );
             CREATE TABLE IF NOT EXISTS learner_stats (
-                user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                user_id INTEGER PRIMARY KEY,
                 credits INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                problem_id TEXT NOT NULL,
+                language TEXT NOT NULL,
+                stars INTEGER NOT NULL DEFAULT 1,
+                status TEXT NOT NULL,
+                passed_count INTEGER NOT NULL DEFAULT 0,
+                total_count INTEGER NOT NULL DEFAULT 0,
+                runtime_ms INTEGER NOT NULL DEFAULT 0,
+                memory_kb INTEGER NOT NULL DEFAULT 0,
+                code TEXT NOT NULL,
+                output TEXT DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS drafts (
+                user_id INTEGER NOT NULL,
+                problem_id TEXT NOT NULL,
+                language TEXT NOT NULL,
+                code TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (user_id, problem_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_submissions_user_date ON submissions(user_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_submissions_user_problem ON submissions(user_id, problem_id);
             """
         )
-        progress_cols = {row[1] for row in db.execute("PRAGMA table_info(progress)")}
-        if "last_code" not in progress_cols:
-            db.execute("ALTER TABLE progress ADD COLUMN last_code TEXT")
-        if "last_attempted_at" not in progress_cols:
-            db.execute("ALTER TABLE progress ADD COLUMN last_attempted_at TEXT")
-        if "bookmarked" not in progress_cols:
-            db.execute("ALTER TABLE progress ADD COLUMN bookmarked INTEGER NOT NULL DEFAULT 0")
-
-        count = db.execute("SELECT COUNT(*) FROM employees").fetchone()[0]
-        if count == 0:
-            db.executemany(
-                "INSERT INTO employees (id, name, department, salary) VALUES (?, ?, ?, ?)",
-                SEED_EMPLOYEES,
-            )
-
-
-def update_progress(user_id: int, exercise_id: str, exercise_type: str, solved: bool, last_code: str | None = None) -> bool:
-    now = datetime.now(timezone.utc).isoformat()
-    with connect_db() as db:
-        existing = db.execute(
-            "SELECT solved FROM progress WHERE user_id = ? AND exercise_id = ?",
-            (user_id, exercise_id),
-        ).fetchone()
-        was_solved = bool(existing["solved"]) if existing else False
-        db.execute(
-            """INSERT INTO progress (user_id, exercise_id, exercise_type, attempts, solved, last_code, last_attempted_at)
-               VALUES (?, ?, ?, 1, ?, ?, ?)
-               ON CONFLICT(user_id, exercise_id) DO UPDATE SET
-               attempts = attempts + 1,
-               solved = MAX(solved, excluded.solved),
-               last_code = COALESCE(excluded.last_code, progress.last_code),
-               last_attempted_at = excluded.last_attempted_at""",
-            (user_id, exercise_id, exercise_type, int(bool(solved)), last_code, now),
-        )
-    return bool(solved) and not was_solved
+        # Additive migrations for existing practice.db databases
+        for col, ddl in [
+            ("display_name", "ALTER TABLE users ADD COLUMN display_name TEXT DEFAULT ''"),
+            ("google_sub", "ALTER TABLE users ADD COLUMN google_sub TEXT DEFAULT ''"),
+            ("avatar_url", "ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT ''"),
+            ("bio", "ALTER TABLE users ADD COLUMN bio TEXT DEFAULT ''"),
+        ]:
+            if not _column_exists(db, "users", col):
+                db.execute(ddl)
+        if not _column_exists(db, "progress", "solved_at"):
+            db.execute("ALTER TABLE progress ADD COLUMN solved_at TEXT DEFAULT ''")
+        db.commit()
+    finally:
+        db.close()
 
 
-def get_exercise_progress(user_id: int, exercise_id: str) -> dict | None:
-    with connect_db() as db:
-        row = db.execute(
-            "SELECT * FROM progress WHERE user_id = ? AND exercise_id = ?",
-            (user_id, exercise_id),
-        ).fetchone()
-    return dict(row) if row else None
+init_db()
 
 
-def clear_saved_code(user_id: int, exercise_id: str) -> None:
-    with connect_db() as db:
-        db.execute(
-            "UPDATE progress SET last_code = NULL WHERE user_id = ? AND exercise_id = ?",
-            (user_id, exercise_id),
-        )
+def get_csrf_token() -> str:
+    token = session.get("_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
 
 
-def toggle_bookmark(user_id: int, exercise_id: str, exercise_type: str) -> bool:
-    with connect_db() as db:
-        existing = db.execute(
-            "SELECT bookmarked FROM progress WHERE user_id = ? AND exercise_id = ?",
-            (user_id, exercise_id),
-        ).fetchone()
-        if existing:
-            new_val = 0 if existing["bookmarked"] else 1
-            db.execute(
-                "UPDATE progress SET bookmarked = ? WHERE user_id = ? AND exercise_id = ?",
-                (new_val, user_id, exercise_id),
-            )
-            return bool(new_val)
-        db.execute(
-            """INSERT INTO progress (user_id, exercise_id, exercise_type, attempts, solved, bookmarked)
-               VALUES (?, ?, ?, 0, 0, 1)""",
-            (user_id, exercise_id, exercise_type),
-        )
-        return True
+def verify_csrf() -> bool:
+    expected = session.get("_csrf_token", "")
+    supplied = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token") or ""
+    if not expected or not supplied:
+        return False
+    return hmac.compare_digest(expected, supplied)
 
 
-def award_credits(user_id: int, points: int) -> None:
-    if points <= 0:
-        return
-    with connect_db() as db:
-        db.execute(
-            "INSERT INTO learner_stats (user_id, credits) VALUES (?, ?) "
-            "ON CONFLICT(user_id) DO UPDATE SET credits = credits + excluded.credits",
-            (user_id, points),
-        )
+def current_user() -> dict | None:
+    if hasattr(g, "_current_user"):
+        return g._current_user
+    uid = session.get("user_id")
+    if not uid:
+        g._current_user = None
+        return None
+    row = get_db().execute(
+        "SELECT id, email, display_name, google_sub, avatar_url, bio, created_at FROM users WHERE id = ?",
+        (uid,),
+    ).fetchone()
+    if row is None:
+        session.pop("user_id", None)
+        g._current_user = None
+        return None
+    user = dict(row)
+    if not user["display_name"]:
+        user["display_name"] = user["email"].split("@")[0].replace(".", " ").title()
+    g._current_user = user
+    return user
 
 
-def run_python_submission(source: str, problem: dict) -> dict:
-    function_name = problem["function"]
-    return run_python_dsa(source, function_name, problem["tests"])
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if current_user() is None:
+            flash("Sign in to view your profile, submissions, and saved progress.", "info")
+            return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapped
 
 
-def run_sql_submission(query: str, problem: dict) -> dict:
-    res = run_readonly_sql(query)
-    if not res["ok"]:
-        return {
-            "ok": False,
-            "phase": res["phase"],
-            "message": res["output"],
-            "columns": [],
-            "rows": [],
-            "expected_rows": problem["expected"],
-            "expected_columns": problem.get("expected_columns", []),
-        }
-    actual = res["rows"]
-    expected = problem["expected"]
-    if actual != expected:
-        if len(actual) != len(expected):
-            detail = f"Returned {len(actual)} row(s), expected {len(expected)} row(s). Check your WHERE filter or GROUP BY."
-        elif actual and expected and len(actual[0]) != len(expected[0]):
-            detail = f"Returned {len(actual[0])} column(s), expected {len(expected[0])} column(s). Check your SELECT list."
-        elif sorted(actual) == sorted(expected):
-            detail = "The rows match, but the ordering is different. Check your ORDER BY clause."
+def _is_loopback_request() -> bool:
+    addr = (request.remote_addr or "").strip()
+    return addr in {"127.0.0.1", "::1", "localhost"} or addr.startswith("::ffff:127.")
+
+
+def google_oauth_configured() -> bool:
+    return bool(os.environ.get("GOOGLE_CLIENT_ID", "").strip() and os.environ.get("GOOGLE_CLIENT_SECRET", "").strip())
+
+
+def _get_user_progress_map(user_id: int | None) -> dict[str, dict]:
+    if not user_id:
+        return {}
+    rows = get_db().execute(
+        "SELECT exercise_id, solved, bookmarked, saved_code, solved_at, updated_at FROM progress WHERE user_id = ?",
+        (user_id,),
+    ).fetchall()
+    return {r["exercise_id"]: dict(r) for r in rows}
+
+
+def _compute_streaks(activity_dates: set[date]) -> tuple[int, int]:
+    """Compute (current_streak_days, longest_streak_days) from UTC activity dates."""
+    if not activity_dates:
+        return 0, 0
+    ordered = sorted(activity_dates)
+    longest = 1
+    run = 1
+    for i in range(1, len(ordered)):
+        if (ordered[i] - ordered[i - 1]).days == 1:
+            run += 1
+            longest = max(longest, run)
         else:
-            detail = "The values did not match the expected result. Compare the returned rows below with the prompt."
-        return {
-            "ok": False,
-            "phase": "test_failure",
-            "message": detail,
-            "columns": res["columns"],
-            "rows": actual,
-            "expected_rows": expected,
-            "expected_columns": problem.get("expected_columns", []),
-        }
+            run = 1
+
+    today = datetime.now(timezone.utc).date()
+    yesterday = today - timedelta(days=1)
+    if today in activity_dates:
+        anchor = today
+    elif yesterday in activity_dates:
+        anchor = yesterday
+    else:
+        return 0, longest
+
+    current = 0
+    d = anchor
+    while d in activity_dates:
+        current += 1
+        d -= timedelta(days=1)
+    return current, longest
+
+
+def _build_activity_calendar(counts_by_day: dict[str, int], days: int = 84) -> list[dict]:
+    """Build an 84-day (12-week) activity heatmap list for the profile calendar."""
+    today = datetime.now(timezone.utc).date()
+    start = today - timedelta(days=days - 1)
+    cells = []
+    for offset in range(days):
+        d = start + timedelta(days=offset)
+        iso = d.isoformat()
+        cnt = counts_by_day.get(iso, 0)
+        level = 0 if cnt == 0 else (1 if cnt == 1 else (2 if cnt <= 3 else (3 if cnt <= 5 else 4)))
+        cells.append({"date": iso, "count": cnt, "level": level, "label": d.strftime("%b %d")})
+    return cells
+
+
+def _compute_badges(solved_ids: set[str], current_streak: int, longest_streak: int, total_subs: int) -> list[dict]:
+    solved_problems = [PROBLEMS_BY_ID[pid] for pid in solved_ids if pid in PROBLEMS_BY_ID]
+    py_solved = sum(1 for p in solved_problems if p["language"] == "python")
+    sql_solved = sum(1 for p in solved_problems if p["language"] == "sql")
+    hard_solved = sum(1 for p in solved_problems if p["stars"] >= 4)
+    langs_solved = {p["language"] for p in solved_problems}
+
+    badges = [
+        {
+            "id": "first-solve",
+            "title": "First Accepted",
+            "desc": "Solve your first coding problem.",
+            "earned": len(solved_problems) >= 1,
+        },
+        {
+            "id": "ten-club",
+            "title": "Problem Solver (10+)",
+            "desc": "Solve 10 distinct problems.",
+            "earned": len(solved_problems) >= 10,
+        },
+        {
+            "id": "python-builder",
+            "title": "Python DSA Builder",
+            "desc": "Solve 5 Python DSA problems.",
+            "earned": py_solved >= 5,
+        },
+        {
+            "id": "sql-specialist",
+            "title": "SQL Query Specialist",
+            "desc": "Solve 5 SQL problems.",
+            "earned": sql_solved >= 5,
+        },
+        {
+            "id": "streak-3",
+            "title": "3-Day Coding Streak",
+            "desc": "Practice on 3 consecutive days.",
+            "earned": max(current_streak, longest_streak) >= 3,
+        },
+        {
+            "id": "hard-crusher",
+            "title": "Hard & Expert Tackler",
+            "desc": "Solve a 4-star or 5-star problem.",
+            "earned": hard_solved >= 1,
+        },
+        {
+            "id": "polyglot",
+            "title": "Polyglot Learner",
+            "desc": "Solve problems in 2 or more languages.",
+            "earned": len(langs_solved) >= 2,
+        },
+        {
+            "id": "persistent",
+            "title": "Consistent Submitter",
+            "desc": "Record 10 or more code submissions.",
+            "earned": total_subs >= 10,
+        },
+    ]
+    return badges
+
+
+def compute_student_dashboard(user_id: int | None) -> dict:
+    """Compute complete profile & progress metrics for a student (or empty guest snapshot)."""
+    progress_map = _get_user_progress_map(user_id)
+    solved_ids = {pid for pid, row in progress_map.items() if row["solved"] and pid in PROBLEMS_BY_ID}
+    bookmarked_ids = {pid for pid, row in progress_map.items() if row["bookmarked"] and pid in PROBLEMS_BY_ID}
+
+    subs: list[dict] = []
+    if user_id:
+        rows = get_db().execute(
+            "SELECT id, problem_id, language, stars, status, passed_count, total_count, runtime_ms, memory_kb, created_at "
+            "FROM submissions WHERE user_id = ? ORDER BY id DESC",
+            (user_id,),
+        ).fetchall()
+        subs = [dict(r) for r in rows]
+
+    total_submissions = len(subs)
+    accepted_submissions = sum(1 for s in subs if s["status"] == "Accepted")
+    acceptance_rate = round((accepted_submissions / total_submissions) * 100, 1) if total_submissions else 0.0
+    attempted_ids = {s["problem_id"] for s in subs if s["problem_id"] in PROBLEMS_BY_ID} | solved_ids
+
+    counts_by_day: dict[str, int] = {}
+    activity_dates: set[date] = set()
+    for s in subs:
+        day_str = (s["created_at"] or "")[:10]
+        if len(day_str) == 10:
+            counts_by_day[day_str] = counts_by_day.get(day_str, 0) + 1
+            try:
+                activity_dates.add(date.fromisoformat(day_str))
+            except ValueError:
+                pass
+
+    current_streak, longest_streak = _compute_streaks(activity_dates)
+    calendar_cells = _build_activity_calendar(counts_by_day, days=84)
+
+    # 5-star difficulty breakdown
+    difficulty_breakdown = []
+    for star in range(1, 6):
+        total_star = sum(1 for p in PROBLEMS if p["stars"] == star)
+        solved_star = sum(1 for pid in solved_ids if PROBLEMS_BY_ID[pid]["stars"] == star)
+        pct = round((solved_star / total_star) * 100, 1) if total_star else 0.0
+        difficulty_breakdown.append({
+            "stars": star,
+            "label": DIFFICULTY_LEVELS[star]["label"],
+            "display": DIFFICULTY_LEVELS[star]["display"],
+            "solved": solved_star,
+            "total": total_star,
+            "pct": pct,
+        })
+
+    # Topic-wise progress
+    topic_progress = []
+    for topic in TOPICS_LIST:
+        t_total = sum(1 for p in PROBLEMS if p["topic"] == topic)
+        t_solved = sum(1 for pid in solved_ids if PROBLEMS_BY_ID[pid]["topic"] == topic)
+        topic_progress.append({
+            "topic": topic,
+            "solved": t_solved,
+            "total": t_total,
+            "pct": round((t_solved / t_total) * 100, 1) if t_total else 0.0,
+        })
+
+    # Languages practiced
+    lang_counts: dict[str, int] = {}
+    for pid in solved_ids:
+        lang = PROBLEMS_BY_ID[pid]["language"]
+        lang_counts[lang] = lang_counts.get(lang, 0) + 1
+    for s in subs:
+        lang = s["language"]
+        if lang not in lang_counts and lang in LANGUAGE_META:
+            lang_counts[lang] = 0
+    languages_practiced = [
+        {"id": lang, "name": LANGUAGE_META[lang]["name"], "solved": cnt}
+        for lang, cnt in sorted(lang_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+        if lang in LANGUAGE_META
+    ]
+
+    recent_submissions = []
+    for s in subs[:10]:
+        prob = PROBLEMS_BY_ID.get(s["problem_id"])
+        recent_submissions.append({
+            **s,
+            "problem_title": prob["title"] if prob else s["problem_id"],
+            "star_display": DIFFICULTY_LEVELS.get(s["stars"], DIFFICULTY_LEVELS[1])["display"],
+            "difficulty": DIFFICULTY_LEVELS.get(s["stars"], DIFFICULTY_LEVELS[1])["label"],
+            "language_name": LANGUAGE_META.get(s["language"], {}).get("name", s["language"]),
+        })
+
+    badges = _compute_badges(solved_ids, current_streak, longest_streak, total_submissions)
+    bookmarked_problems = [PROBLEMS_BY_ID[pid] for pid in sorted(bookmarked_ids)]
+
     return {
-        "ok": True,
-        "phase": "ok",
-        "message": f"Correct! Your query returned all {len(actual)} expected row(s).",
-        "columns": res["columns"],
-        "rows": actual,
-        "expected_rows": expected,
-        "expected_columns": problem.get("expected_columns", []),
+        "total_problems": len(PROBLEMS),
+        "solved_count": len(solved_ids),
+        "solved_pct": round((len(solved_ids) / len(PROBLEMS)) * 100, 1) if PROBLEMS else 0.0,
+        "attempted_count": len(attempted_ids),
+        "total_submissions": total_submissions,
+        "accepted_submissions": accepted_submissions,
+        "acceptance_rate": acceptance_rate,
+        "current_streak": current_streak,
+        "longest_streak": longest_streak,
+        "difficulty_breakdown": difficulty_breakdown,
+        "topic_progress": topic_progress,
+        "languages_practiced": languages_practiced,
+        "calendar_cells": calendar_cells,
+        "recent_submissions": recent_submissions,
+        "badges": badges,
+        "earned_badges_count": sum(1 for b in badges if b["earned"]),
+        "bookmarked_problems": bookmarked_problems,
+        "solved_ids": solved_ids,
+        "bookmarked_ids": bookmarked_ids,
     }
 
 
-def _send_password_reset(email: str, reset_url: str) -> bool:
-    host = os.environ.get("PRACTICE_LAB_SMTP_HOST")
-    sender = os.environ.get("PRACTICE_LAB_SMTP_FROM")
-    if not host or not sender:
-        return False
-    port = int(os.environ.get("PRACTICE_LAB_SMTP_PORT", "587"))
-    message = EmailMessage()
-    message["Subject"] = "Reset your Practice Lab password"
-    message["From"] = sender
-    message["To"] = email
-    message.set_content(f"Use this link within 30 minutes to reset your password:\n\n{reset_url}\n")
-    with smtplib.SMTP(host, port, timeout=15) as mail:
-        if os.environ.get("PRACTICE_LAB_SMTP_STARTTLS", "1") != "0":
-            mail.starttls()
-        username = os.environ.get("PRACTICE_LAB_SMTP_USER")
-        password = os.environ.get("PRACTICE_LAB_SMTP_PASSWORD")
-        if username and password:
-            mail.login(username, password)
-        mail.send_message(message)
-    return True
+def recommend_next_problems(solved_ids: set[str], limit: int = 4) -> list[dict]:
+    """Recommend next unsolved problems calibrated to the student's current level."""
+    caps = runner.get_execution_capabilities(allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"])
+    solved_stars = [PROBLEMS_BY_ID[pid]["stars"] for pid in solved_ids if pid in PROBLEMS_BY_ID]
+    target_star = min(5, max(1, (max(solved_stars) if solved_stars else 1)))
+    if solved_stars and sum(1 for s in solved_stars if s == target_star) >= 3:
+        target_star = min(5, target_star + 1)
 
-
-def _enriched_language_tracks() -> list[dict]:
-    runtime_map = {item["id"]: item for item in available_runtimes()}
-    tracks = []
-    for track in LANGUAGE_TRACKS:
-        rt = runtime_map.get(track["slug"], {})
-        is_installed = bool(rt.get("available"))
-        if track["slug"] == "python":
-            status = "Graded DSA + Studio"
-        elif is_installed:
-            status = "Prompts + Studio ready"
-        else:
-            status = "Prompts & solutions"
-        tracks.append({
-            **track,
-            "status": status,
-            "runtime_available": is_installed,
-            "runtime_note": rt.get("note", "Runtime not detected locally."),
-        })
-    return tracks
-
-
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if session.get("user_id") is not None:
-        return redirect(url_for("index"))
-    form_username = ""
-    form_email = ""
-    if request.method == "POST":
-        form_username = request.form.get("username", "").strip()
-        form_email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        if not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", form_username):
-            flash("Choose a login ID with 3–32 letters, numbers, dots, dashes, or underscores.", "error")
-        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", form_email):
-            flash("Enter a valid email address for password recovery.", "error")
-        elif len(password) < 8:
-            flash("Use a password with at least 8 characters.", "error")
-        else:
-            with connect_db() as db:
-                is_first_user = db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
-                try:
-                    db.execute(
-                        "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
-                        (form_username, form_email, generate_password_hash(password)),
-                    )
-                except sqlite3.IntegrityError:
-                    flash("That login ID or email is already registered.", "error")
-                else:
-                    user_id = db.execute("SELECT id FROM users WHERE username = ?", (form_username,)).fetchone()[0]
-                    db.execute("INSERT INTO learner_stats (user_id, credits) VALUES (?, 0)", (user_id,))
-                    if is_first_user:
-                        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                        if "progress_legacy" in tables:
-                            db.execute(
-                                "INSERT OR IGNORE INTO progress (user_id, exercise_id, exercise_type, attempts, solved) "
-                                "SELECT ?, exercise_id, exercise_type, attempts, solved FROM progress_legacy",
-                                (user_id,),
-                            )
-                        if "learner_stats_legacy" in tables:
-                            legacy = db.execute("SELECT credits FROM learner_stats_legacy WHERE id = 1").fetchone()
-                            if legacy:
-                                db.execute("UPDATE learner_stats SET credits = ? WHERE user_id = ?", (legacy[0], user_id))
-                    session.clear()
-                    session["user_id"] = user_id
-                    session["username"] = form_username
-                    session["csrf_token"] = secrets.token_urlsafe(32)
-                    flash("Your student account is ready. Your progress is saved privately to this account.", "success")
-                    return redirect(url_for("index"))
-    return render_template("auth.html", page="register", form_username=form_username, form_email=form_email)
-
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if session.get("user_id") is not None:
-        return redirect(url_for("index"))
-    next_url = request.args.get("next") or request.form.get("next") or ""
-    form_login_id = ""
-    if request.method == "POST":
-        form_login_id = request.form.get("login_id", "").strip()
-        password = request.form.get("password", "")
-        with connect_db() as db:
-            user = db.execute("SELECT * FROM users WHERE username = ? OR email = ?", (form_login_id, form_login_id)).fetchone()
-        if user and check_password_hash(user["password_hash"], password):
-            session.clear()
-            session["user_id"] = user["id"]
-            session["username"] = user["username"]
-            session["csrf_token"] = secrets.token_urlsafe(32)
-            if _is_safe_next_url(next_url):
-                return redirect(next_url)
-            return redirect(url_for("index"))
-        flash("Login ID/email or password is incorrect.", "error")
-    return render_template("auth.html", page="login", form_login_id=form_login_id, next_url=next_url if _is_safe_next_url(next_url) else "")
-
-
-@app.route("/logout", methods=["POST"])
-def logout():
-    session.clear()
-    flash("You have been logged out.", "success")
-    return redirect(url_for("login"))
-
-
-@app.route("/forgot-password", methods=["GET", "POST"])
-def forgot_password():
-    if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        with connect_db() as db:
-            user = db.execute("SELECT id, email FROM users WHERE email = ?", (email,)).fetchone()
-            if user:
-                token = secrets.token_urlsafe(32)
-                token_hash = hashlib.sha256(token.encode()).hexdigest()
-                expires = (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
-                db.execute(
-                    "UPDATE users SET reset_token_hash = ?, reset_expires_at = ? WHERE id = ?",
-                    (token_hash, expires, user["id"]),
-                )
-                reset_url = _build_reset_url(token)
-                try:
-                    _send_password_reset(user["email"], reset_url)
-                except (OSError, smtplib.SMTPException, ValueError):
-                    app.logger.exception("Password reset email could not be delivered")
-        flash(
-            "If that email belongs to an account, password reset instructions have been sent. "
-            "If email delivery is not configured, ask the app owner to set it up.",
-            "success",
+    unsolved = [p for p in PROBLEMS if p["id"] not in solved_ids]
+    unsolved.sort(
+        key=lambda p: (
+            0 if caps.get(p["language"], {}).get("executable") else 1,
+            abs(p["stars"] - target_star),
+            p["stars"],
+            0 if p["language"] in {"python", "sql"} else 1,
+            p["title"],
         )
-        return redirect(url_for("forgot_password"))
-    return render_template("auth.html", page="forgot")
+    )
+    return unsolved[:limit]
 
 
-@app.route("/reset-password/<token>", methods=["GET", "POST"])
-def reset_password(token):
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
-    with connect_db() as db:
-        user = db.execute(
-            "SELECT id FROM users WHERE reset_token_hash = ? AND reset_expires_at > ?",
-            (token_hash, datetime.now(timezone.utc).isoformat()),
-        ).fetchone()
-    if not user:
-        flash("That password reset link is invalid or expired. Request a new one.", "error")
-        return redirect(url_for("forgot_password"))
-    if request.method == "POST":
-        password = request.form.get("password", "")
-        if len(password) < 8:
-            flash("Use a password with at least 8 characters.", "error")
-        else:
-            with connect_db() as db:
-                db.execute(
-                    "UPDATE users SET password_hash = ?, reset_token_hash = NULL, reset_expires_at = NULL WHERE id = ?",
-                    (generate_password_hash(password), user["id"]),
-                )
-            flash("Password updated. Please log in with your new password.", "success")
-            return redirect(url_for("login"))
-    return render_template("auth.html", page="reset")
+@app.context_processor
+def inject_globals():
+    user = current_user()
+    return {
+        "current_user": user,
+        "csrf_token": get_csrf_token(),
+        "ga4_id": app.config["GA4_MEASUREMENT_ID"],
+        "local_studio_enabled": app.config["LOCAL_STUDIO_ENABLED"],
+        "difficulty_levels": DIFFICULTY_LEVELS,
+        "language_meta": LANGUAGE_META,
+        "catalog_summary": CATALOG_SUMMARY,
+        "google_oauth_ready": google_oauth_configured(),
+        "public_site_url": PUBLIC_SITE_URL,
+    }
 
 
 @app.route("/")
 def index():
-    user_id = session["user_id"]
-    with connect_db() as db:
-        rows = db.execute("SELECT * FROM progress WHERE user_id = ?", (user_id,)).fetchall()
-        stats_row = db.execute("SELECT credits FROM learner_stats WHERE user_id = ?", (user_id,)).fetchone()
-    progress = {row["exercise_id"]: dict(row) for row in rows}
-    exercise_rows = [row for row in rows if row["exercise_id"] in EXERCISE_IDS]
-    solved_count = sum(1 for row in exercise_rows if row["solved"])
-    attempted_count = sum(1 for row in exercise_rows if row["attempts"] > 0)
-    total_attempts = sum(row["attempts"] for row in exercise_rows)
-    bookmarked_count = sum(1 for row in exercise_rows if row["bookmarked"])
-    credit_score = stats_row["credits"] if stats_row else 0
-    total = len(DSA_PROBLEMS) + len(SQL_PROBLEMS)
-
-    query_text = request.args.get("q", "").strip()
-    difficulty_filter = request.args.get("difficulty", "").strip()
-    status_filter = request.args.get("status", "").strip()
-    topic_filter = request.args.get("topic", "").strip()
-
-    def matches_filters(problem: dict) -> bool:
-        item = progress.get(problem["id"])
-        if query_text:
-            haystack = f"{problem['title']} {problem.get('topic', '')} {problem['prompt']}".lower()
-            if query_text.lower() not in haystack:
-                return False
-        if difficulty_filter and problem["difficulty"].lower() != difficulty_filter.lower():
-            return False
-        if topic_filter and problem.get("topic", "").lower() != topic_filter.lower():
-            return False
-        if status_filter == "solved" and not (item and item["solved"]):
-            return False
-        if status_filter == "unsolved" and (item and item["solved"]):
-            return False
-        if status_filter == "attempted" and not (item and item["attempts"] > 0 and not item["solved"]):
-            return False
-        if status_filter == "bookmarked" and not (item and item["bookmarked"]):
-            return False
-        return True
-
-    filtered_dsa = [p for p in DSA_PROBLEMS if matches_filters(p)]
-    filtered_sql = [p for p in SQL_PROBLEMS if matches_filters(p)]
-    all_topics = sorted({p["topic"] for _, p in ALL_EXERCISES if p.get("topic")})
-
-    in_progress = []
-    for kind, p in ALL_EXERCISES:
-        item = progress.get(p["id"])
-        if item and item["attempts"] > 0 and not item["solved"]:
-            in_progress.append((item.get("last_attempted_at") or "", kind, p))
-    in_progress.sort(key=lambda entry: entry[0], reverse=True)
-
-    next_challenge = None
-    if in_progress:
-        _, kind, p = in_progress[0]
-        next_challenge = {"kind": kind, "problem": p, "label": f"Continue: {p['title']}", "url": url_for(kind, problem_id=p["id"])}
-    else:
-        unsolved = [(kind, p) for kind, p in ALL_EXERCISES if not (progress.get(p["id"]) and progress[p["id"]]["solved"])]
-        easy_unsolved = [(kind, p) for kind, p in unsolved if p["difficulty"] == "Easy"]
-        pick = easy_unsolved[0] if easy_unsolved else (unsolved[0] if unsolved else None)
-        if pick:
-            kind, p = pick
-            action_word = "Start" if total_attempts == 0 else "Next up"
-            next_challenge = {"kind": kind, "problem": p, "label": f"{action_word}: {p['title']}", "url": url_for(kind, problem_id=p["id"])}
-
-    recent_exercises = []
-    for kind, p in ALL_EXERCISES:
-        item = progress.get(p["id"])
-        if item and item.get("last_attempted_at"):
-            recent_exercises.append({
-                "kind": kind,
-                "kind_label": "Python DSA" if kind == "dsa" else "SQL",
-                "problem": p,
-                "item": item,
-                "url": url_for(kind, problem_id=p["id"]),
-                "ts": item["last_attempted_at"],
-            })
-    recent_exercises.sort(key=lambda entry: entry["ts"], reverse=True)
-    recent_exercises = recent_exercises[:4]
-
-    tracks = _enriched_language_tracks()
-    installed_runtime_count = sum(1 for item in available_runtimes() if item["available"])
-
+    user = current_user()
+    dashboard = compute_student_dashboard(user["id"] if user else None)
+    recommended = recommend_next_problems(dashboard["solved_ids"], limit=4)
+    caps = runner.get_execution_capabilities(allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"])
+    executable_count = sum(1 for c in caps.values() if c["executable"])
     return render_template(
         "index.html",
-        dsa=filtered_dsa,
-        sql=filtered_sql,
-        dsa_total=len(DSA_PROBLEMS),
-        sql_total=len(SQL_PROBLEMS),
-        languages=tracks,
-        installed_runtime_count=installed_runtime_count,
-        progress=progress,
-        solved_count=solved_count,
-        attempted_count=attempted_count,
-        total_attempts=total_attempts,
-        bookmarked_count=bookmarked_count,
-        credit_score=credit_score,
-        total=total,
-        next_challenge=next_challenge,
-        recent_exercises=recent_exercises,
-        all_topics=all_topics,
-        filters={
-            "q": query_text,
-            "difficulty": difficulty_filter,
-            "status": status_filter,
-            "topic": topic_filter,
-        },
-        has_active_filters=bool(query_text or difficulty_filter or status_filter or topic_filter),
+        dashboard=dashboard,
+        recommended=recommended,
+        learning_paths=LEARNING_PATHS,
+        capabilities=caps,
+        executable_count=executable_count,
     )
+
+
+@app.route("/problems")
+def problems_page():
+    user = current_user()
+    dashboard = compute_student_dashboard(user["id"] if user else None)
+    caps = runner.get_execution_capabilities(allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"])
+
+    q = request.args.get("q", "").strip().lower()
+    lang = request.args.get("language", "").strip().lower()
+    stars_raw = request.args.get("stars", "").strip()
+    topic = request.args.get("topic", "").strip()
+    status = request.args.get("status", "all").strip().lower()
+    path_id = request.args.get("path", "").strip()
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except ValueError:
+        page = 1
+    per_page = 12
+
+    active_path = next((lp for lp in LEARNING_PATHS if lp["id"] == path_id), None)
+    filtered = list(PROBLEMS)
+    if active_path:
+        if active_path["language"]:
+            filtered = [p for p in filtered if p["language"] == active_path["language"]]
+        if active_path["topics"]:
+            filtered = [p for p in filtered if p["topic"] in active_path["topics"]]
+    if lang and lang in LANGUAGE_META:
+        filtered = [p for p in filtered if p["language"] == lang]
+    if stars_raw.isdigit() and int(stars_raw) in DIFFICULTY_LEVELS:
+        star_val = int(stars_raw)
+        filtered = [p for p in filtered if p["stars"] == star_val]
+    if topic:
+        filtered = [p for p in filtered if p["topic"] == topic]
+    if q:
+        filtered = [
+            p for p in filtered
+            if q in p["title"].lower()
+            or q in p["topic"].lower()
+            or q in p["language_name"].lower()
+            or any(q in tag.lower() for tag in p["tags"])
+        ]
+    if status == "solved":
+        filtered = [p for p in filtered if p["id"] in dashboard["solved_ids"]]
+    elif status == "unsolved":
+        filtered = [p for p in filtered if p["id"] not in dashboard["solved_ids"]]
+    elif status == "bookmarked":
+        filtered = [p for p in filtered if p["id"] in dashboard["bookmarked_ids"]]
+
+    total_filtered = len(filtered)
+    total_pages = max(1, math.ceil(total_filtered / per_page))
+    page = min(page, total_pages)
+    start_idx = (page - 1) * per_page
+    page_items = filtered[start_idx : start_idx + per_page]
+
+    recommended = recommend_next_problems(dashboard["solved_ids"], limit=3)
+
+    return render_template(
+        "problems.html",
+        problems=page_items,
+        total_filtered=total_filtered,
+        page=page,
+        total_pages=total_pages,
+        filters={"q": request.args.get("q", ""), "language": lang, "stars": stars_raw, "topic": topic, "status": status, "path": path_id},
+        topics=TOPICS_LIST,
+        learning_paths=LEARNING_PATHS,
+        active_path=active_path,
+        dashboard=dashboard,
+        recommended=recommended,
+        capabilities=caps,
+    )
+
+
+@app.route("/problem/<problem_id>")
+def problem_workspace(problem_id: str):
+    problem = PROBLEMS_BY_ID.get(problem_id)
+    if not problem:
+        abort(404)
+
+    user = current_user()
+    caps = runner.get_execution_capabilities(allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"])
+    lang_cap = caps.get(problem["language"], {"executable": False, "mode": "unavailable", "note": ""})
+
+    draft_code = problem["starter"]
+    is_solved = False
+    is_bookmarked = False
+    past_submissions = []
+
+    if user:
+        db = get_db()
+        draft = db.execute(
+            "SELECT code FROM drafts WHERE user_id = ? AND problem_id = ?",
+            (user["id"], problem_id),
+        ).fetchone()
+        if draft and draft["code"]:
+            draft_code = draft["code"]
+        prog = db.execute(
+            "SELECT solved, bookmarked, saved_code FROM progress WHERE user_id = ? AND exercise_id = ?",
+            (user["id"], problem_id),
+        ).fetchone()
+        if prog:
+            is_solved = bool(prog["solved"])
+            is_bookmarked = bool(prog["bookmarked"])
+            if not draft and prog["saved_code"]:
+                draft_code = prog["saved_code"]
+        rows = db.execute(
+            "SELECT id, language, status, passed_count, total_count, runtime_ms, memory_kb, created_at "
+            "FROM submissions WHERE user_id = ? AND problem_id = ? ORDER BY id DESC LIMIT 10",
+            (user["id"], problem_id),
+        ).fetchall()
+        past_submissions = [dict(r) for r in rows]
+    else:
+        guest_drafts = session.get("guest_drafts", {})
+        if problem_id in guest_drafts:
+            draft_code = guest_drafts[problem_id]
+
+    sql_schema_preview = {}
+    if problem["language"] == "sql":
+        tables = problem.get("sql_tables") or ["employees"]
+        for tbl in tables:
+            if tbl in SQL_SEED_DATA:
+                sql_schema_preview[tbl] = SQL_SEED_DATA[tbl][:5]
+
+    return render_template(
+        "workspace.html",
+        problem=problem,
+        draft_code=draft_code,
+        is_solved=is_solved,
+        is_bookmarked=is_bookmarked,
+        lang_cap=lang_cap,
+        capabilities=caps,
+        past_submissions=past_submissions,
+        sql_schema_preview=sql_schema_preview,
+    )
+
+
+@app.route("/dsa/<problem_id>")
+@app.route("/sql/<problem_id>")
+def legacy_exercise_redirect(problem_id: str):
+    mapped = LEGACY_ID_MAP.get(problem_id, problem_id)
+    if mapped in PROBLEMS_BY_ID:
+        return redirect(url_for("problem_workspace", problem_id=mapped))
+    abort(404)
+
+
+@app.route("/language/<lang_id>")
+def legacy_language_redirect(lang_id: str):
+    if lang_id in LANGUAGE_META:
+        return redirect(url_for("problems_page", language=lang_id))
+    abort(404)
+
+
+@app.route("/api/problem/<problem_id>/draft", methods=["POST"])
+def api_save_draft(problem_id: str):
+    if not verify_csrf():
+        return jsonify({"ok": False, "error": "Invalid CSRF token."}), 403
+    problem = PROBLEMS_BY_ID.get(problem_id)
+    if not problem:
+        return jsonify({"ok": False, "error": "Problem not found."}), 404
+    data = request.get_json(silent=True) or {}
+    code = str(data.get("code", ""))[: runner.MAX_SOURCE_CHARS]
+    language = str(data.get("language", problem["language"])).lower()
+    if language not in LANGUAGE_META:
+        language = problem["language"]
+
+    user = current_user()
+    now = utc_now_iso()
+    if user:
+        db = get_db()
+        db.execute(
+            """
+            INSERT INTO drafts (user_id, problem_id, language, code, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(user_id, problem_id) DO UPDATE SET
+                language = excluded.language,
+                code = excluded.code,
+                updated_at = excluded.updated_at
+            """,
+            (user["id"], problem_id, language, code, now),
+        )
+        db.commit()
+    else:
+        guest_drafts = dict(session.get("guest_drafts", {}))
+        guest_drafts[problem_id] = code
+        session["guest_drafts"] = guest_drafts
+
+    return jsonify({"ok": True, "saved_at": now})
+
+
+@app.route("/api/problem/<problem_id>/run", methods=["POST"])
+def api_run_problem(problem_id: str):
+    if not verify_csrf():
+        return jsonify({"ok": False, "error": "Invalid CSRF token."}), 403
+    problem = PROBLEMS_BY_ID.get(problem_id)
+    if not problem:
+        return jsonify({"ok": False, "error": "Problem not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    code = str(data.get("code", ""))
+    mode = str(data.get("mode", "sample")).lower()  # "sample" or "custom"
+    stdin_text = str(data.get("stdin", ""))
+    language = str(data.get("language", problem["language"])).lower()
+    if language not in LANGUAGE_META:
+        language = problem["language"]
+
+    if mode == "custom":
+        res = runner.run_custom_code(
+            language, code, stdin_text, allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"]
+        )
+        return jsonify({
+            "ok": res["ok"],
+            "status": res.get("status", "Accepted" if res["ok"] else "Runtime Error"),
+            "phase": res.get("phase", "ok"),
+            "message": res.get("output", ""),
+            "output": res.get("output", ""),
+            "runtime_ms": res.get("runtime_ms", 0),
+            "memory_kb": res.get("memory_kb", 0),
+            "test_results": [],
+        })
+
+    # Sample test run
+    if problem["language"] == "python" and language == "python":
+        res = runner.grade_python_problem(code, problem, mode="sample")
+    elif problem["language"] == "sql" and language == "sql":
+        res = runner.grade_sql_problem(code, problem)
+    else:
+        res = runner.grade_stdio_problem(
+            language, code, problem, mode="sample", allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"]
+        )
+    return jsonify(res)
+
+
+@app.route("/api/problem/<problem_id>/submit", methods=["POST"])
+def api_submit_problem(problem_id: str):
+    if not verify_csrf():
+        return jsonify({"ok": False, "error": "Invalid CSRF token."}), 403
+    problem = PROBLEMS_BY_ID.get(problem_id)
+    if not problem:
+        return jsonify({"ok": False, "error": "Problem not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    code = str(data.get("code", ""))
+    language = str(data.get("language", problem["language"])).lower()
+    if language not in LANGUAGE_META:
+        language = problem["language"]
+
+    if problem["language"] == "python" and language == "python":
+        res = runner.grade_python_problem(code, problem, mode="submit")
+    elif problem["language"] == "sql" and language == "sql":
+        res = runner.grade_sql_problem(code, problem)
+    else:
+        res = runner.grade_stdio_problem(
+            language, code, problem, mode="submit", allow_local_runtimes=app.config["LOCAL_STUDIO_ENABLED"]
+        )
+
+    user = current_user()
+    submission_id = None
+    newly_solved = False
+    now = utc_now_iso()
+
+    if user and res.get("phase") != "unavailable":
+        db = get_db()
+        cur = db.execute(
+            """
+            INSERT INTO submissions
+            (user_id, problem_id, language, stars, status, passed_count, total_count, runtime_ms, memory_kb, code, output, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user["id"],
+                problem_id,
+                language,
+                problem["stars"],
+                res.get("status", "Runtime Error"),
+                int(res.get("passed_count", 0)),
+                int(res.get("total_count", 0)),
+                int(res.get("runtime_ms", 0)),
+                int(res.get("memory_kb", 0)),
+                code[: runner.MAX_SOURCE_CHARS],
+                str(res.get("message") or res.get("output") or "")[:4000],
+                now,
+            ),
+        )
+        submission_id = cur.lastrowid
+
+        # Persist draft
+        db.execute(
+            """
+            INSERT INTO drafts (user_id, problem_id, language, code, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(user_id, problem_id) DO UPDATE SET
+                language = excluded.language,
+                code = excluded.code,
+                updated_at = excluded.updated_at
+            """,
+            (user["id"], problem_id, language, code[: runner.MAX_SOURCE_CHARS], now),
+        )
+
+        # Count each solved problem once even if submitted repeatedly
+        existing = db.execute(
+            "SELECT solved, bookmarked, solved_at FROM progress WHERE user_id = ? AND exercise_id = ?",
+            (user["id"], problem_id),
+        ).fetchone()
+        already_solved = bool(existing and existing["solved"])
+        is_accepted = res.get("status") == "Accepted" and res.get("ok")
+        if is_accepted and not already_solved:
+            newly_solved = True
+
+        solved_flag = 1 if (already_solved or is_accepted) else 0
+        solved_at = (existing["solved_at"] if existing and existing["solved_at"] else (now if is_accepted else ""))
+        bookmarked_flag = int(existing["bookmarked"]) if existing else 0
+
+        db.execute(
+            """
+            INSERT INTO progress (user_id, exercise_id, solved, bookmarked, saved_code, solved_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id, exercise_id) DO UPDATE SET
+                solved = MAX(progress.solved, excluded.solved),
+                saved_code = excluded.saved_code,
+                solved_at = CASE WHEN progress.solved_at != '' THEN progress.solved_at ELSE excluded.solved_at END,
+                updated_at = excluded.updated_at
+            """,
+            (user["id"], problem_id, solved_flag, bookmarked_flag, code[: runner.MAX_SOURCE_CHARS], solved_at, now),
+        )
+
+        if newly_solved:
+            db.execute(
+                """
+                INSERT INTO learner_stats (user_id, credits) VALUES (?, 10)
+                ON CONFLICT(user_id) DO UPDATE SET credits = credits + 10
+                """,
+                (user["id"],),
+            )
+        db.commit()
+
+    return jsonify({
+        **res,
+        "submission_id": submission_id,
+        "newly_solved": newly_solved,
+        "saved_to_profile": bool(user and submission_id is not None),
+    })
+
+
+@app.route("/bookmark/<problem_id>", methods=["POST"])
+@login_required
+def toggle_bookmark(problem_id: str):
+    if not verify_csrf():
+        if request.is_json:
+            return jsonify({"ok": False, "error": "Invalid CSRF token."}), 403
+        abort(403)
+    if problem_id not in PROBLEMS_BY_ID:
+        abort(404)
+    user = current_user()
+    db = get_db()
+    existing = db.execute(
+        "SELECT solved, bookmarked, saved_code, solved_at FROM progress WHERE user_id = ? AND exercise_id = ?",
+        (user["id"], problem_id),
+    ).fetchone()
+    new_val = 0 if (existing and existing["bookmarked"]) else 1
+    now = utc_now_iso()
+    db.execute(
+        """
+        INSERT INTO progress (user_id, exercise_id, solved, bookmarked, saved_code, solved_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id, exercise_id) DO UPDATE SET
+            bookmarked = excluded.bookmarked,
+            updated_at = excluded.updated_at
+        """,
+        (
+            user["id"],
+            problem_id,
+            int(existing["solved"]) if existing else 0,
+            new_val,
+            existing["saved_code"] if existing else "",
+            existing["solved_at"] if existing else "",
+            now,
+        ),
+    )
+    db.commit()
+    if request.is_json:
+        return jsonify({"ok": True, "bookmarked": bool(new_val)})
+    return redirect(request.referrer or url_for("problem_workspace", problem_id=problem_id))
+
+
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile_page():
+    user = current_user()
+    if request.method == "POST":
+        if not verify_csrf():
+            abort(403)
+        display_name = request.form.get("display_name", "").strip()[:60]
+        bio = request.form.get("bio", "").strip()[:240]
+        db = get_db()
+        db.execute(
+            "UPDATE users SET display_name = ?, bio = ? WHERE id = ?",
+            (display_name, bio, user["id"]),
+        )
+        db.commit()
+        flash("Profile updated.", "success")
+        return redirect(url_for("profile_page"))
+
+    dashboard = compute_student_dashboard(user["id"])
+    return render_template("profile.html", profile_user=user, dashboard=dashboard)
+
+
+@app.route("/submissions")
+@login_required
+def submissions_page():
+    user = current_user()
+    status_filter = request.args.get("status", "").strip()
+    lang_filter = request.args.get("language", "").strip().lower()
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except ValueError:
+        page = 1
+    per_page = 20
+
+    where = ["user_id = ?"]
+    params: list = [user["id"]]
+    if status_filter:
+        where.append("status = ?")
+        params.append(status_filter)
+    if lang_filter:
+        where.append("language = ?")
+        params.append(lang_filter)
+
+    db = get_db()
+    total = db.execute(f"SELECT COUNT(*) FROM submissions WHERE {' AND '.join(where)}", params).fetchone()[0]
+    total_pages = max(1, math.ceil(total / per_page))
+    page = min(page, total_pages)
+    offset = (page - 1) * per_page
+
+    rows = db.execute(
+        f"SELECT id, problem_id, language, stars, status, passed_count, total_count, runtime_ms, memory_kb, created_at "
+        f"FROM submissions WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT ? OFFSET ?",
+        [*params, per_page, offset],
+    ).fetchall()
+
+    items = []
+    for r in rows:
+        prob = PROBLEMS_BY_ID.get(r["problem_id"])
+        items.append({
+            **dict(r),
+            "problem_title": prob["title"] if prob else r["problem_id"],
+            "star_display": DIFFICULTY_LEVELS.get(r["stars"], DIFFICULTY_LEVELS[1])["display"],
+            "difficulty": DIFFICULTY_LEVELS.get(r["stars"], DIFFICULTY_LEVELS[1])["label"],
+            "language_name": LANGUAGE_META.get(r["language"], {}).get("name", r["language"]),
+        })
+
+    return render_template(
+        "submissions.html",
+        submissions=items,
+        total=total,
+        page=page,
+        total_pages=total_pages,
+        status_filter=status_filter,
+        lang_filter=lang_filter,
+    )
+
+
+@app.route("/submissions/<int:sub_id>")
+@login_required
+def submission_detail(sub_id: int):
+    user = current_user()
+    row = get_db().execute(
+        "SELECT * FROM submissions WHERE id = ? AND user_id = ?",
+        (sub_id, user["id"]),
+    ).fetchone()
+    if row is None:
+        abort(404)
+    sub = dict(row)
+    prob = PROBLEMS_BY_ID.get(sub["problem_id"])
+    sub["problem_title"] = prob["title"] if prob else sub["problem_id"]
+    sub["star_display"] = DIFFICULTY_LEVELS.get(sub["stars"], DIFFICULTY_LEVELS[1])["display"]
+    sub["difficulty"] = DIFFICULTY_LEVELS.get(sub["stars"], DIFFICULTY_LEVELS[1])["label"]
+    sub["language_name"] = LANGUAGE_META.get(sub["language"], {}).get("name", sub["language"])
+    return render_template("submission_detail.html", sub=sub, problem=prob)
+
+
+@app.route("/privacy")
+def privacy_page():
+    return render_template("privacy.html")
+
+
+# ==================== AUTHENTICATION (EMAIL + GOOGLE OAUTH 2.0) ====================
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user():
+        return redirect(url_for("index"))
+    if request.method == "POST":
+        if not verify_csrf():
+            abort(403)
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        row = get_db().execute("SELECT id, password_hash FROM users WHERE email = ?", (email,)).fetchone()
+        if not row or not row["password_hash"] or not check_password_hash(row["password_hash"], password):
+            flash("Invalid email or password.", "error")
+            return render_template("auth.html", mode="login", email=email), 400
+        session["user_id"] = row["id"]
+        flash("Signed in successfully.", "success")
+        next_url = request.args.get("next", "")
+        if next_url.startswith("/") and not next_url.startswith("//"):
+            return redirect(next_url)
+        return redirect(url_for("index"))
+    return render_template("auth.html", mode="login", email="")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user():
+        return redirect(url_for("index"))
+    if request.method == "POST":
+        if not verify_csrf():
+            abort(403)
+        display_name = request.form.get("display_name", "").strip()[:60]
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        if "@" not in email or "." not in email.split("@")[-1]:
+            flash("Enter a valid email address.", "error")
+            return render_template("auth.html", mode="register", email=email, display_name=display_name), 400
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.", "error")
+            return render_template("auth.html", mode="register", email=email, display_name=display_name), 400
+        db = get_db()
+        existing = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+        if existing:
+            flash("An account with that email already exists. Try signing in instead.", "error")
+            return render_template("auth.html", mode="register", email=email, display_name=display_name), 400
+        cur = db.execute(
+            "INSERT INTO users (email, password_hash, display_name, created_at) VALUES (?, ?, ?, ?)",
+            (email, generate_password_hash(password), display_name or email.split("@")[0].title(), utc_now_iso()),
+        )
+        db.commit()
+        session["user_id"] = cur.lastrowid
+        flash("Account created! Your progress is now saved across sessions.", "success")
+        return redirect(url_for("index"))
+    return render_template("auth.html", mode="register", email="", display_name="")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    if not verify_csrf():
+        abort(403)
+    session.pop("user_id", None)
+    flash("Signed out.", "info")
+    return redirect(url_for("index"))
+
+
+@app.route("/auth/google")
+def auth_google():
+    if not google_oauth_configured():
+        flash(
+            "Google sign-in is not configured yet on this server. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (see README setup instructions).",
+            "info",
+        )
+        return redirect(url_for("login"))
+
+    state = secrets.token_urlsafe(32)
+    session["google_oauth_state"] = state
+    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI", "").strip() or url_for("auth_google_callback", _external=True)
+    params = urllib.parse.urlencode({
+        "client_id": os.environ["GOOGLE_CLIENT_ID"].strip(),
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    })
+    return redirect(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@app.route("/auth/google/callback")
+def auth_google_callback():
+    if not google_oauth_configured():
+        flash("Google sign-in is not configured on this server.", "error")
+        return redirect(url_for("login"))
+
+    expected_state = session.pop("google_oauth_state", "")
+    returned_state = request.args.get("state", "")
+    if not expected_state or not returned_state or not hmac.compare_digest(expected_state, returned_state):
+        flash("Google sign-in session expired or failed verification. Please try again.", "error")
+        return redirect(url_for("login"))
+
+    code = request.args.get("code", "")
+    if not code:
+        flash("Google sign-in was cancelled.", "info")
+        return redirect(url_for("login"))
+
+    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI", "").strip() or url_for("auth_google_callback", _external=True)
+    token_data = urllib.parse.urlencode({
+        "code": code,
+        "client_id": os.environ["GOOGLE_CLIENT_ID"].strip(),
+        "client_secret": os.environ["GOOGLE_CLIENT_SECRET"].strip(),
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+    }).encode("utf-8")
+
+    try:
+        token_req = urllib.request.Request(
+            "https://oauth2.googleapis.com/token",
+            data=token_data,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        with urllib.request.urlopen(token_req, timeout=10) as resp:
+            tokens = json.loads(resp.read().decode("utf-8"))
+        access_token = tokens.get("access_token", "")
+        if not access_token:
+            raise ValueError("Missing access token")
+
+        info_req = urllib.request.Request(
+            "https://openidconnect.googleapis.com/v1/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        with urllib.request.urlopen(info_req, timeout=10) as resp:
+            userinfo = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, ValueError, json.JSONDecodeError):
+        flash("Could not complete Google sign-in right now. Please try again.", "error")
+        return redirect(url_for("login"))
+
+    email = (userinfo.get("email") or "").strip().lower()
+    google_sub = (userinfo.get("sub") or "").strip()
+    name = (userinfo.get("name") or "").strip()[:60]
+    picture = (userinfo.get("picture") or "").strip()[:300]
+    if not email or not google_sub:
+        flash("Google account did not provide an email address.", "error")
+        return redirect(url_for("login"))
+
+    db = get_db()
+    row = db.execute("SELECT id, display_name FROM users WHERE google_sub = ? OR email = ?", (google_sub, email)).fetchone()
+    if row:
+        db.execute(
+            "UPDATE users SET google_sub = ?, avatar_url = ?, display_name = CASE WHEN display_name = '' THEN ? ELSE display_name END WHERE id = ?",
+            (google_sub, picture, name or email.split("@")[0].title(), row["id"]),
+        )
+        db.commit()
+        session["user_id"] = row["id"]
+    else:
+        cur = db.execute(
+            "INSERT INTO users (email, password_hash, display_name, google_sub, avatar_url, created_at) VALUES (?, '', ?, ?, ?, ?)",
+            (email, name or email.split("@")[0].title(), google_sub, picture, utc_now_iso()),
+        )
+        db.commit()
+        session["user_id"] = cur.lastrowid
+
+    flash("Signed in with Google.", "success")
+    return redirect(url_for("index"))
+
+
+# ==================== LOCAL-ONLY STUDIO (SEPARATE FROM PUBLIC PLATFORM) ====================
 
 
 @app.route("/studio")
 def studio():
-    runtimes = available_runtimes()
-    requested_lang = request.args.get("lang", "python").strip().lower()
-    valid_ids = {item["id"] for item in runtimes}
-    initial_lang = requested_lang if requested_lang in valid_ids else "python"
-    return render_template(
-        "studio.html",
-        languages=runtimes,
-        initial_lang=initial_lang,
-        project_dir=str(BASE_DIR),
-        seed_employees=SEED_EMPLOYEES,
-    )
+    if not app.config["LOCAL_STUDIO_ENABLED"] or not _is_loopback_request():
+        return render_template(
+            "error.html",
+            code=403,
+            title="Local Studio Unavailable",
+            message="Local Studio runs commands directly on a developer's machine and is disabled for public/non-loopback traffic. Use the Online Coding Workspace under Problems instead.",
+        ), 403
+    runtimes = runner.available_runtimes()
+    return render_template("studio.html", runtimes=runtimes, languages=runner.LANGUAGES)
 
 
 @app.route("/api/run", methods=["POST"])
-def run_code():
-    if not _is_loopback():
-        abort(403)
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return jsonify({"ok": False, "phase": "validation", "output": "Send a JSON request body."}), 400
-    language = str(payload.get("language", "python")).strip().lower()
-    result = execute(language, payload.get("source", ""), payload.get("stdin", ""))
-    credits_awarded = 0
-    if result.get("ok"):
-        newly_tried = update_progress(session["user_id"], f"studio:{language}", "studio", True)
-        if newly_tried:
-            credits_awarded = 2
-            award_credits(session["user_id"], credits_awarded)
-    result["credits_awarded"] = credits_awarded
-    return jsonify(result)
+def api_studio_run():
+    if not app.config["LOCAL_STUDIO_ENABLED"] or not _is_loopback_request():
+        return jsonify({"ok": False, "output": "Local Studio is disabled for public requests."}), 403
+    if not verify_csrf():
+        return jsonify({"ok": False, "output": "Invalid CSRF token."}), 403
+    data = request.get_json(silent=True) or {}
+    language = str(data.get("language", "python")).lower()
+    source = str(data.get("code", ""))
+    stdin_text = str(data.get("stdin", ""))
+    return jsonify(runner.execute(language, source, stdin_text))
 
 
 @app.route("/api/terminal", methods=["POST"])
-def run_terminal_command():
-    if not _is_loopback():
-        abort(403)
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return jsonify({"ok": False, "phase": "validation", "output": "Send a JSON request body."}), 400
-    result = execute_terminal_command(payload.get("command", ""), payload.get("cwd") or BASE_DIR)
-    result["credits_awarded"] = 0
-    return jsonify(result)
+def api_studio_terminal():
+    if not app.config["LOCAL_STUDIO_ENABLED"] or not _is_loopback_request():
+        return jsonify({"ok": False, "output": "Local PowerShell terminal is disabled for public requests."}), 403
+    if not verify_csrf():
+        return jsonify({"ok": False, "output": "Invalid CSRF token."}), 403
+    data = request.get_json(silent=True) or {}
+    command = str(data.get("command", ""))
+    return jsonify(runner.execute_terminal_command(command, BASE_DIR))
 
 
-@app.route("/language/<slug>")
-def language_practice(slug):
-    if slug == "sql":
-        return redirect(url_for("sql", problem_id=SQL_PROBLEMS[0]["id"]))
-    tracks = _enriched_language_tracks()
-    track = next((item for item in tracks if item["slug"] == slug), None)
-    if track is None:
-        abort(404)
-    challenge = LANGUAGE_CHALLENGES.get(slug)
-    if challenge is None:
-        abort(404)
-    questions = [
-        {"title": title, "prompt": prompt, "solution": solution, "hint": tip}
-        for title, prompt, solution, tip in LANGUAGE_ANSWER_SETS.get(slug, [])
-    ]
-    return render_template("language.html", track=track, challenge=challenge, questions=questions)
-
-
-def _neighbors(problem_list: list[dict], problem_id: str):
-    idx = next((i for i, item in enumerate(problem_list) if item["id"] == problem_id), None)
-    if idx is None:
-        return None, None
-    prev_p = problem_list[idx - 1] if idx > 0 else None
-    next_p = problem_list[idx + 1] if idx + 1 < len(problem_list) else None
-    return prev_p, next_p
-
-
-@app.route("/dsa/<problem_id>", methods=["GET", "POST"])
-def dsa(problem_id):
-    problem = next((item for item in DSA_PROBLEMS if item["id"] == problem_id), None)
-    if problem is None:
-        abort(404)
-    user_id = session["user_id"]
-    item_progress = get_exercise_progress(user_id, problem_id)
-    result = None
-    code = (item_progress.get("last_code") if item_progress and item_progress.get("last_code") is not None else problem["starter"])
-
-    if request.method == "POST":
-        action = request.form.get("action", "run")
-        if action == "reset":
-            clear_saved_code(user_id, problem_id)
-            flash("Editor reset to starter code.", "hint")
-            return redirect(url_for("dsa", problem_id=problem_id))
-        code = request.form.get("code", "")
-        eval_result = run_python_submission(code, problem)
-        solved = bool(eval_result["ok"])
-        newly_solved = update_progress(user_id, problem_id, "dsa", solved, last_code=code)
-        credits_awarded = 10 if newly_solved else 0
-        award_credits(user_id, credits_awarded)
-        item_progress = get_exercise_progress(user_id, problem_id)
-        result = {
-            "solved": solved,
-            "already_solved": solved and not newly_solved,
-            "phase": eval_result["phase"],
-            "message": eval_result["message"],
-            "stdout": eval_result.get("stdout", ""),
-            "test_results": eval_result.get("test_results", []),
-            "credits_awarded": credits_awarded,
-        }
-
-    prev_p, next_p = _neighbors(DSA_PROBLEMS, problem_id)
-    return render_template(
-        "exercise.html",
-        problem=problem,
-        kind="Python DSA",
-        exercise_type="dsa",
-        code=code,
-        result=result,
-        item_progress=item_progress,
-        prev_problem=prev_p,
-        next_problem=next_p,
-        seed_employees=None,
-    )
-
-
-@app.route("/sql/<problem_id>", methods=["GET", "POST"])
-def sql(problem_id):
-    problem = next((item for item in SQL_PROBLEMS if item["id"] == problem_id), None)
-    if problem is None:
-        abort(404)
-    user_id = session["user_id"]
-    item_progress = get_exercise_progress(user_id, problem_id)
-    result = None
-    code = (item_progress.get("last_code") if item_progress and item_progress.get("last_code") is not None else problem["starter"])
-
-    if request.method == "POST":
-        action = request.form.get("action", "run")
-        if action == "reset":
-            clear_saved_code(user_id, problem_id)
-            flash("Editor reset to starter query.", "hint")
-            return redirect(url_for("sql", problem_id=problem_id))
-        code = request.form.get("code", "")
-        eval_result = run_sql_submission(code, problem)
-        solved = bool(eval_result["ok"])
-        newly_solved = update_progress(user_id, problem_id, "sql", solved, last_code=code)
-        credits_awarded = 10 if newly_solved else 0
-        award_credits(user_id, credits_awarded)
-        item_progress = get_exercise_progress(user_id, problem_id)
-        result = {
-            "solved": solved,
-            "already_solved": solved and not newly_solved,
-            "phase": eval_result["phase"],
-            "message": eval_result["message"],
-            "columns": eval_result.get("columns", []),
-            "rows": eval_result.get("rows", []),
-            "expected_rows": eval_result.get("expected_rows", []),
-            "expected_columns": eval_result.get("expected_columns", []),
-            "credits_awarded": credits_awarded,
-        }
-
-    prev_p, next_p = _neighbors(SQL_PROBLEMS, problem_id)
-    return render_template(
-        "exercise.html",
-        problem=problem,
-        kind="SQL",
-        exercise_type="sql",
-        code=code,
-        result=result,
-        item_progress=item_progress,
-        prev_problem=prev_p,
-        next_problem=next_p,
-        seed_employees=SEED_EMPLOYEES,
-    )
-
-
-@app.route("/bookmark/<exercise_type>/<problem_id>", methods=["POST"])
-def bookmark_exercise(exercise_type, problem_id):
-    if exercise_type not in {"dsa", "sql"} or problem_id not in EXERCISE_IDS:
-        abort(404)
-    bookmarked = toggle_bookmark(session["user_id"], problem_id, exercise_type)
-    if request.headers.get("Accept", "").startswith("application/json") or request.is_json:
-        return jsonify({"ok": True, "bookmarked": bookmarked})
-    flash("Saved to your bookmarks." if bookmarked else "Removed from bookmarks.", "hint")
-    return redirect(url_for(exercise_type, problem_id=problem_id))
-
-
-@app.route("/hint/<problem_id>")
-def hint(problem_id):
-    dsa_problem = next((item for item in DSA_PROBLEMS if item["id"] == problem_id), None)
-    if dsa_problem is not None:
-        flash(dsa_problem["hint"], "hint")
-        return redirect(url_for("dsa", problem_id=problem_id))
-    sql_problem = next((item for item in SQL_PROBLEMS if item["id"] == problem_id), None)
-    if sql_problem is not None:
-        flash(sql_problem["hint"], "hint")
-        return redirect(url_for("sql", problem_id=problem_id))
-    abort(404)
-
-
-@app.errorhandler(400)
-@app.errorhandler(403)
 @app.errorhandler(404)
-@app.errorhandler(413)
-def handle_http_error(error):
-    code = getattr(error, "code", 500)
-    if _is_api_request():
-        return jsonify({"ok": False, "phase": "validation", "output": error.description or "Request error."}), code
-    titles = {
-        400: "Request could not be processed",
-        403: "Access restricted",
-        404: "Page not found",
-        413: "Submission is too large",
-    }
-    return render_template(
-        "error.html",
-        code=code,
-        title=titles.get(code, "Something went wrong"),
-        message=error.description or "Please return to the dashboard and try again.",
-    ), code
+def not_found(_exc):
+    return render_template("error.html", code=404, title="Page Not Found", message="The page or problem you requested could not be found."), 404
+
+
+@app.errorhandler(403)
+def forbidden(_exc):
+    return render_template("error.html", code=403, title="Access Denied", message="Your request could not be authorized. Refresh the page and try again."), 403
 
 
 if __name__ == "__main__":
-    init_db()
-    port = int(os.environ.get("PRACTICE_LAB_PORT", "5001"))
-    print(f"Practice Lab source: {Path(__file__).resolve()}")
-    print(f"Language tracks: {len(LANGUAGE_TRACKS)}")
-    print(f"Open http://127.0.0.1:{port}/ in your regular browser")
-    app.run(host="127.0.0.1", port=port, debug=False)
+    host = os.environ.get("PRACTICE_LAB_HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT") or os.environ.get("PRACTICE_LAB_PORT") or "5000")
+    app.run(host=host, port=port, debug=False)
